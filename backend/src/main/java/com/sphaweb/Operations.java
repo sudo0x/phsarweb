@@ -48,6 +48,22 @@ class Operations {
         .toList();
   }
 
+  @PostMapping("/staff/templates/{design}")
+  void create(@PathVariable Catalog design) {
+    db.update(
+        "insert into listing(design,setup,monthly,active) values(?,?,?,false)",
+        design.name(),
+        design.setup,
+        design.monthly);
+  }
+
+  @DeleteMapping("/staff/templates/{design}")
+  void remove(@PathVariable Catalog design) {
+    // The renderer and existing sites survive removal from the catalog.
+    if (db.update("delete from listing where design=? and not active", design.name()) != 1)
+      throw new ResponseStatusException(HttpStatus.CONFLICT);
+  }
+
   @PutMapping("/staff/templates")
   void price(@Valid @RequestBody Listing offer) {
     if (offer.design == null || (offer.design == Catalog.WEDDING) != (offer.monthly == 0))

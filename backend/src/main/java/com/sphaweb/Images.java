@@ -60,6 +60,16 @@ class Images {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     }
     db.queryForObject("select id from site where id=? for update", UUID.class, site.id);
+    // Keep recent unsaved uploads available to other editor tabs for one day.
+    var retained = references(site.content);
+    var expired =
+        db.queryForList(
+            "select id from site_image where site_id=? and created < now() - interval '1 day'",
+            UUID.class,
+            site.id);
+    for (var id : expired)
+      if (!retained.contains(PREFIX + id))
+        db.update("delete from site_image where site_id=? and id=?", site.id, id);
     long used =
         db.queryForObject(
             "select coalesce(sum(octet_length(body)),0) from site_image where site_id=?",
