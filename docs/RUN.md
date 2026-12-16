@@ -22,7 +22,7 @@ pnpm build
 pnpm exec playwright test
 ```
 
-Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default only the simulated order test runs. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
 
 ## Deploy the pilot
 
@@ -45,6 +45,8 @@ The script copies the Compose template, Caddyfile and rollout script under relea
 **Optional CI.** The workflow is stored locally. If authorized and pushed later, it builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
 
 ## Pilot data
+
+Flyway V3 adds 12 design listings. Upgrade API and UI together. Site JSON now supports ordered photo sections and defaults to an empty list for older sites. After customers purchase a V3 design, do not roll back to an API missing its design ID.
 
 Flyway V2 adds the listing, inquiry, site_image and site_views tables plus the requested domain field. Include image bytes in database backup and restore checks. The browser resizes photos to a maximum 1600-pixel edge. Spring decodes and re-encodes PNG/JPEG uploads, caps images at six megapixels and 4 MB encoded, and applies a 100 MB per-site limit. A subsequent upload removes unreferenced images more than a day old. Unpublished photos require the account session or the appropriate review link. Stock is optional. Orders predating V2 have no product ID and cannot adjust inventory automatically.
 

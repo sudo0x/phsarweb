@@ -1,6 +1,6 @@
 # SphaWeb
 
-A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, request setup and approve a private draft. Staff verify payment and publish. A café owner can update prices from a phone. A shop can accept orders. Wedding invitations are staff-managed.
+A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, request setup and approve a private draft. Staff verify payment and publish. A café owner can update prices from a phone. A shop can accept orders. The original Amour invitation is staff-managed. Silk & Rose includes an owner dashboard.
 
 **Private pilot** · [Roadmap](ROADMAP.md) · [Product plan](docs/PRODUCT.md) · [Engineering guide](AGENTS.md) · [Runbook](docs/RUN.md)
 
@@ -15,9 +15,24 @@ Open `http://<server-tailscale-ip>:18761/` from an authorized device. Use `/dash
 1. Switch between Khmer and English in the header. Try a design and choose it. The displayed USD prices are pilot proposals. Café and shop setup includes month one. The wedding package includes one year.
 2. Submit the form. The address slug is the payment reference and the username for editable designs. Save the private review link. Anyone holding it can approve the draft.
 3. In a separate browser profile, open the staff dashboard. For a test use a unique synthetic transaction reference. For real payments, independently confirm the transfer and amount before verifying. Never use a screenshot as proof.
-4. Fill in the site content and save. Upload a logo, cover or product photo from your phone. You can also use an HTTPS link for covers and products. Café and shop owners can also sign in and edit. Share the private review link with the buyer.
+4. Fill in the site content and save. Upload a logo, cover or product photo from your phone. You can also use an HTTPS link for covers and products. All owners except Amour customers can sign in and edit. Share the private review link with the buyer.
 5. Approve the draft through that link. Refresh the staff dashboard and publish. A change before launch resets approval. Live edits publish immediately.
 6. Visit `/sites/<slug>`. For a shop, submit a cart with a contact method. Refresh orders in the owner dashboard. Merchants handle their own payments.
+
+## Design collection
+
+The 15 listings use six categories. Try each at `/demo/<ID>`. New purchases start with the design's cover and colors. Sample products, prices, projects and schedules are never copied to customer sites.
+
+| Category | Designs and IDs | Owner features |
+| --- | --- | --- |
+| Restaurants | Lotus (LOTUS), Kroch! (KROCH), Banyan (GARDEN) | Menu, categories, order queue, optional stock |
+| Cafés | Moka Café (CAFE), Batch 07 (DRIP), Sugarcloud (CLOUD) | Menu, prices, photos, availability |
+| Fashion | Forma Studio (SHOP), Élan (NOIR), Offbeat (DROP) | Catalog, cart, order queue, optional stock |
+| Weddings | Amour (WEDDING), Silk & Rose (SILK) | Amour uses staff setup. Silk & Rose owners can edit and reorder a photo schedule. |
+| Company | Atelier 38 (STONE), Relay (PULSE) | Project or service sections, captions, contact details |
+| Portfolio | Soriya (LENS), Vann Studio (INK) | Reorderable work, photo viewer and descriptions |
+
+To build a schedule, service list or portfolio, open Edit website and choose Add section. Supply the heading, details and photo. Use the arrows to reorder, preview and save. Each site supports 32 sections. For invitations enter the time in the section heading.
 
 ## Dashboard guide
 
@@ -31,4 +46,4 @@ Owners can preview unsaved changes, edit their catalog and see total and seven-d
 
 The pilot uses one owner per editable site, path-based websites, staff-managed listings, a shared application database and manual payment confirmation. KHQR displays a configured image only. Without one, the receipt promises staff follow-up. Telegram is optional. With no bot configured, alerts stay unsent and orders remain in the dashboard.
 
-Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring, pagination and HTTPS. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and the remaining template catalog are future work.
+Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring, pagination and HTTPS. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and further catalog expansion are future work.

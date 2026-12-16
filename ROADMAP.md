@@ -6,7 +6,7 @@ Keep this checklist aligned with the running pilot. The first commercial goal is
 
 - [x] Staff work queue, customer search, verified setup totals and monthly fees for live sites
 - [x] Manual payment checks, approval, publication, suspension, renewal dates and requested domain records
-- [x] Listing creation, removal, prices and visibility for the three built-in designs
+- [x] Listing creation, removal, prices and visibility for all 15 built-in designs
 - [x] Site activity and customer inquiry inbox
 - [x] Logo, cover and item uploads with site-specific access and storage limits
 - [x] Owner editing, preview, menu categories, order totals, stock on acceptance and basic page counts
@@ -25,5 +25,5 @@ Keep this checklist aligned with the running pilot. The first commercial goal is
 
 ## P2 · Catalog and growth
 
-- [ ] Expand from three to fifteen designs based on pilot demand. Include additional café, fashion, restaurant, wedding, company and portfolio layouts.
+- [x] Launch 15 designs in six categories and verify the 12 new owner editors through publication. See README.md for the design matrix.
 - [ ] Evaluate bookings, RSVP, Telegram Mini Apps and automated payment verification after pilot feedback.
