@@ -5,7 +5,7 @@ const { data } = await useCatalog();
 const offer = data.value?.find((o) => o.design === route.params.design);
 if (!offer) throw createError({ statusCode: 404 });
 const name = ref("");
-useHead({ title: title(offer.design) + " · SphaWeb" });
+useHead({ title: title(offer.design) + " · PhsarWeb" });
 </script>
 <template>
   <main v-if="offer" class="wrap section">

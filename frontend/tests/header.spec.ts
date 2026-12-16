@@ -50,7 +50,7 @@ for (const locale of ["en", "km"]) {
       const signOut = page.getByRole("button", {
         name: en ? "Sign out" : "ចាកចេញ",
       });
-      const name = user === "staff" ? "SphaWeb Admin" : user;
+      const name = user === "staff" ? "PhsarWeb Admin" : user;
       await expect(page.locator(".identity-name")).toHaveText(name);
       await expect(page.locator(".workspace-title h2")).toHaveText(
         user === "staff" ? "Overview" : en ? "My websites" : "គេហទំព័ររបស់ខ្ញុំ",

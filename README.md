@@ -1,4 +1,4 @@
-# SphaWeb
+# PhsarWeb
 
 A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, request setup and approve a private draft. Staff verify payment and publish. A café owner can update prices from a phone. A shop can accept orders. The original Amour invitation is staff-managed. Silk & Rose includes an owner dashboard.
 

@@ -25,7 +25,7 @@ export default defineNuxtConfig({
   runtimeConfig: { apiBase: "http://api:8080" },
   app: {
     head: {
-      title: "SphaWeb · Cambodia",
+      title: "PhsarWeb · Cambodia",
       meta: [{ name: "referrer", content: "no-referrer" }],
     },
   },

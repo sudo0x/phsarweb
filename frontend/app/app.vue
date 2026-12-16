@@ -3,7 +3,7 @@ const { locale, t } = useMarket();
 const route = useRoute();
 const session = useSessionStore();
 const name = computed(() =>
-  session.staff ? "SphaWeb Admin" : session.username,
+  session.staff ? "PhsarWeb Admin" : session.username,
 );
 const { run, busy, error } = useTask();
 onMounted(() => {
@@ -17,7 +17,7 @@ useHead(() => ({ htmlAttrs: { lang: locale.value } }));
     <header v-if="!route.path.startsWith('/sites/')" class="top">
       <div class="wrap flex items-center justify-between">
         <NuxtLink to="/" class="brand"
-          ><span class="mark"><i /><i /><i /></span>SphaWeb</NuxtLink
+          ><span class="mark"><i /><i /><i /></span>PhsarWeb</NuxtLink
         >
         <nav class="hidden lg:flex gap-6 xl:gap-9">
           <NuxtLink to="/#templates">{{

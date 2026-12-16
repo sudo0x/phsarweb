@@ -48,7 +48,7 @@ jobs:
           export STAFF_PASSWORD="$(openssl rand -hex 24)"
           docker compose up -d --wait --wait-timeout 180
           curl -fsS http://127.0.0.1:18761/api/public/catalog | grep -F '[' >/dev/null
-          curl -fsS http://127.0.0.1:18761/ | grep -F 'SphaWeb' >/dev/null
+          curl -fsS http://127.0.0.1:18761/ | grep -F 'PhsarWeb' >/dev/null
       - name: Save verified images
         if: inputs.publish && github.ref == 'refs/heads/main'
         run: docker save sphaweb-api:$GITHUB_SHA sphaweb-ui:$GITHUB_SHA | gzip > images.tar.gz

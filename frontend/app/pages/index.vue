@@ -60,7 +60,7 @@ const icons = {
             {{ t("គេហទំព័រផ្ទាល់ខ្លួន", "Your own website,") }}<br /><strong>{{
               Number.isFinite(lowest)
                 ? t("ចាប់ពី $", "starting at $") + lowest
-                : t("ជាមួយ SphaWeb", "with SphaWeb")
+                : t("ជាមួយ PhsarWeb", "with PhsarWeb")
             }}</strong>
           </h1>
           <p>

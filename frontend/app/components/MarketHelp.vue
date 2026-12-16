@@ -106,7 +106,7 @@ const questions = computed(() => [
     </div>
   </section>
   <footer class="wrap line py-6">
-    <b>SphaWeb · Cambodia</b
+    <b>PhsarWeb · Cambodia</b
     ><a href="#templates">{{ t("មើលគំរូ", "Browse templates") }} ↑</a>
   </footer>
 </template>

@@ -1,4 +1,4 @@
-# SphaWeb roadmap
+# PhsarWeb roadmap
 
 Keep this checklist aligned with the running pilot. The first commercial goal is an independent Cambodian merchant launching and maintaining a site on a phone.
 

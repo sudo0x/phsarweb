@@ -1,8 +1,8 @@
-# SphaWeb | Cambodia website marketplace
+# PhsarWeb | Cambodia website marketplace
 
 **Original MVP brief · 16 December 2026 · See the root README for implementation status**
 
-SphaWeb will sell ready-made, hosted websites to small businesses in Cambodia. A shop owner should be able to try a design on a phone, see the full cost, submit business details and receive a working website without handling code, hosting or DNS.
+PhsarWeb will sell ready-made, hosted websites to small businesses in Cambodia. A shop owner should be able to try a design on a phone, see the full cost, submit business details and receive a working website without handling code, hosting or DNS.
 
 The business goal is to keep prices affordable by reusing designs and common business features. The first test is whether a second customer can buy the same design and get an independent website without any new development.
 
@@ -15,7 +15,7 @@ The audience and marketplace concept come from the project brief. The choices be
 | What does the customer buy? | A hosted website, setup and ongoing service. Source code sales stay outside the MVP. |
 | What launches first? | Pilot three designs with real businesses, then expand toward 15 based on demand. |
 | Which languages? | Khmer by default, with English available in the marketplace and owner dashboard. Owners supply their public website content in the languages they want to publish. |
-| Who publishes each site? | SphaWeb staff verify payment, configure the site and publish it manually after customer review. |
+| Who publishes each site? | PhsarWeb staff verify payment, configure the site and publish it manually after customer review. |
 | How do customers maintain it? | Offer a managed page for occasional edits and a phone-friendly dashboard for frequent updates. |
 | How do we charge? | Test a setup fee plus a clearly disclosed recurring service fee. Confirm prices and support limits before accepting payment. |
 
@@ -34,7 +34,7 @@ These figures are hypotheses. Before publishing prices, estimate setup time, sup
 1. **Browse.** Filter by business type, price and features. Each listing explains who edits the site, what is included, delivery expectations and recurring fees.
 2. **Try.** Open a working demo with sample data. Check the mobile and desktop layouts. Demo orders never reach a live merchant.
 3. **Request a site.** Choose a design and package. Provide a business name, contact method, preferred address, logo and available content. Staff can help through Telegram.
-4. **Pay SphaWeb.** Receive an order reference and KHQR payment instructions. Staff match the payment to the receiving account and order before marking it paid. A screenshot alone is insufficient.
+4. **Pay PhsarWeb.** Receive an order reference and KHQR payment instructions. Staff match the payment to the receiving account and order before marking it paid. A screenshot alone is insufficient.
 5. **Review.** Staff configure an unpublished site, add content and share a private preview. The buyer confirms the details or requests corrections.
 6. **Launch.** Staff publish the site, check the public address and send the link. For editable plans, invite the owner and guide them through their first update.
 
@@ -45,10 +45,10 @@ Aim for delivery within 24–48 hours of confirmed payment and complete content,
 | Workspace | MVP responsibilities |
 | --- | --- |
 | Public marketplace | Browse, compare, try demos, request a website and contact support. |
-| SphaWeb staff dashboard | Manage listings, purchases, payment checks, customer records, site addresses, templates, enabled features, publication and renewal dates. |
+| PhsarWeb staff dashboard | Manage listings, purchases, payment checks, customer records, site addresses, templates, enabled features, publication and renewal dates. |
 | Business owner dashboard | Manage only the owner's sites, see service status, preview changes and use the features included in the purchased plan. |
 
-Keep **website purchases** separate from **shop orders**. A café pays SphaWeb for its website. A visitor ordering coffee sends a request to the café. The MVP does not collect money on the café's behalf.
+Keep **website purchases** separate from **shop orders**. A café pays PhsarWeb for its website. A visitor ordering coffee sends a request to the café. The MVP does not collect money on the café's behalf.
 
 ## How dynamic websites work
 

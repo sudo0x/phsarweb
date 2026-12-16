@@ -1,11 +1,11 @@
-# Running SphaWeb
+# Running PhsarWeb
 
 ## Existing private installation
 
 The Mac is a source checkout and SSH client. Docker belongs exclusively on the server. The ignored .pilot-host contains the SSH destination. An exported SPHA_HOST overrides it. The script always addresses ~/sphaweb-pilot and Compose project sphaweb-pilot.
 
-- `scripts/pilot status` checks only SphaWeb containers.
-- Open `http://<server-tailscale-ip>:18761/` directly. Set GATEWAY_IP in the server .env to its private Tailscale IPv4 address. No SphaWeb process or forwarding session runs on the Mac.
+- `scripts/pilot status` checks only PhsarWeb containers.
+- Open `http://<server-tailscale-ip>:18761/` directly. Set GATEWAY_IP in the server .env to its private Tailscale IPv4 address. No PhsarWeb process or forwarding session runs on the Mac.
 - The server .env is authoritative. The initial generated credentials are also stored in the ignored local .env. Keep these files private and update both if rotating. DB_PASSWORD initializes an empty volume only. Do not change it on an existing installation without coordinating a database password change.
 - KHQR_URL can point to the merchant's public HTTPS QR image. Configure TELEGRAM_BOT_TOKEN and TELEGRAM_STAFF_CHAT for staff requests. Enter the merchant's numeric Telegram chat ID in their shop settings for order alerts. Test with consenting recipients. No outbound integration is configured by default.
 
