@@ -101,7 +101,7 @@ function order() {
           />
           <div class="details">
             <h3>{{ p.name }}</h3>
-            ${{ p.price.toFixed(2) }}
+            ${{ Number(p.price).toFixed(2) }}
             <div v-if="!p.available || p.stock === 0">
               {{ t("អស់ស្តុក", "Sold out") }}
             </div>

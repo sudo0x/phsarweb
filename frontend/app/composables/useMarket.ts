@@ -33,7 +33,7 @@ export function useCatalog() {
 export async function mutate<T = void>(
   url: string,
   body?: object,
-  method: "POST" | "PUT" = "POST",
+  method: "POST" | "PUT" | "DELETE" = "POST",
 ) {
   const { csrf } = await $fetch<{ csrf: string }>("/api/session");
   return $fetch<T>(url, {

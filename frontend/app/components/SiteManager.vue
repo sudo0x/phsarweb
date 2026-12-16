@@ -6,6 +6,7 @@ const session = useSessionStore();
 const { t, title } = useMarket();
 const { busy, error, run } = useTask();
 const uploading = ref(0);
+const saved = useState("saved-" + r.id, () => "");
 const tab = useState("section-" + r.id, () => "edit");
 const stats = ref({ week: 0, total: 0 });
 const preview = ref(false);
@@ -45,11 +46,13 @@ const c = ref(
 );
 function save() {
   run(async () => {
+    saved.value = "";
     await mutate(
       "/api/manage/sites/" + r.site.slug,
       { content: c.value, version: r.version },
       "PUT",
     );
+    saved.value = t("បានរក្សាទុក", "Website saved");
     emit("refresh");
   });
 }
@@ -103,6 +106,7 @@ function add() {
     </div>
   </div>
   <section class="panel editor">
+    <p v-if="saved" role="status" class="text-green-700">{{ saved }}</p>
     <div>
       <h3>{{ r.site.content.name }} · {{ r.status }}</h3>
       <p>
@@ -173,7 +177,7 @@ function add() {
       <summary class="cursor-pointer font-bold">
         {{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
       </summary>
-      <form class="grid gap-4 mt-4" @submit.prevent="save">
+      <form class="grid gap-4 mt-4" @input="saved = ''" @submit.prevent="save">
         <PhotoField
           v-model="c.logo"
           :slug="r.site.slug"

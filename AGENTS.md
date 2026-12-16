@@ -1,6 +1,6 @@
 # SphaWeb engineering instructions
 
-Read README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief includes future work. Check the working tree and current tests before assuming a feature exists.
+Read ROADMAP.md, README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief includes future work. Check the working tree and current tests before assuming a feature exists.
 
 ## Environment boundary
 
@@ -12,11 +12,11 @@ Read README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief include
 ## Architecture and invariants
 
 - Java 21, Maven, Spring Boot, Spring Security sessions and CSRF, Hibernate, Flyway, PostgreSQL 16. Nuxt 4, Vue, strict TypeScript, Pinia, Nuxt UI and Tailwind. Caddy and Compose on the remote host. Keep this one application per layer while the pilot is small.
-- Catalog.java defines designs, sample data and USD setup/monthly prices. Site stores the purchased terms, lifecycle, optimistic version and validated JSON content. SiteAccess owns access and version checks. SiteController handles site requests and staff transitions. ShopOrder and OrderController handle merchant orders only. Add Flyway migrations, never rewrite applied SQL.
+- Catalog.java defines renderers, sample data and default USD prices. The listing table is authoritative for active offers. Operations handles staff settings, listings, inquiries and view counts. Images checks ownership, normalizes uploads and gates reads. Inventory adjusts quantities when shop orders change state. Site stores the purchased terms, lifecycle, optimistic version and validated JSON content. SiteAccess owns access and version checks. SiteController handles site requests and staff transitions. ShopOrder and OrderController handle merchant orders only. Add Flyway migrations, never rewrite applied SQL.
 - Use site-scoped reads and writes. Derive access from the authenticated principal. Validate all product references, availability and prices against the current server-side site. Never serialize persistence entities. Only LIVE sites are public. Treat review UUIDs as private capabilities. Keep demo orders client-only.
 - Staff verify a unique payment reference before DRAFT. Require buyer APPROVED before LIVE. Record lifecycle events. Do not let alerts determine whether an order persists. Preserve historical price snapshots.
 - Vue pages compose the marketplace and flows. Keep typed contracts in app/types.ts, translated user copy in useMarket or t(khmer,english), and signed-in identity in the session store. Use mutate for session-aware writes. Make mobile and Khmer the default experience.
-- To add a design, extend Catalog and its content rules, the Design union, category, title, features, icons, MiniSite and Storefront. Reuse modules. Keep demo and live rendering together. Explicitly test permitted editing, order behavior and what another owner can see.
+- To add a design, extend the StaffDesk design registry, Catalog and its content rules, the Design union, category, title, features, icons, MiniSite and Storefront. Reuse modules. Keep demo and live rendering together. Explicitly test permitted editing, order behavior and what another owner can see.
 - Run the checks in docs/RUN.md. Include regression tests for business rules, review desktop and mobile, and update these guides in the same change when behavior or setup changes.
 
 ## Image deployment

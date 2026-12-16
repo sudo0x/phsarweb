@@ -75,7 +75,13 @@ const icons = {
         <div class="showcase" aria-hidden="true">
           <div class="halo" />
           <div class="desktop">
-            <MiniSite :design="data?.[0]?.design || 'CAFE'" />
+            <MiniSite
+              :design="
+                data?.find((o) => o.design === 'CAFE')?.design ||
+                data?.[0]?.design ||
+                'CAFE'
+              "
+            />
           </div>
           <div class="phone">
             <div class="speaker" />

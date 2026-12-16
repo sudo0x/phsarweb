@@ -44,6 +44,12 @@ The script copies the Compose template, Caddyfile and rollout script under relea
 
 **Optional CI.** The workflow is stored locally. If authorized and pushed later, it builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
 
+## Pilot data
+
+Flyway V2 adds the listing, inquiry, site_image and site_views tables plus the requested domain field. Include image bytes in database backup and restore checks. The browser resizes photos to a maximum 1600-pixel edge. Spring decodes and re-encodes PNG/JPEG uploads, caps images at six megapixels and 4 MB encoded, and applies a 100 MB per-site limit. A subsequent upload removes unreferenced images more than a day old. Unpublished photos require the account session or the appropriate review link. Stock is optional. Orders predating V2 have no product ID and cannot adjust inventory automatically.
+
+The dashboard distinguishes manual renewal dates and requested domain records from billing and DNS. View counts track public site data loads in Cambodia time and do not identify visitors. Staff pricing and administrative controls are in English.
+
 ## API map
 
 Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server uses NUXT_API_BASE for SSR. The browser uses same-origin cookies. GET /api/session supplies the token for the X-CSRF-TOKEN header. Login uses form fields username and password. Refresh the token after authentication changes.
@@ -51,6 +57,12 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | Route | Responsibility |
 | --- | --- |
 | /api/public/catalog | Pilot designs, samples and prices |
+| /api/staff/templates | Listing management for built-in designs |
+| /api/staff/{slug}/settings | Contact details, requested domain and renewal |
+| /api/staff/activity | Site event feed |
+| /api/public/inquiries and /api/staff/inquiries | Contact form and staff inbox |
+| /api/manage/{slug}/images and /api/public/images/{id} | Upload and authorized image delivery |
+| /api/manage/{slug}/stats | Lifetime and seven-day page loads |
 | /api/public/purchases | Create site request |
 | /api/public/preview/{id} | Private review, with POST to /approve?version=... |
 | /api/public/sites/{slug} | Published content, with POST to /orders for shops |

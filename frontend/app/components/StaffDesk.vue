@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RecordView, Listing, Activity, Inquiry } from "~/types";
+import type { RecordView, Listing, Activity, Inquiry, Design } from "~/types";
 const props = defineProps<{ sites: RecordView[] }>();
 const emit = defineEmits<{ refresh: [] }>();
 const { title, category } = useMarket();
@@ -76,6 +76,10 @@ const rows = computed(() =>
   }),
 );
 const saved = ref("");
+const unlisted = ref<Design[]>([]);
+function remember(offers: Listing[]) {
+  unlisted.value = offers.filter((o) => !o.active).map((o) => o.design);
+}
 function load() {
   return run(async () => {
     const [offers, history, messages] = await Promise.all([
@@ -84,6 +88,7 @@ function load() {
       $fetch<Inquiry[]>("/api/staff/inquiries"),
     ]);
     listings.value = offers;
+    remember(offers);
     events.value = history;
     inbox.value = messages;
   });
@@ -98,9 +103,36 @@ function navigate(tab: Tab) {
   void load();
   emit("refresh");
 }
+const designs: Design[] = ["CAFE", "SHOP", "WEDDING"];
+const missing = computed(() =>
+  designs.filter((d) => !listings.value.some((l) => l.design === d)),
+);
+function setListing(design: Design, create: boolean) {
+  if (
+    !create &&
+    !window.confirm(
+      "Remove this unlisted offer? Existing websites are unaffected.",
+    )
+  )
+    return;
+  run(async () => {
+    await mutate(
+      "/api/staff/templates/" + design,
+      undefined,
+      create ? "POST" : "DELETE",
+    );
+    listings.value = await $fetch<Listing[]>("/api/staff/templates");
+    remember(listings.value);
+    saved.value =
+      title(design) + (create ? " created as unlisted" : " removed");
+    clearNuxtData("catalog");
+  });
+}
 function updateOffer(l: Listing) {
   run(async () => {
     await mutate("/api/staff/templates", l, "PUT");
+    unlisted.value = unlisted.value.filter((d) => d !== l.design);
+    if (!l.active) unlisted.value.push(l.design);
     saved.value = title(l.design) + " updated";
     clearNuxtData("catalog");
   });
@@ -161,6 +193,17 @@ const format = (date: string) =>
           existing sites.
         </p>
         <p role="status">{{ saved }}</p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="design in missing"
+            :key="design"
+            class="btn small"
+            :disabled="busy"
+            @click="setListing(design, true)"
+          >
+            + Create {{ title(design) }} listing
+          </button>
+        </div>
         <form
           v-for="offer in listings"
           :key="offer.design"
@@ -170,6 +213,15 @@ const format = (date: string) =>
           <div>
             <h3>{{ title(offer.design) }}</h3>
             <p>{{ category(offer.design) }}</p>
+            <button
+              type="button"
+              v-if="!offer.active && unlisted.includes(offer.design)"
+              class="error text-sm"
+              :disabled="busy"
+              @click="setListing(offer.design, false)"
+            >
+              Remove listing
+            </button>
           </div>
           <label
             >Setup ($)<input
