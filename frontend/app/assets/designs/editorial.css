@@ -1,0 +1,558 @@
+.scene.NOIR {
+  background: #f3ede3;
+  padding: 0 5cqw 4cqw;
+}
+.NOIR .atelier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid;
+  padding: 1.5cqw 0;
+}
+.scene.NOIR h1 {
+  font-size: 6cqw;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.NOIR .lookbook {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 8cqw;
+  padding-top: 2cqw;
+}
+.NOIR .lookbook > img {
+  width: 100%;
+  height: 41cqw;
+}
+.NOIR .lookbook > div img {
+  width: 58%;
+  aspect-ratio: 1;
+  object-position: 50% 45%;
+}
+.NOIR .lookbook p {
+  font: italic 3.1cqw/1.16 var(--serif);
+  max-width: 20ch;
+  margin: 1.6cqw 0;
+}
+.NOIR .lookbook .jump,
+.SILK .vow .jump,
+.INK .collage .jump {
+  border-bottom: 1px solid;
+  padding-inline: 0;
+}
+.scene.DROP {
+  background: #141415;
+  padding: 2cqw 4cqw 3cqw;
+}
+.DROP .track,
+.DROP .launch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3cqw;
+}
+.DROP .track {
+  font-size: 3cqw;
+  letter-spacing: -0.08em;
+}
+.DROP .poster {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 36cqw;
+  margin: 2cqw 0;
+  isolation: isolate;
+}
+.DROP .poster img {
+  position: absolute;
+  z-index: -1;
+  width: 65%;
+  height: 100%;
+  right: 0;
+  object-position: 65% 50%;
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  transform: rotate(-4deg);
+}
+.scene.DROP h1 {
+  text-transform: uppercase;
+  font:
+    italic 800 14cqw/0.96 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.09em;
+  text-shadow: 0.2cqw 0.5cqw #141415;
+  max-width: 78%;
+}
+.DROP .launch p {
+  color: #fff;
+}
+.DROP .launch .jump {
+  background: var(--tone);
+  color: #111;
+  transform: skew(-8deg);
+  flex: none;
+}
+.scene.SILK {
+  background: #fff6f2;
+  padding: 3cqw 7cqw;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 43% 1fr;
+  gap: 7cqw;
+}
+.SILK .portrait {
+  transform: rotate(-5deg);
+  background: white;
+  padding: 1.6cqw 1.6cqw 5cqw;
+  box-shadow: 0 1cqw 3cqw #5c2c3629;
+}
+.SILK .portrait img {
+  height: 36cqw;
+  width: 100%;
+  object-position: 45% center;
+}
+.SILK .vow {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1cqw;
+  padding: 2cqw;
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 0.6cqw;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.scene.SILK h1 {
+  font-size: 6.1cqw;
+  font-style: italic;
+  line-height: 1.05;
+}
+.SILK .knot {
+  font-size: 3cqw;
+  line-height: 1;
+}
+.SILK .vow p {
+  font-family: var(--serif);
+  font-size: 1.72cqw;
+}
+.SILK .vow b {
+  font-family: var(--serif);
+  font-size: 1.85cqw;
+  letter-spacing: 0.04em;
+}
+.scene.STONE {
+  padding: 0 4cqw 4cqw;
+  background: #eeede9;
+  color: #20221f;
+}
+.STONE .mast {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  padding: 1cqw 0;
+}
+.STONE .arch {
+  font-size: 3.4cqw;
+  color: var(--tone);
+}
+.STONE .mast .jump {
+  margin-left: auto;
+}
+.STONE .facade {
+  position: relative;
+  min-height: 42cqw;
+  display: flex;
+  align-items: end;
+}
+.STONE .facade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: 50% 55%;
+}
+.STONE .facade > div {
+  position: relative;
+  background: #eeede9;
+  padding: 2.3cqw 3cqw 0 0;
+  max-width: 57%;
+}
+.scene.STONE h1 {
+  font:
+    500 6.4cqw/1.03 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.07em;
+}
+.STONE .facade p {
+  font-size: 1.5cqw;
+  margin-top: 1.6cqw;
+}
+.STONE .square.jump {
+  position: absolute;
+  bottom: 4cqw;
+  right: 4cqw;
+  background: var(--tone);
+  color: white;
+}
+.scene.PULSE {
+  background: #f1f4fd;
+  display: grid;
+  padding: 3cqw 5cqw;
+  align-content: start;
+  color: #10214b;
+}
+.PULSE .signal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.PULSE .signal-icon {
+  font-size: 5cqw;
+  color: var(--tone);
+  line-height: 1;
+}
+.PULSE .pitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3cqw;
+  margin-top: 2cqw;
+}
+.scene.PULSE h1 {
+  color: var(--tone);
+  font:
+    800 10cqw/1.1 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.075em;
+}
+.PULSE .pitch p {
+  font-size: 2.55cqw;
+  line-height: 1.26;
+  margin: 2cqw 0 3cqw;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 24ch;
+}
+.PULSE .pitch .jump {
+  background: var(--tone);
+  border-radius: 99px;
+  color: white;
+}
+.PULSE .mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9cqw;
+}
+.PULSE .mosaic > * {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 2cqw;
+}
+.PULSE .mosaic img:first-child {
+  border-top-left-radius: 55%;
+}
+.PULSE .mosaic span {
+  background: #cbf78b;
+  display: grid;
+  place-items: center;
+  font-size: 12cqw;
+  border-radius: 50%;
+}
+.PULSE .mosaic div {
+  background: repeating-radial-gradient(
+    circle at bottom left,
+    var(--tone) 0 1cqw,
+    transparent 1cqw 1.8cqw
+  );
+  border-radius: 0 100% 0 0;
+}
+.PULSE .mosaic img:last-child {
+  border-bottom-right-radius: 55%;
+}
+.scene.LENS {
+  background: #101212;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3cqw 5cqw 5cqw;
+  gap: 17cqw;
+}
+.LENS .backdrop {
+  opacity: 0.94;
+}
+.scene.LENS:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0009, transparent 36%, transparent 55%, #000c);
+  z-index: -1;
+}
+.LENS .viewfinder,
+.LENS .caption,
+.LENS .slides {
+  display: flex;
+  gap: 2cqw;
+  justify-content: space-between;
+  align-items: center;
+}
+.scene.LENS h1 {
+  font-size: 3.5cqw;
+  font-style: italic;
+}
+.LENS .caption {
+  align-items: end;
+}
+.LENS .caption .micro {
+  color: var(--tone);
+}
+.LENS .caption p {
+  font: 3.3cqw/1.2 var(--serif);
+  max-width: 24ch;
+  margin-top: 0.9cqw;
+}
+.LENS .slides {
+  flex: none;
+  font-size: 14px;
+}
+.LENS .slides button {
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  height: 46px;
+  width: 46px;
+  font-size: 24px;
+}
+.LENS .slides button:hover {
+  background: #fff3;
+}
+.scene.INK {
+  padding: 2cqw 4cqw;
+  background: #faf6e7;
+  color: #181715;
+}
+.INK .index {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1cqw;
+  border-bottom: 2px solid;
+}
+.INK .index span:nth-child(2) {
+  font-size: 5cqw;
+  line-height: 1.2;
+  color: var(--tone);
+}
+.scene.INK h1 {
+  font:
+    800 13.7cqw/1.08 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.085em;
+  position: relative;
+  z-index: 1;
+}
+.INK .collage {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  margin-top: 1.8cqw;
+  gap: 5cqw;
+}
+.INK .collage p {
+  font-weight: 700;
+  font-size: 2.7cqw;
+  line-height: 1.14;
+  letter-spacing: -0.04em;
+  margin: 1.9cqw 0;
+}
+.INK .prints {
+  position: relative;
+  height: 26cqw;
+  background: var(--tone);
+  overflow: hidden;
+}
+.INK .prints img {
+  position: absolute;
+  width: 60%;
+  height: 100%;
+  inset: 8% auto auto 6%;
+  transform: rotate(-9deg);
+}
+.INK .prints img + img {
+  left: auto;
+  right: 6%;
+  width: 39%;
+  transform: rotate(12deg);
+}
+@container canvas (max-width:800px) {
+  .NOIR .atelier {
+    min-height: 65px;
+  }
+  .scene.NOIR h1 {
+    font-size: 9cqw;
+  }
+  .NOIR .lookbook {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 5cqw;
+    padding: 6cqw 0;
+  }
+  .NOIR .lookbook > img {
+    height: 86cqw;
+  }
+  .NOIR .lookbook > div img {
+    width: 100%;
+  }
+  .NOIR .lookbook p {
+    font-size: 5cqw;
+    margin-top: 4cqw;
+  }
+  .scene.DROP {
+    padding: 6cqw;
+  }
+  .DROP .track {
+    font-size: 6cqw;
+  }
+  .DROP .poster {
+    min-height: 83cqw;
+    margin: 7cqw 0;
+    align-items: end;
+  }
+  .DROP .poster img {
+    width: 100%;
+    top: 0;
+    height: 85%;
+  }
+  .scene.DROP h1 {
+    max-width: 98%;
+    font-size: 18cqw;
+  }
+  .DROP .launch {
+    align-items: start;
+    flex-direction: column;
+    gap: 19px;
+  }
+  .scene.SILK {
+    padding: 12cqw 8cqw;
+    grid-template-columns: 1fr;
+    gap: 10cqw;
+  }
+  .SILK .portrait {
+    width: 68%;
+    margin: auto;
+  }
+  .SILK .portrait img {
+    height: 50cqw;
+  }
+  .SILK .vow {
+    gap: 12px;
+    padding: 24px 12px;
+  }
+  .scene.SILK h1 {
+    font-size: 12cqw;
+  }
+  .SILK .knot {
+    font-size: 24px;
+  }
+  .SILK .vow p,
+  .SILK .vow b {
+    font-size: 17px;
+  }
+  .STONE .mast {
+    min-height: 64px;
+  }
+  .STONE .mast .jump {
+    padding: 5px;
+  }
+  .STONE .arch {
+    font-size: 28px;
+  }
+  .STONE .facade {
+    display: block;
+  }
+  .STONE .facade img {
+    position: relative;
+    height: 82cqw;
+  }
+  .STONE .facade > div {
+    max-width: 83%;
+    margin-top: -13cqw;
+    padding: 5cqw 3cqw 4cqw 0;
+  }
+  .scene.STONE h1 {
+    font-size: 11cqw;
+  }
+  .STONE .facade p {
+    font-size: 16px;
+  }
+  .STONE .square.jump {
+    position: static;
+  }
+  .scene.PULSE {
+    padding: 6cqw;
+  }
+  .PULSE .signal-icon {
+    font-size: 9cqw;
+  }
+  .PULSE .pitch {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .scene.PULSE h1 {
+    font-size: 17cqw;
+  }
+  .PULSE .pitch p {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+  .PULSE .mosaic {
+    width: 83%;
+    margin-left: auto;
+  }
+  .scene.LENS {
+    min-height: 72svh;
+    padding: 6cqw;
+  }
+  .scene.LENS h1 {
+    font-size: 7cqw;
+  }
+  .LENS .caption {
+    align-items: start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .LENS .caption p {
+    font-size: 26px;
+  }
+  .LENS .slides {
+    gap: 18px;
+  }
+  .LENS .viewfinder .jump {
+    padding: 0;
+    gap: 6px;
+  }
+  .scene.INK {
+    padding: 6cqw;
+  }
+  .INK .index {
+    min-height: 50px;
+  }
+  .INK .index span:nth-child(2) {
+    font-size: 9cqw;
+  }
+  .scene.INK h1 {
+    font-size: 14cqw;
+    margin: 4cqw 0;
+  }
+  .INK .collage {
+    grid-template-columns: 1fr;
+  }
+  .INK .collage p {
+    font-size: 24px;
+  }
+  .INK .prints {
+    height: 52cqw;
+  }
+}

@@ -89,7 +89,7 @@ function submit() {
           maxlength="120"
           required
       /></label>
-      <label v-if="o.monthly"
+      <label v-if="o.design !== 'WEDDING'"
         >{{
           t("ពាក្យសម្ងាត់គណនី (យ៉ាងតិច ១០ តួ)", "Dashboard password (10+ characters)")
         }}<input

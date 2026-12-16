@@ -1,4 +1,10 @@
-export type Design = "CAFE" | "WEDDING" | "SHOP";
+import type { Design } from "./designs";
+export type { Design } from "./designs";
+export interface Section {
+  title: string;
+  text: string;
+  image: string;
+}
 export interface Product {
   id: string;
   name: string;
@@ -18,6 +24,7 @@ export interface Content {
   cover: string;
   logo?: string | null;
   products: Product[];
+  sections: Section[];
 }
 export interface Offer {
   design: Design;

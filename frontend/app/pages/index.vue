@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import type { Design } from "~/types";
+import { family, designKeys, type Category } from "~/designs";
 const { t, category, title, features } = useMarket();
 const { data, error, refresh } = await useCatalog();
-const filter = ref<Design | null>(null);
+const filter = ref<Category | null>(null);
+const groups = computed(() =>
+  designKeys.filter(
+    (design, i, all) =>
+      all.findIndex((d) => family(d) === family(design)) === i &&
+      data.value?.some((o) => family(o.design) === family(design)),
+  ),
+);
 const query = ref(""),
   budget = ref(0),
   sort = ref("featured");
@@ -12,7 +19,7 @@ const lowest = computed(() =>
 const visible = computed(() => {
   const rows = (data.value || []).filter(
     (o) =>
-      (!filter.value || o.design === filter.value) &&
+      (!filter.value || family(o.design) === filter.value) &&
       (!budget.value || o.setup <= budget.value) &&
       [title(o.design), category(o.design), features(o.design), o.design]
         .join(" ")
@@ -32,9 +39,12 @@ function clear() {
   sort.value = "featured";
 }
 const icons = {
-  CAFE: "i-lucide-coffee",
-  WEDDING: "i-lucide-heart",
-  SHOP: "i-lucide-shopping-bag",
+  cafe: "i-lucide-coffee",
+  wedding: "i-lucide-heart",
+  fashion: "i-lucide-shopping-bag",
+  restaurant: "i-lucide-utensils",
+  company: "i-lucide-building-2",
+  portfolio: "i-lucide-aperture",
 };
 </script>
 <template>
@@ -109,12 +119,12 @@ const icons = {
           <button :class="{ active: !filter }" @click="filter = null">
             <UIcon name="i-lucide-layout-grid" />{{ t("ទាំងអស់", "All") }}</button
           ><button
-            v-for="o in data"
-            :key="o.design"
-            :class="{ active: filter === o.design }"
-            @click="filter = o.design"
+            v-for="d in groups"
+            :key="d"
+            :class="{ active: filter === family(d) }"
+            @click="filter = family(d)"
           >
-            <UIcon :name="icons[o.design]" />{{ category(o.design) }}
+            <UIcon :name="icons[family(d)]" />{{ category(d) }}
           </button>
         </div>
       </div>
@@ -150,7 +160,7 @@ const icons = {
       <div class="cards">
         <article v-for="o in visible" :key="o.design">
           <NuxtLink :to="'/demo/' + o.design" class="art" :class="o.design"
-            ><MiniSite :design="o.design"
+            ><MiniSite :sample="o.sample" :design="o.design"
           /></NuxtLink>
           <div class="details">
             <div class="flex justify-between items-center">

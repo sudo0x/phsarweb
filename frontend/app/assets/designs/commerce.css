@@ -1,0 +1,420 @@
+.store .premium-list,
+.store .stories {
+  --accent: var(--brand);
+  padding: clamp(32px, 5vw, 92px) 5%;
+  width: 100%;
+  max-width: none !important;
+  color: #212326;
+}
+.store .premium-list article {
+  background: transparent;
+  border: none;
+}
+.premium-list .details {
+  padding: 16px 2px;
+}
+.premium-list .details small {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+}
+.premium-list .details h3 {
+  margin-bottom: 8px;
+}
+.premium-list .filters .active,
+.premium-list .filters button:hover {
+  background: color-mix(in srgb, var(--brand) 10%, white);
+  color: #222;
+  border-color: var(--brand);
+}
+.premium-list .panel {
+  max-width: 710px;
+  margin: 40px auto;
+  color: #232323;
+}
+.store .design-footer {
+  background: #181818;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 36px 5%;
+  font-size: 15px;
+}
+.design-footer b {
+  font-size: 21px;
+}
+.design-footer a {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.LOTUS .premium-list {
+  background: #15130f;
+  color: #f8efdf;
+}
+.LOTUS .premium-list h2,
+.LOTUS .premium-list h3,
+.GARDEN .premium-list h2,
+.GARDEN .premium-list h3,
+.NOIR .premium-list h2,
+.NOIR .premium-list h3 {
+  font:
+    normal 32px/1.2 Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.LOTUS .premium-list .cards,
+.DRIP .premium-list .cards {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.LOTUS .premium-list article,
+.DRIP .premium-list article {
+  border-top: 1px solid #ffffff40;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  padding: 24px 0;
+  border-radius: 0;
+}
+.LOTUS .premium-list article img {
+  width: 25%;
+  height: clamp(125px, 14vw, 210px);
+}
+.LOTUS .premium-list .details,
+.DRIP .premium-list .details {
+  flex: 1;
+}
+.LOTUS .premium-list small {
+  color: var(--brand);
+}
+.LOTUS .premium-list .filters button {
+  color: #fff;
+  background: none;
+}
+.LOTUS .premium-list .filters button.active,
+.LOTUS .premium-list .btn,
+.DROP .premium-list .btn {
+  background: var(--brand);
+  color: #121212;
+}
+.KROCH .premium-list {
+  background: #ffefbe;
+}
+.KROCH .premium-list article {
+  padding: 20px;
+  background: #fff7e2;
+  border: 2px solid #321a10;
+  box-shadow: 4px 4px #321a10;
+}
+.KROCH .premium-list article img {
+  border-radius: 50%;
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 10px auto;
+}
+.KROCH .premium-list h2,
+.KROCH .premium-list h3 {
+  font-style: italic;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+.GARDEN .premium-list {
+  color: var(--brand);
+  background: #fffdf4;
+}
+.GARDEN .premium-list article img {
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50% 50% 0 0;
+}
+.GARDEN .premium-list .btn,
+.CLOUD .premium-list .filters button {
+  border-radius: 40px;
+}
+.DRIP .premium-list {
+  color: var(--brand);
+  font-family: monospace;
+}
+.DRIP .premium-list article {
+  border-color: var(--brand);
+  padding-block: 12px;
+}
+.DRIP .premium-list img {
+  width: 112px;
+  height: 112px;
+}
+.DRIP .premium-list .details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.DRIP .premium-list small {
+  grid-column: 1/-1;
+}
+.DRIP .premium-list h3 {
+  font-family:
+    "Plus Jakarta Sans Variable", "Kantumruy Pro Variable", sans-serif;
+}
+.CLOUD .premium-list {
+  background: #fff9f2;
+  color: var(--brand);
+}
+.CLOUD .premium-list article {
+  background: #ffebed;
+  border-radius: 40px;
+  padding: 15px;
+  text-align: center;
+}
+.CLOUD .premium-list article img {
+  border-radius: 30px;
+}
+.NOIR .premium-list {
+  background: #fffcf6;
+}
+.NOIR .premium-list article,
+.NOIR .premium-list .btn {
+  border-radius: 0;
+}
+.NOIR .premium-list article img {
+  aspect-ratio: 4/5;
+  height: auto;
+}
+.NOIR .premium-list article:nth-child(3n + 2) {
+  padding-top: 4vw;
+}
+.DROP .premium-list {
+  background: #202020;
+  color: white;
+}
+.DROP .premium-list .filters button {
+  color: white;
+  background: transparent;
+}
+.DROP .premium-list .filters .active {
+  color: var(--brand);
+}
+.DROP .premium-list article {
+  border-radius: 0;
+  border-bottom: 3px solid var(--brand);
+}
+.DROP .premium-list h3,
+.DROP .premium-list h2 {
+  text-transform: uppercase;
+  font-style: italic;
+}
+.stories h2 {
+  margin-bottom: 32px;
+}
+.story-grid {
+  display: grid;
+  gap: 30px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.story-grid button {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  text-align: left;
+  gap: 12px;
+}
+.story-grid button:hover .expand {
+  transform: translate(3px, -4px);
+}
+.story-grid .expand {
+  font-size: 24px;
+  transition: transform 0.2s;
+}
+.story-grid img {
+  width: 100%;
+  aspect-ratio: 1.3;
+  object-fit: cover;
+}
+.story-grid b {
+  display: block;
+  font-size: 22px;
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+.story-grid .copy span {
+  white-space: pre-line;
+}
+.story-grid .issue {
+  font-size: 13px;
+  font-weight: 750;
+}
+.SILK .stories {
+  text-align: center;
+  background: #fffaf6;
+  color: var(--brand);
+}
+.SILK .stories h2 {
+  font:
+    italic 46px Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.SILK .story-grid,
+.INK .story-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.SILK .story-grid {
+  max-width: 760px;
+  margin: auto;
+}
+.SILK .story-grid button,
+.INK .story-grid button {
+  flex-direction: row;
+  align-items: center;
+  border-top: 1px solid;
+  padding: 23px 0;
+  gap: 4%;
+}
+.SILK .story-grid img {
+  border-radius: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+}
+.SILK .story-grid b {
+  font:
+    normal 26px Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.SILK .issue,
+.LENS .issue {
+  display: none;
+}
+.SILK .expand,
+.INK .expand {
+  margin-left: auto;
+}
+.STONE .story-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4vw;
+}
+.STONE .story-grid button:first-child {
+  grid-column: 1/-1;
+}
+.STONE .story-grid button:first-child img {
+  aspect-ratio: 2.6;
+}
+.STONE .story-grid .issue,
+.STONE .story-grid .expand {
+  color: var(--brand);
+}
+.PULSE .story-grid button {
+  background: #f3f6fc;
+  border-radius: 24px;
+  padding: 24px;
+  color: #16264c;
+}
+.PULSE .story-grid img {
+  border-radius: 14px;
+  order: 4;
+  margin-top: auto;
+  aspect-ratio: 1.6;
+}
+.PULSE .issue {
+  color: var(--brand);
+  font-size: 26px;
+}
+.LENS .stories {
+  background: #111;
+  color: #fff;
+}
+.LENS .story-grid img {
+  aspect-ratio: 3/4;
+}
+.LENS .story-grid button:nth-child(even) {
+  margin-top: 48px;
+}
+.LENS .story-grid b {
+  font-family: Georgia, "Kantumruy Pro Variable", serif;
+}
+.LENS .story-grid .expand {
+  color: var(--brand);
+}
+.INK .story-grid img {
+  width: 23%;
+  aspect-ratio: 1.7;
+}
+.INK .story-grid button:hover {
+  background: color-mix(in srgb, var(--brand) 12%, white);
+}
+.INK .story-grid b {
+  font-size: clamp(22px, 3.2vw, 60px);
+  letter-spacing: -0.04em;
+}
+.viewer {
+  background: #151515;
+  color: white;
+  margin: auto;
+  padding: 14px;
+  width: min(95%, 900px);
+  border-radius: 16px;
+}
+.viewer::backdrop {
+  background: #000b;
+}
+.viewer .line {
+  flex-wrap: nowrap;
+}
+.viewer img {
+  width: 100%;
+  height: 60svh;
+  object-fit: contain;
+  margin: 12px 0;
+}
+.viewer p {
+  color: #ddd;
+}
+.viewer button {
+  font-size: 25px;
+  padding: 0 10px;
+}
+@media (max-width: 760px) {
+  .story-grid,
+  .STONE .story-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .LENS .story-grid button:nth-child(even) {
+    margin: 0;
+  }
+  .LENS .story-grid img,
+  .STONE .story-grid button:first-child img {
+    aspect-ratio: 1.35;
+  }
+  .LOTUS .premium-list h3,
+  .GARDEN .premium-list h3,
+  .NOIR .premium-list h3,
+  .SILK .story-grid b {
+    font-size: 23px;
+  }
+  .LOTUS .premium-list .btn {
+    float: none;
+    display: block;
+    margin-top: 10px;
+  }
+  .DRIP .premium-list img {
+    width: 76px;
+    height: 86px;
+  }
+  .DRIP .premium-list h3 {
+    font-size: 16px;
+  }
+  .INK .issue {
+    display: none;
+  }
+  .INK .story-grid img {
+    aspect-ratio: 0.85;
+  }
+  .story-grid .copy {
+    min-width: 0;
+  }
+}

@@ -1,30 +1,47 @@
+import { designs, family } from "~/designs";
 import type { Design, Offer } from "~/types";
 export function useMarket() {
   const locale = useCookie<"km" | "en">("locale", { default: () => "km" });
   const t = (km: string, en: string) => (locale.value === "km" ? km : en);
   const category = (d: Design) =>
     ({
-      CAFE: t("ហាងកាហ្វេ", "Café"),
-      WEDDING: t("អាពាហ៍ពិពាហ៍", "Wedding"),
-      SHOP: t("ហាងអនឡាញ", "Online store"),
-    })[d];
-  const title = (d: Design) =>
-    ({ CAFE: "Moka Café", WEDDING: "Amour", SHOP: "Forma Studio" })[d];
+      cafe: t("ហាងកាហ្វេ", "Café"),
+      restaurant: t("ភោជនីយដ្ឋាន", "Restaurant"),
+      fashion: t("ហាងអនឡាញ", "Online store"),
+      wedding: t("អាពាហ៍ពិពាហ៍", "Wedding"),
+      company: t("ក្រុមហ៊ុន", "Company"),
+      portfolio: t("ស្នាដៃ", "Portfolio"),
+    })[family(d)];
+  const title = (d: Design) => designs[d][0];
   const features = (d: Design) =>
-    ({
-      CAFE: t(
-        "ម៉ឺនុយឌីជីថល · កែតម្លៃដោយខ្លួនឯង",
-        "Digital menu · Edit prices yourself",
-      ),
-      WEDDING: t(
-        "ធៀបអញ្ជើញ · ទីតាំង · យើងជួយកែជូន",
-        "Invitation · Map · Managed for you",
-      ),
-      SHOP: t(
-        "កាតាឡុក · កន្ត្រក · គ្រប់គ្រងការបញ្ជាទិញ",
-        "Catalog · Cart · Manage orders",
-      ),
-    })[d];
+    d === "WEDDING"
+      ? t("ធៀបអញ្ជើញ · ទីតាំង · យើងជួយកែជូន", "Invitation · Map · Managed for you")
+      : {
+          cafe: t(
+            "ម៉ឺនុយឌីជីថល · កែតម្លៃដោយខ្លួនឯង",
+            "Digital menu · Edit prices yourself",
+          ),
+          restaurant: t(
+            "ម៉ឺនុយ · កន្ត្រក · គ្រប់គ្រងការបញ្ជាទិញ",
+            "Menu · Cart · Manage orders",
+          ),
+          fashion: t(
+            "កាតាឡុក · កន្ត្រក · គ្រប់គ្រងស្តុក",
+            "Catalog · Cart · Inventory",
+          ),
+          wedding: t(
+            "ធៀបអញ្ជើញ · កម្មវិធី · កែដោយខ្លួនឯង",
+            "Invitation · Schedule · Edit it yourself",
+          ),
+          company: t(
+            "អំពីយើង · សេវាកម្ម · ទំនាក់ទំនង",
+            "Company profile · Services · Contact",
+          ),
+          portfolio: t(
+            "ស្នាដៃ · ព័ត៌មានលម្អិត · ទំនាក់ទំនង",
+            "Project gallery · Captions · Contact",
+          ),
+        }[family(d)];
   return { t, locale, category, title, features };
 }
 export function useCatalog() {

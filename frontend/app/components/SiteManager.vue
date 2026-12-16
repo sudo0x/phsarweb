@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { ordersEnabled, hasMenu, family } from "~/designs";
 import type { RecordView } from "~/types";
 const { record: r } = defineProps<{ record: RecordView }>();
+const orders = computed(() => ordersEnabled(r.site.design));
+const kind = computed(() => family(r.site.design));
+const menu = computed(() => hasMenu(r.site.design));
 const emit = defineEmits<{ refresh: [] }>();
 const session = useSessionStore();
 const { t, title } = useMarket();
@@ -79,7 +83,7 @@ function add() {
     name: "",
     price: 1,
     image: c.value.cover,
-    category: r.site.design === "CAFE" ? "Menu" : "Shop",
+    category: kind.value === "fashion" ? "Shop" : "Menu",
     available: true,
   });
 }
@@ -97,9 +101,11 @@ function add() {
       }}</b>
     </div>
     <div>
-      <span>{{ t("ផលិតផល", "Items") }}</span><b>{{ c.products.length }}</b>
+      <span>{{ menu ? t("ផលិតផល", "Items") : t("ផ្នែក", "Sections") }}</span><b>{{
+        menu ? c.products.length : c.sections.length
+      }}</b>
     </div>
-    <div>
+    <div v-if="menu">
       <span>{{ t("អស់ស្តុក", "Unavailable") }}</span><b>{{
         c.products.filter((p) => !p.available || p.stock === 0).length
       }}</b>
@@ -129,7 +135,7 @@ function add() {
       >
     </div>
     <form
-      v-if="session.staff && (r.status !== 'DRAFT' || r.site.design === 'SHOP')"
+      v-if="session.staff && (r.status !== 'DRAFT' || orders)"
       class="grid gap-3"
       @submit.prevent="change(next[r.status])"
     >
@@ -141,14 +147,14 @@ function add() {
           maxlength="120"
       /></label>
       <p v-else>Paid · {{ r.paymentRef }}</p>
-      <label v-if="r.site.design === 'SHOP'"
+      <label v-if="orders"
         >Telegram chat ID<input v-model.trim="chat" pattern="-?[0-9]{1,20}|"
       /></label>
       <button :disabled="busy" class="btn secondary">
         {{ labels[r.status] }}
       </button>
       <button
-        v-if="r.status === 'LIVE' && r.site.design === 'SHOP'"
+        v-if="r.status === 'LIVE' && orders"
         type="button"
         class="btn secondary"
         @click="change('LIVE')"
@@ -161,7 +167,7 @@ function add() {
         t("កំពុងរង់ចាំការបញ្ជាក់ការទូទាត់", "Editing opens after payment verification.")
       }}
     </div>
-    <div class="filters" v-if="r.site.design === 'SHOP' && r.status === 'LIVE'">
+    <div class="filters" v-if="orders && r.status === 'LIVE'">
       <button :class="{ active: tab === 'edit' }" @click="tab = 'edit'">
         {{ t("កែគេហទំព័រ", "Website") }}
       </button>
@@ -215,7 +221,7 @@ function add() {
         <label
           >{{ t("ពណ៌", "Brand color") }}<input v-model="c.color" type="color"
         /></label>
-        <template v-if="r.site.design !== 'WEDDING'">
+        <template v-if="menu">
           <div
             v-for="(p, i) in c.products"
             :key="p.id"
@@ -243,7 +249,7 @@ function add() {
               :label="t('រូបផលិតផល', 'Product photo')"
               @loading="uploading += $event"
             />
-            <label v-if="r.site.design === 'SHOP'"
+            <label v-if="orders"
               >{{
                 t(
                   "ចំនួនស្តុក (ទុកទទេសម្រាប់គ្មានកំណត់)",
@@ -278,6 +284,14 @@ function add() {
             + {{ t("បន្ថែមផលិតផល", "Add item") }}
           </button></template
         >
+        <SectionEditor
+          v-if="!menu && r.site.design !== 'WEDDING'"
+          v-model="c.sections"
+          :cover="c.cover"
+          :slug="r.site.slug"
+          :design="r.site.design"
+          @loading="uploading += $event"
+        />
         <button type="button" class="btn secondary" @click="preview = !preview">
           {{
             preview
@@ -301,9 +315,7 @@ function add() {
     <OrderList
       v-show="tab === 'orders' || r.status === 'SUSPENDED'"
       @stock="emit('refresh')"
-      v-if="
-        r.site.design === 'SHOP' && ['LIVE', 'SUSPENDED'].includes(r.status)
-      "
+      v-if="orders && ['LIVE', 'SUSPENDED'].includes(r.status)"
       :slug="r.site.slug"
     />
   </section>

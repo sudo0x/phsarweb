@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { designKeys, family } from "~/designs";
 import type { RecordView, Listing, Activity, Inquiry, Design } from "~/types";
 const props = defineProps<{ sites: RecordView[] }>();
 const emit = defineEmits<{ refresh: [] }>();
@@ -103,7 +104,7 @@ function navigate(tab: Tab) {
   void load();
   emit("refresh");
 }
-const designs: Design[] = ["CAFE", "SHOP", "WEDDING"];
+const designs = designKeys;
 const missing = computed(() =>
   designs.filter((d) => !listings.value.some((l) => l.design === d)),
 );
@@ -235,8 +236,8 @@ const format = (date: string) =>
             >Monthly ($)<input
               type="number"
               v-model.number="offer.monthly"
-              :disabled="offer.design === 'WEDDING'"
-              :min="offer.design === 'WEDDING' ? 0 : 1"
+              :disabled="family(offer.design) === 'wedding'"
+              :min="family(offer.design) === 'wedding' ? 0 : 1"
               max="999"
               required
           /></label>

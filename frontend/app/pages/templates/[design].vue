@@ -12,7 +12,7 @@ useHead({ title: title(offer.design) + " · SphaWeb" });
     <NuxtLink to="/#templates">← {{ t("ត្រឡប់ទៅគំរូ", "All templates") }}</NuxtLink>
     <section class="product-page">
       <div class="art" :class="offer.design">
-        <MiniSite :design="offer.design" />
+        <MiniSite :sample="offer.sample" :design="offer.design" />
       </div>
       <div>
         <span class="eyebrow">{{ category(offer.design) }}</span>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { family, premium, ordersEnabled } from "~/designs";
 import type { Site } from "~/types";
 const props = defineProps<{ site: Site; demo?: boolean; review?: string }>();
 function photo(url: string) {
@@ -8,7 +9,19 @@ function photo(url: string) {
 }
 const { t } = useMarket();
 const c = computed(() => props.site.content);
-const shop = computed(() => props.site.design === "SHOP");
+const shop = computed(() => ordersEnabled(props.site.design));
+const isPremium = computed(() => premium(props.site.design));
+const kind = computed(() => family(props.site.design));
+const display = computed(() => ({
+  ...c.value,
+  cover: photo(c.value.cover),
+  logo: c.value.logo ? photo(c.value.logo) : null,
+  sections: (c.value.sections || []).map((entry) => ({
+    ...entry,
+    image: photo(entry.image),
+  })),
+  products: c.value.products.map((p) => ({ ...p, image: photo(p.image) })),
+}));
 const cart = reactive<Record<string, number>>({});
 const lines = computed(() => c.value.products.filter((p) => cart[p.id]));
 const amount = computed(() =>
@@ -48,7 +61,8 @@ function order() {
 </script>
 <template>
   <div class="store" :class="site.design" :style="{ '--brand': c.color }">
-    <div class="banner">
+    <DesignStage v-if="isPremium" :design="site.design" :c="display" />
+    <div v-else class="banner">
       <div>
         <span v-if="site.design === 'WEDDING'">THE WEDDING OF</span>
         <img v-if="c.logo" class="store-logo" :src="photo(c.logo)" alt="Logo" />
@@ -72,9 +86,23 @@ function order() {
       </div>
       <img :src="photo(c.cover)" :alt="c.name" />
     </div>
-    <section v-if="c.products.length" class="wrap section">
+    <ShowcaseSections
+      v-if="isPremium && display.sections.length"
+      :design="site.design"
+      :sections="display.sections"
+    />
+    <section
+      id="catalog"
+      v-if="c.products.length"
+      class="wrap section"
+      :class="{ 'premium-list': isPremium }"
+    >
       <div class="section-head">
-        <h2>{{ shop ? t("ទំនិញ", "Collection") : t("ម៉ឺនុយ", "Our menu") }}</h2>
+        <h2>
+          {{
+            kind === "fashion" ? t("ទំនិញ", "Collection") : t("ម៉ឺនុយ", "Our menu")
+          }}
+        </h2>
         <div class="filters">
           <button :class="{ active: !filter }" @click="filter = ''">
             {{ t("ទាំងអស់", "All") }}</button><button
@@ -100,6 +128,7 @@ function order() {
             :alt="p.name"
           />
           <div class="details">
+            <small v-if="isPremium">{{ p.category }}</small>
             <h3>{{ p.name }}</h3>
             ${{ Number(p.price).toFixed(2) }}
             <div v-if="!p.available || p.stock === 0">
@@ -143,6 +172,20 @@ function order() {
         {{ t("បានទទួលសំណើ", "Order received") }} · {{ done }}
       </p>
     </section>
+    <footer v-if="isPremium" id="visit" class="design-footer">
+      <b>{{ c.name }}</b><span v-if="c.hours">{{ c.hours }}</span>
+      <a
+        v-if="c.location"
+        :href="
+          'https://www.google.com/maps/search/?api=1&query=' +
+          encodeURIComponent(c.location)
+        "
+        rel="noopener"
+        target="_blank"
+        >{{ c.location }} ↗</a
+      >
+      <a v-if="c.telegram" :href="'https://t.me/' + c.telegram">Telegram ↗</a>
+    </footer>
   </div>
 </template>
 <style scoped>

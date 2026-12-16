@@ -22,8 +22,12 @@ test("mobile storefront demo stays separate from live orders", async ({
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto("/");
   await page.getByRole("button", { name: "Online store" }).click();
-  await expect(page.locator("article")).toHaveCount(1);
-  await page.getByText("Live demo").click();
+  await expect(page.locator("article")).toHaveCount(3);
+  await page
+    .locator("article")
+    .filter({ hasText: "Forma Studio" })
+    .getByText("Live demo")
+    .click();
   await page.getByText("Add to cart").first().click();
   await page.getByLabel("Phone or Telegram").fill("Demo");
   await page.getByText("Simulate order").click();

@@ -1,12 +1,19 @@
 <script setup lang="ts">
-import type { Design } from "~/types";
-defineProps<{ design: Design }>();
+import { premium } from "~/designs";
+import type { Design, Content } from "~/types";
+defineProps<{ design: Design; sample?: Content }>();
 </script>
 <template>
   <div class="mini" :class="design">
     <div class="browser">
       <i /><i /><i /><span /><UIcon name="i-lucide-rotate-cw" />
     </div>
+    <DesignStage
+      v-if="premium(design) && sample"
+      :design="design"
+      :c="sample"
+      compact
+    />
     <template v-if="design === 'CAFE'"
       ><div class="photo">
         <div class="mini-nav">
@@ -28,6 +35,12 @@ defineProps<{ design: Design }>();
       <h3>Dara &amp; Sopheak</h3>
       <em>18 · 12 · 2027</em><img src="/images/wedding.jpg" />
     </div>
+    <DesignStage
+      v-if="premium(design) && sample"
+      :design="design"
+      :c="sample"
+      compact
+    />
     <template v-if="design === 'SHOP'"
       ><div class="mini-nav">
         <b>FORMA</b><span>New in　 Shop　 Lookbook　　 ♡　 Bag</span>
