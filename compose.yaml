@@ -58,7 +58,7 @@ services:
   gateway:
     image: caddy:2-alpine
     ports:
-      - "127.0.0.1:18761:80"
+      - "${GATEWAY_IP:?Set GATEWAY_IP}:18761:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
     restart: unless-stopped

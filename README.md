@@ -8,14 +8,7 @@ The private pilot runs versioned API and UI images built from the two multi-stag
 
 ## Open the pilot
 
-This workspace has a private `.pilot-host` file. On a new checkout, set `SPHA_HOST` to the SSH destination. Run these commands from the repository root. Docker runs only on the isolated server project.
-
-```sh
-scripts/pilot status
-scripts/pilot tunnel
-```
-
-Keep the tunnel open and visit [the marketplace](http://127.0.0.1:18761) or [the dashboard](http://127.0.0.1:18761/dashboard). If the tunnel already exists, use the links directly. Staff sign in as `staff` with the generated `STAFF_PASSWORD` in the ignored project `.env`. Keep it private.
+Open `http://<server-tailscale-ip>:18761/` from an authorized device. Use `/dashboard` for staff and owners. All services run on the server independently of the Mac. Use `scripts/pilot status` to check this project over SSH. Staff sign in as `staff` with the generated `STAFF_PASSWORD` in the ignored project `.env`. Keep it private.
 
 ## Walk through a sale
 

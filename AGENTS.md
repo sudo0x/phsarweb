@@ -6,7 +6,7 @@ Read README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief include
 
 - Never start, stop or use Docker on the owner's Mac. Do not change this convention without their explicit direction.
 - The SSH host also runs the owner's employer projects. Use the private SPHA_HOST setting. Work exclusively in ~/sphaweb-pilot with Compose project sphaweb-pilot. Only the new SphaWeb resources belong to this project. Never use company services, credentials, volumes, networks, databases, ports or configuration. Avoid host-wide commands, cleanup, pruning and global package installs.
-- Use scripts/pilot status or tunnel for routine work. Deploy only when requested. Keep the gateway loopback-only. Keep .env, private links, test output and access details out of Git and chat.
+- Use scripts/pilot status for routine work. Deploy only when requested. Run SphaWeb services exclusively on the server. Never create a SphaWeb listener, SSH tunnel, worker, or startup task on the Mac. Bind the gateway only to the server Tailscale address set in GATEWAY_IP. Leave other projects alone. Keep .env, private links, test output and access details out of Git and chat.
 - Preserve user edits. Never commit generated output or push changes without authorization. Use focused commits such as feat, fix, docs or test.
 
 ## Architecture and invariants

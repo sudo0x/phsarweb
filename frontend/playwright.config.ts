@@ -3,7 +3,7 @@ export default defineConfig({
   testDir: "tests",
   timeout: 60000,
   use: {
-    baseURL: "http://127.0.0.1:18761",
+    baseURL: process.env.SPHA_BASE_URL,
     channel: "chrome",
     locale: "en-US",
   },

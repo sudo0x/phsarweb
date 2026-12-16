@@ -11,8 +11,6 @@ build_image() {
     ssh "$host" "$guard && docker build --label org.opencontainers.image.revision=$revision -t $tag -"
 }
 case ${1:-} in
-  tunnel)
-    exec ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18761:127.0.0.1:18761 "$host" ;;
   status)
     exec ssh "$host" "$guard && docker compose -p sphaweb-pilot ps" ;;
   deploy)
@@ -30,5 +28,5 @@ case ${1:-} in
       ssh "$host" "$guard && mkdir -p releases/$revision && tar xf - -C releases/$revision && bash releases/$revision/scripts/release $revision" ;;
   rollback)
     exec ssh "$host" "$guard && bash scripts/release rollback" ;;
-  *) echo 'Usage: scripts/pilot status | tunnel | deploy | rollback' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/pilot status | deploy | rollback' >&2; exit 2 ;;
 esac

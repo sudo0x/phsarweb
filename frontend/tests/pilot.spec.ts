@@ -17,7 +17,7 @@ test("mobile storefront demo stays separate from live orders", async ({
   context,
 }) => {
   await context.addCookies([
-    { name: "locale", value: "en", url: "http://127.0.0.1:18761" },
+    { name: "locale", value: "en", url: process.env.SPHA_BASE_URL! },
   ]);
   await page.setViewportSize({ width: 390, height: 850 });
   await page.goto("/");
@@ -36,7 +36,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
     "Only run with synthetic data on a private pilot",
   );
   await context.addCookies([
-    { name: "locale", value: "en", url: "http://127.0.0.1:18761" },
+    { name: "locale", value: "en", url: process.env.SPHA_BASE_URL! },
   ]);
   await page.goto("/buy/SHOP");
   await page.locator("[name=name]").fill("Pilot " + id);
@@ -99,7 +99,7 @@ test("two cafés edit separate menus and a managed invitation launches without a
     !staffPassword || process.env.PILOT_WRITE_TESTS !== "yes",
     "Private pilot only",
   );
-  const baseURL = "http://127.0.0.1:18761";
+  const baseURL = process.env.SPHA_BASE_URL!;
   async function client() {
     const ctx = await browser.newContext({ baseURL });
     const api = ctx.request;

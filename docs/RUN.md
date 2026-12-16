@@ -5,14 +5,13 @@
 The Mac is a source checkout and SSH client. Docker belongs exclusively on the server. The ignored .pilot-host contains the SSH destination. An exported SPHA_HOST overrides it. The script always addresses ~/sphaweb-pilot and Compose project sphaweb-pilot.
 
 - `scripts/pilot status` checks only SphaWeb containers.
-- `scripts/pilot tunnel` forwards local 127.0.0.1:18761 to the private Caddy gateway. Leave the terminal open. Stop the tunnel with Ctrl+C. No local database or Docker is needed.
-- For frontend development, start the tunnel, then run `cd frontend && pnpm dev`. The dev server proxies /api to the tunnel. Use synthetic data as changes persist in the pilot.
+- Open `http://<server-tailscale-ip>:18761/` directly. Set GATEWAY_IP in the server .env to its private Tailscale IPv4 address. No SphaWeb process or forwarding session runs on the Mac.
 - The server .env is authoritative. The initial generated credentials are also stored in the ignored local .env. Keep these files private and update both if rotating. DB_PASSWORD initializes an empty volume only. Do not change it on an existing installation without coordinating a database password change.
 - KHQR_URL can point to the merchant's public HTTPS QR image. Configure TELEGRAM_BOT_TOKEN and TELEGRAM_STAFF_CHAT for staff requests. Enter the merchant's numeric Telegram chat ID in their shop settings for order alerts. Test with consenting recipients. No outbound integration is configured by default.
 
 ## Checks
 
-Java 21 and Maven 3.9 are required for backend builds. Use Node 24 and the pnpm version in frontend/package.json. On macOS select the JDK for the shell with `export JAVA_HOME=$(/usr/libexec/java_home -v 21)`.
+Java 21 and Maven 3.9 are required for backend builds. Use Node 24 and the pnpm version in frontend/package.json. Run these checks in an isolated build environment, not on the owner’s Mac.
 
 ```sh
 mvn -B -f backend/pom.xml clean verify
@@ -23,7 +22,7 @@ pnpm build
 pnpm exec playwright test
 ```
 
-Playwright uses installed Chrome and the tunnel. By default only the simulated order test runs. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default only the simulated order test runs. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* sites and orders, including published pages. They assume test prices. Keep test-results private.
 
 ## Deploy the pilot
 
@@ -41,7 +40,7 @@ The script copies the Compose template, Caddyfile and rollout script under relea
 
 **Recovery.** A failed activation attempts to restore the saved Compose and Caddy files. After two successful, distinct image releases, run `scripts/pilot rollback` to switch to the prior image pair. Keep both image tags and the release directories. The first migration also saves the old bind-mount configuration under releases/before.*. Database migrations are not reversed. Check schema compatibility before rolling back.
 
-**New environment.** Create a dedicated private ~/sphaweb-pilot with an empty .sphaweb-pilot marker and an owner-readable .env based on .env.example. Generate separate random DB_PASSWORD and STAFF_PASSWORD values. The server needs Linux, Bash, tar, flock, curl, Docker with a working builder and recent Compose. Reserve loopback ports 18761 for the gateway and 55432 for the dedicated database. Use the same deploy command. Do not expose this HTTP pilot to the internet.
+**New environment.** Create a dedicated private ~/sphaweb-pilot with an empty .sphaweb-pilot marker and an owner-readable .env based on .env.example. Generate separate random DB_PASSWORD and STAFF_PASSWORD values. The server needs Linux, Bash, tar, flock, curl, Docker with a working builder and recent Compose. Reserve port 18761 on the private Tailscale address and port 55432 on server loopback for the database. Use the same deploy command. Do not expose this HTTP pilot to the internet.
 
 **Optional CI.** The workflow is stored locally. If authorized and pushed later, it builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
 

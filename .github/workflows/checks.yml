@@ -40,6 +40,7 @@ jobs:
           cache-to: type=gha,scope=ui,mode=max
       - name: Test the assembled stack
         env:
+          GATEWAY_IP: 127.0.0.1
           API_IMAGE: sphaweb-api:${{ github.sha }}
           UI_IMAGE: sphaweb-ui:${{ github.sha }}
         run: |

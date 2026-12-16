@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   modules: ["@nuxt/ui", "@pinia/nuxt"],
   ui: { fonts: false, colorMode: false },
   css: ["~/assets/main.css"],
-  runtimeConfig: { apiBase: "http://127.0.0.1:18761" },
+  runtimeConfig: { apiBase: "http://api:8080" },
   app: {
     head: {
       title: "SphaWeb · Cambodia",

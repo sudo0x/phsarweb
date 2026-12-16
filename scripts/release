@@ -23,13 +23,15 @@ compose -f "$target/pilot.yaml" --project-directory "$PWD" config --quiet
 backup=$(mktemp -d releases/before.XXXXXX)
 if [[ -f compose.yaml ]]; then cp compose.yaml Caddyfile "$backup/"; fi
 activate() {
-  cp "$1" compose.yaml &&
+  # Keep older release manifests on the server's private interface during rollback.
+  sed 's/127.0.0.1:18761:80/${GATEWAY_IP:?Set GATEWAY_IP}:18761:80/' "$1" > compose.yaml &&
   cp "$2" Caddyfile &&
   compose up --wait --wait-timeout 90 --no-recreate db &&
   compose up --wait --wait-timeout 150 --no-deps --pull never api web &&
   compose up --wait --no-deps --force-recreate gateway &&
-  curl -fsS --retry 3 --retry-all-errors --max-time 10 http://127.0.0.1:18761/api/public/catalog | grep -F CAFE >/dev/null &&
-  curl -fsS --retry 3 --retry-all-errors --max-time 10 http://127.0.0.1:18761/ | grep -F 'Moka Café' >/dev/null
+  endpoint=$(compose port gateway 80) &&
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/api/public/catalog" | grep -F CAFE >/dev/null &&
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/" | grep -F 'Moka Café' >/dev/null
 }
 if ! activate "$target/pilot.yaml" "$target/Caddyfile"; then
   echo 'Release failed. Restoring previous services if available.' >&2
