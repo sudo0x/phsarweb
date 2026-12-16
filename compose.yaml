@@ -13,7 +13,7 @@ services:
       interval: 3s
       retries: 15
   api:
-    image: eclipse-temurin:21-jre-alpine
+    image: ${API_IMAGE:?Set API_IMAGE}
     depends_on:
       db:
         condition: service_healthy
@@ -25,22 +25,47 @@ services:
       KHQR_URL: ${KHQR_URL:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_STAFF_CHAT: ${TELEGRAM_STAFF_CHAT:-}
-    volumes:
-      - ./runtime/api.jar:/app.jar:ro
-    command: ["java","-Xmx384m","-jar","/app.jar"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/api/public/catalog"]
+      interval: 15s
+      timeout: 7s
+      start_period: 45s
+      start_interval: 3s
+      retries: 4
   web:
-    image: node:24-alpine
+    image: ${UI_IMAGE:?Set UI_IMAGE}
     environment:
       NUXT_API_BASE: http://api:8080
-    volumes:
-      - ./frontend/.output:/app:ro
-    command: ["node","/app/server/index.mjs"]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 15s
+      timeout: 7s
+      start_period: 45s
+      start_interval: 3s
+      retries: 4
   gateway:
     image: caddy:2-alpine
     ports:
       - "127.0.0.1:18761:80"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
-    depends_on: [api, web]
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_healthy
 volumes:
   pgdata:

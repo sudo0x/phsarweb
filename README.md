@@ -4,6 +4,8 @@ A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, 
 
 **Private pilot** · [Product plan](docs/PRODUCT.md) · [Engineering guide](AGENTS.md) · [Runbook](docs/RUN.md)
 
+The private pilot runs versioned API and UI images built from the two multi-stage Dockerfiles. See the [deployment and rollback instructions](docs/RUN.md#deploy-the-pilot).
+
 ## Open the pilot
 
 This workspace has a private `.pilot-host` file. On a new checkout, set `SPHA_HOST` to the SSH destination. Run these commands from the repository root. Docker runs only on the isolated server project.

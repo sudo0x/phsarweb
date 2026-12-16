@@ -1,22 +1,84 @@
-name: Checks
-on: [push, pull_request]
+name: Application images
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish validated images to GHCR
+        type: boolean
+        default: false
+
 permissions:
   contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
-      - run: mvn -B -f backend/pom.xml clean verify
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - name: Verify and package API
+        uses: docker/build-push-action@v6
         with:
-          node-version: '24'
-      - uses: pnpm/action-setup@v4
+          context: backend
+          load: true
+          tags: sphaweb-api:${{ github.sha }}
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,scope=api,mode=max
+      - name: Typecheck and package UI
+        uses: docker/build-push-action@v6
         with:
-          version: 11.25.0
-      - run: cd frontend && pnpm install --frozen-lockfile && pnpm check && pnpm build
+          context: frontend
+          load: true
+          tags: sphaweb-ui:${{ github.sha }}
+          cache-from: type=gha,scope=ui
+          cache-to: type=gha,scope=ui,mode=max
+      - name: Test the assembled stack
+        env:
+          API_IMAGE: sphaweb-api:${{ github.sha }}
+          UI_IMAGE: sphaweb-ui:${{ github.sha }}
+        run: |
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export STAFF_PASSWORD="$(openssl rand -hex 24)"
+          docker compose up -d --wait --wait-timeout 180
+          curl -fsS http://127.0.0.1:18761/api/public/catalog | grep -F CAFE >/dev/null
+          curl -fsS http://127.0.0.1:18761/ | grep -F 'Moka Café' >/dev/null
+      - name: Save verified images
+        if: inputs.publish && github.ref == 'refs/heads/main'
+        run: docker save sphaweb-api:$GITHUB_SHA sphaweb-ui:$GITHUB_SHA | gzip > images.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: inputs.publish && github.ref == 'refs/heads/main'
+        with:
+          name: verified-images
+          path: images.tar.gz
+          retention-days: 1
+  publish:
+    needs: verify
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-images
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish the tested pair
+        run: |
+          docker load -i images.tar.gz
+          for component in api ui; do
+            tag="sphaweb-$component:$GITHUB_SHA"
+            remote="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$tag"
+            docker tag "$tag" "$remote"
+            docker push "$remote"
+          done

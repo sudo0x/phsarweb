@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Remote only. Run from ~/sphaweb-pilot under scripts/pilot.
+set -euo pipefail
+[[ $PWD == "$HOME/sphaweb-pilot" && -f .sphaweb-pilot && -s .env ]]
+exec 9>.rollout.lock
+flock -n 9 || { echo 'Another rollout is active.' >&2; exit 1; }
+revision=$1
+if [[ $revision == rollback ]]; then
+  [[ -s previous ]] || { echo "No prior image release recorded." >&2; exit 1; }
+  read -r revision < previous
+fi
+[[ $revision =~ ^[0-9a-f]{40}$ ]]
+target=releases/$revision
+for component in api ui; do
+  docker image inspect "sphaweb-$component:$revision" >/dev/null
+done
+# Resolve only image names. Never render or store the expanded secret environment.
+sed -e "s|\${API_IMAGE:?Set API_IMAGE}|sphaweb-api:$revision|" \
+    -e "s|\${UI_IMAGE:?Set UI_IMAGE}|sphaweb-ui:$revision|" \
+    "$target/compose.yaml" > "$target/pilot.yaml"
+compose() { docker compose -p sphaweb-pilot "$@"; }
+compose -f "$target/pilot.yaml" --project-directory "$PWD" config --quiet
+backup=$(mktemp -d releases/before.XXXXXX)
+if [[ -f compose.yaml ]]; then cp compose.yaml Caddyfile "$backup/"; fi
+activate() {
+  cp "$1" compose.yaml &&
+  cp "$2" Caddyfile &&
+  compose up --wait --wait-timeout 90 --no-recreate db &&
+  compose up --wait --wait-timeout 150 --no-deps --pull never api web &&
+  compose up --wait --no-deps --force-recreate gateway &&
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 http://127.0.0.1:18761/api/public/catalog | grep -F CAFE >/dev/null &&
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 http://127.0.0.1:18761/ | grep -F 'Moka Café' >/dev/null
+}
+if ! activate "$target/pilot.yaml" "$target/Caddyfile"; then
+  echo 'Release failed. Restoring previous services if available.' >&2
+  if [[ -f $backup/compose.yaml ]]; then activate "$backup/compose.yaml" "$backup/Caddyfile"; fi
+  exit 1
+fi
+if [[ -f current && $(cat current) != "$revision" ]]; then cp current previous; fi
+echo "$revision" > current
+mkdir -p scripts
+cp "$target/scripts/release" scripts/release
+compose ps

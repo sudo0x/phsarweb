@@ -18,3 +18,9 @@ Read README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief include
 - Vue pages compose the marketplace and flows. Keep typed contracts in app/types.ts, translated user copy in useMarket or t(khmer,english), and signed-in identity in the session store. Use mutate for session-aware writes. Make mobile and Khmer the default experience.
 - To add a design, extend Catalog and its content rules, the Design union, category, title, features, icons, MiniSite and Storefront. Reuse modules. Keep demo and live rendering together. Explicitly test permitted editing, order behavior and what another owner can see.
 - Run the checks in docs/RUN.md. Include regression tests for business rules, review desktop and mobile, and update these guides in the same change when behavior or setup changes.
+
+## Image deployment
+
+- Source and history stay private. Do not push, publish images or trigger GitHub Actions without explicit authorization. The existing GitHub remote is public.
+- Use scripts/pilot deploy only for an authorized release from a clean commit. It builds on the remote Docker daemon and passes the full revision to scripts/release. No application artifact bind mounts, host builds or shared registries are required.
+- Update both Dockerfile allowlists when adding required build inputs. Validate with scripts/pilot status and the runbook smoke tests. Keep the last working image pair for rollback. Do not prune the shared host.

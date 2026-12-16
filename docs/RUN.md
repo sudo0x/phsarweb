@@ -27,9 +27,23 @@ Playwright uses installed Chrome and the tunnel. By default only the simulated o
 
 ## Deploy the pilot
 
-On the existing installation run `scripts/pilot deploy` from the root after the checks and with deployment authorization. The script stages the compiled Nuxt output and backend source, runs Maven verification on the server, recreates only the three SphaWeb app services and checks the catalog. It retains the database volume. Expect brief downtime, session expiry and retained release directories. Keep backups before schema changes. Redeploy a previous compatible build if necessary. There is no automatic migration rollback.
+Use the private image pipeline from the repository root. Keep the database backed up before changes to Flyway migrations. Expect brief downtime and session expiry when replacing application containers.
 
-On a fresh dedicated environment, create a new private ~/sphaweb-pilot directory with a .sphaweb-pilot marker and an owner-readable .env based on .env.example. Generate separate random DB_PASSWORD and STAFF_PASSWORD values. Never initialize inside another project. The server needs Java 21, Maven, Docker Compose, tar and curl. Reserve loopback ports 18761 for Caddy and 55432 for the dedicated database. Use the same scripts/pilot command. This is a private setup, not a public HTTPS configuration.
+```sh
+scripts/pilot status
+scripts/pilot deploy
+scripts/pilot status
+```
+
+Deploy requires a clean commit. The Mac streams the committed backend and frontend build contexts separately over SSH. The private Docker daemon builds missing images tagged with the full Git commit. Builds run Maven verify and Nuxt type checking. No host JDK, Maven, pnpm, local Docker daemon, Git checkout on the server or registry login is needed. Docker build caches may retain build inputs on the trusted server. Production layers contain the runtime and packaged application only.
+
+The script copies the Compose template, Caddyfile and rollout script under releases/<commit>. The release script validates the configuration, resolves both application tags into the installed compose.yaml and preserves the project name and database. API and UI use read-only filesystems and writable temporary space. They must pass health checks before gateway replacement. The final checks request the public catalog and the server-rendered marketplace through Caddy. Secrets stay in the server .env.
+
+**Recovery.** A failed activation attempts to restore the saved Compose and Caddy files. After two successful, distinct image releases, run `scripts/pilot rollback` to switch to the prior image pair. Keep both image tags and the release directories. The first migration also saves the old bind-mount configuration under releases/before.*. Database migrations are not reversed. Check schema compatibility before rolling back.
+
+**New environment.** Create a dedicated private ~/sphaweb-pilot with an empty .sphaweb-pilot marker and an owner-readable .env based on .env.example. Generate separate random DB_PASSWORD and STAFF_PASSWORD values. The server needs Linux, Bash, tar, flock, curl, Docker with a working builder and recent Compose. Reserve loopback ports 18761 for the gateway and 55432 for the dedicated database. Use the same deploy command. Do not expose this HTTP pilot to the internet.
+
+**Optional CI.** The workflow is stored locally. If authorized and pushed later, it builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
 
 ## API map
 

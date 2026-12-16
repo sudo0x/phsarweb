@@ -3,30 +3,32 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 if [[ -z "${SPHA_HOST:-}" && -f .pilot-host ]]; then read -r SPHA_HOST < .pilot-host; fi
 host=${SPHA_HOST:?Set SPHA_HOST to your dedicated SSH destination}
+guard='cd ~/sphaweb-pilot && test -f .sphaweb-pilot && test -s .env'
+build_image() {
+  local dir=$1 tag=$2
+  # A tag for a given commit is write-once. Send only committed inputs.
+  git archive "$revision:$dir" |
+    ssh "$host" "$guard && docker build --label org.opencontainers.image.revision=$revision -t $tag -"
+}
 case ${1:-} in
   tunnel)
     exec ssh -o ExitOnForwardFailure=yes -N -L 127.0.0.1:18761:127.0.0.1:18761 "$host" ;;
   status)
-    exec ssh "$host" 'cd ~/sphaweb-pilot && docker compose -p sphaweb-pilot ps' ;;
+    exec ssh "$host" "$guard && docker compose -p sphaweb-pilot ps" ;;
   deploy)
-    test -f frontend/.output/server/index.mjs
-    ssh "$host" 'cd ~/sphaweb-pilot && test -f .sphaweb-pilot && test -s .env && mkdir -p runtime'
-    # Stage only this application's source and compiled UI. Preserve the remote .env.
-    COPYFILE_DISABLE=1 tar --no-xattrs -czf - backend/src backend/pom.xml frontend/.output compose.yaml Caddyfile |
-      ssh "$host" 'set -e
-        cd ~/sphaweb-pilot
-        stage=$(mktemp -d ./release.XXXXXX)
-        tar xzf - -C "$stage"
-        mvn -B -f "$stage/backend/pom.xml" clean verify > build.log
-        cp "$stage/backend/target/backend-0.1.0.jar" runtime/api.next
-        mv runtime/api.next runtime/api.jar
-        cp "$stage/compose.yaml" "$stage/Caddyfile" .
-        mkdir -p frontend
-        if test -d frontend/.output; then mv frontend/.output "$stage/previous-web"; fi
-        mv "$stage/frontend/.output" frontend/.output
-        docker compose -p sphaweb-pilot up --wait -d db
-        docker compose -p sphaweb-pilot up -d --no-deps --force-recreate api web gateway
-        curl --retry 20 --retry-all-errors --retry-delay 2 -fsS http://127.0.0.1:18761/api/public/catalog >/dev/null
-        docker compose -p sphaweb-pilot ps' ;;
-  *) echo 'Usage: scripts/pilot status | tunnel | deploy' >&2; exit 2 ;;
+    revision=$(git rev-parse HEAD)
+    if [[ -n $(git status --porcelain) ]]; then
+      echo 'Commit changes before deploying a versioned release.' >&2
+      exit 1
+    fi
+    for component in api ui; do
+      tag=sphaweb-$component:$revision
+      if ssh "$host" "$guard && docker image inspect $tag >/dev/null 2>&1"; then continue; fi
+      if [[ $component == api ]]; then build_image backend "$tag"; else build_image frontend "$tag"; fi
+    done
+    git archive HEAD compose.yaml Caddyfile scripts/release |
+      ssh "$host" "$guard && mkdir -p releases/$revision && tar xf - -C releases/$revision && bash releases/$revision/scripts/release $revision" ;;
+  rollback)
+    exec ssh "$host" "$guard && bash scripts/release rollback" ;;
+  *) echo 'Usage: scripts/pilot status | tunnel | deploy | rollback' >&2; exit 2 ;;
 esac
