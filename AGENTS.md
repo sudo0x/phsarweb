@@ -1,0 +1,20 @@
+# SphaWeb engineering instructions
+
+Read README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief includes future work. Check the working tree and current tests before assuming a feature exists.
+
+## Environment boundary
+
+- Never start, stop or use Docker on the owner's Mac. Do not change this convention without their explicit direction.
+- The SSH host also runs the owner's employer projects. Use the private SPHA_HOST setting. Work exclusively in ~/sphaweb-pilot with Compose project sphaweb-pilot. Only the new SphaWeb resources belong to this project. Never use company services, credentials, volumes, networks, databases, ports or configuration. Avoid host-wide commands, cleanup, pruning and global package installs.
+- Use scripts/pilot status or tunnel for routine work. Deploy only when requested. Keep the gateway loopback-only. Keep .env, private links, test output and access details out of Git and chat.
+- Preserve user edits. Never commit generated output or push changes without authorization. Use focused commits such as feat, fix, docs or test.
+
+## Architecture and invariants
+
+- Java 21, Maven, Spring Boot, Spring Security sessions and CSRF, Hibernate, Flyway, PostgreSQL 16. Nuxt 4, Vue, strict TypeScript, Pinia, Nuxt UI and Tailwind. Caddy and Compose on the remote host. Keep this one application per layer while the pilot is small.
+- Catalog.java defines designs, sample data and USD setup/monthly prices. Site stores the purchased terms, lifecycle, optimistic version and validated JSON content. SiteAccess owns access and version checks. SiteController handles site requests and staff transitions. ShopOrder and OrderController handle merchant orders only. Add Flyway migrations, never rewrite applied SQL.
+- Use site-scoped reads and writes. Derive access from the authenticated principal. Validate all product references, availability and prices against the current server-side site. Never serialize persistence entities. Only LIVE sites are public. Treat review UUIDs as private capabilities. Keep demo orders client-only.
+- Staff verify a unique payment reference before DRAFT. Require buyer APPROVED before LIVE. Record lifecycle events. Do not let alerts determine whether an order persists. Preserve historical price snapshots.
+- Vue pages compose the marketplace and flows. Keep typed contracts in app/types.ts, translated user copy in useMarket or t(khmer,english), and signed-in identity in the session store. Use mutate for session-aware writes. Make mobile and Khmer the default experience.
+- To add a design, extend Catalog and its content rules, the Design union, category, title, features, icons, MiniSite and Storefront. Reuse modules. Keep demo and live rendering together. Explicitly test permitted editing, order behavior and what another owner can see.
+- Run the checks in docs/RUN.md. Include regression tests for business rules, review desktop and mobile, and update these guides in the same change when behavior or setup changes.
