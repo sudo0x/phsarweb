@@ -43,7 +43,7 @@
 .market .finder select {
   margin: 0;
   height: 49px;
-  background: #fbfbfe;
+  background-color: #fbfbfe;
   border-radius: 12px;
   border: 1px solid #e1e1ed;
   font-size: 14px;
@@ -184,5 +184,14 @@
   .market .section-head {
     gap: 12px;
     margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 359px) {
+  .market .finder select {
+    font-size: 13px;
+    padding-left: 9px;
+    padding-right: 30px;
+    background-position: right 6px center;
   }
 }
