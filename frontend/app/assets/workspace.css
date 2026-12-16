@@ -15,7 +15,28 @@
   display: grid;
   grid-template-columns: 202px minmax(0, 1fr);
   gap: 32px;
-  margin-top: 28px;
+}
+.workspace-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.workspace-title h2 {
+  font-size: 24px;
+}
+.refresh {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  font-size: 17px;
+  color: var(--muted);
+}
+.refresh:hover,
+.refresh:focus-visible {
+  background: #eae7ff;
+  color: var(--accent);
 }
 .desk aside {
   display: flex;
@@ -58,9 +79,6 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-}
-.desk h2 {
-  font-size: 24px;
 }
 .desk .line {
   padding: 6px 0;

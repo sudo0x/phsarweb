@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { designKeys, family } from "~/designs";
 import type { RecordView, Listing, Activity, Inquiry, Design } from "~/types";
-const props = defineProps<{ sites: RecordView[] }>();
+const props = defineProps<{ sites: RecordView[]; refreshing: boolean }>();
 const emit = defineEmits<{ refresh: [] }>();
 const { title, category } = useMarket();
 const { run, busy, error } = useTask();
@@ -101,6 +101,9 @@ function navigate(tab: Tab) {
   query.value = "";
   filter.value = "";
   saved.value = "";
+  refresh();
+}
+function refresh() {
   void load();
   emit("refresh");
 }
@@ -172,11 +175,9 @@ const format = (date: string) =>
       </button>
     </aside>
     <div class="min-w-0">
-      <div class="line">
+      <div class="workspace-title">
         <h2>{{ page }}</h2>
-        <button class="btn secondary small" @click="navigate(page)">
-          <UIcon name="i-lucide-refresh-cw" />Refresh
-        </button>
+        <RefreshButton :busy="busy || refreshing" @click="refresh" />
       </div>
       <p v-if="error" class="error">{{ error }}</p>
       <div v-if="page === 'Overview'" class="metrics">

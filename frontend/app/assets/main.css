@@ -592,3 +592,64 @@ textarea,
 .panel {
   grid-template-columns: minmax(0, 1fr);
 }
+
+.top .wrap,
+.account-actions {
+  white-space: nowrap;
+}
+.account-actions,
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.identity {
+  background: #f4f3fa;
+  color: #484660;
+  border-radius: 99px;
+  padding: 6px 12px;
+  gap: 7px;
+}
+.identity .iconify {
+  font-size: 18px;
+}
+.identity-name {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sign-out,
+.top .lang {
+  min-height: 40px;
+}
+.identity:hover,
+.sign-out:hover {
+  color: var(--accent);
+}
+@media (max-width: 767px) {
+  .identity-name {
+    display: none;
+  }
+  .identity {
+    padding: 9px;
+  }
+  .account-actions {
+    font-size: 13px;
+    gap: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .top .brand {
+    font-size: 17px;
+    gap: 4px;
+  }
+  .top .lang .iconify {
+    display: none;
+  }
+  .top .btn.small {
+    padding-inline: 9px;
+  }
+}

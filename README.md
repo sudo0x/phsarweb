@@ -36,6 +36,8 @@ To build a schedule, service list or portfolio, open Edit website and choose Add
 
 ## Dashboard guide
 
+Use the account pill to return to the dashboard and Sign out beside it to end the session. On phones the pill shows only the user icon. Use the refresh icon next to the page heading to reload the current view. Owners land on My websites.
+
 Staff use the dashboard sidebar to find customers and sites, check outstanding payments, record upcoming renewals, track domain requests, manage listings, review activity and respond to inquiries outside the app. Setup totals count verified requests. Monthly fees are the sum of active plans, not cash collected. The activity view shows the latest 100 site events. The inbox prioritizes open requests.
 
 In Templates, save a design as unlisted before removing its listing. Recreate it from the existing renderer and confirm prices before listing it again. These changes preserve the terms of existing purchases.

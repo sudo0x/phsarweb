@@ -8,27 +8,29 @@ const username = ref(""),
   ready = ref(false);
 const sites = ref<RecordView[]>([]);
 async function refresh() {
-  sites.value = session.username
-    ? await $fetch<RecordView[]>("/api/manage/sites")
-    : [];
+  const owner = session.username;
+  if (!owner) return;
+  const records = await $fetch<RecordView[]>("/api/manage/sites");
+  if (session.username === owner) sites.value = records;
 }
+watch(
+  () => session.username,
+  () => {
+    sites.value = [];
+    error.value = "";
+  },
+);
 onMounted(() =>
   run(async () => {
     await session.load();
-    await refresh();
     ready.value = true;
+    await refresh();
   }),
 );
 function login() {
   run(async () => {
     await session.login(username.value, password.value);
     password.value = "";
-    await refresh();
-  });
-}
-function logout() {
-  run(async () => {
-    await session.logout();
     await refresh();
   });
 }
@@ -65,25 +67,27 @@ function logout() {
           {{ t("ចូលគណនី", "Sign in") }}
         </button>
       </form>
-      <template v-else
-        ><div class="flex items-center justify-between">
-          <h2>{{ session.staff ? "SphaWeb Admin" : session.username }}</h2>
-          <button class="btn secondary small" @click="logout">
-            {{ t("ចាកចេញ", "Sign out") }}
-          </button>
+      <StaffDesk
+        v-else-if="session.staff"
+        :sites="sites"
+        :refreshing="busy"
+        @refresh="run(refresh)"
+      />
+      <template v-else>
+        <div class="workspace-title">
+          <h2>{{ t("គេហទំព័ររបស់ខ្ញុំ", "My websites") }}</h2>
+          <RefreshButton :busy="busy" @click="run(refresh)" />
         </div>
-        <StaffDesk
-          v-if="session.staff"
-          :sites="sites"
-          @refresh="run(refresh)" />
-        <template v-else
-          ><p v-if="!sites.length">{{ t("មិនមានសំណើទេ", "No requests yet.") }}</p>
-          <SiteManager
-            v-for="s in sites"
-            :key="s.id + s.version"
-            :record="s"
-            @refresh="run(refresh)" /></template
-      ></template>
+        <p v-if="!busy && !sites.length">
+          {{ t("មិនមានសំណើទេ", "No requests yet.") }}
+        </p>
+        <SiteManager
+          v-for="s in sites"
+          :key="s.id + s.version"
+          :record="s"
+          @refresh="run(refresh)"
+        />
+      </template>
     </div>
   </main>
 </template>
