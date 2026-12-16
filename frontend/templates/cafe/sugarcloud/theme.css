@@ -1,0 +1,95 @@
+.scene.CLOUD {
+  background: #ffdcdd;
+  padding: 2.8cqw;
+}
+.CLOUD .confection {
+  border: 1px solid;
+  border-radius: 4cqw;
+  overflow: hidden;
+  background: #fff9ef;
+  position: relative;
+}
+.CLOUD .sweet {
+  text-align: center;
+  position: relative;
+  padding: 3cqw 2cqw 2cqw;
+  z-index: 1;
+}
+.CLOUD .sweet:after {
+  content: "";
+  position: absolute;
+  background: radial-gradient(circle at 50% 0, #fff9ef 65%, transparent 67%) 0
+    0/5cqw 2.6cqw;
+  height: 2.6cqw;
+  top: 99%;
+  inset-inline: 0;
+}
+.scene.CLOUD h1 {
+  font-size: 9.6cqw;
+  font-weight: 900;
+  font-style: italic;
+  text-shadow: 0.32cqw 0.42cqw #ffc5c7;
+}
+.CLOUD .sweet p {
+  margin: 0.6cqw auto 1.5cqw;
+}
+.CLOUD .jump {
+  border-radius: 50px;
+  background: var(--tone);
+  color: white;
+}
+.CLOUD .confection img {
+  width: 100%;
+  height: 20cqw;
+  object-position: center 75%;
+}
+.CLOUD .confection i,
+.CLOUD .confection b {
+  position: absolute;
+  top: 35%;
+  left: 7%;
+  font-size: 6cqw;
+  line-height: 1;
+  color: #f78899;
+}
+.CLOUD .confection b {
+  top: 14%;
+  left: 84%;
+  transform: rotate(15deg);
+}
+@container canvas (max-width:800px) {
+  .scene.CLOUD {
+    padding: 4cqw;
+  }
+  .CLOUD .sweet {
+    padding: 15cqw 3cqw 8cqw;
+  }
+  .scene.CLOUD h1 {
+    font-size: 14cqw;
+  }
+  .CLOUD .sweet p {
+    margin: 14px auto;
+  }
+  .CLOUD .confection img {
+    height: 46cqw;
+  }
+  .CLOUD .confection i {
+    top: 6%;
+  }
+}
+.CLOUD .premium-list .filters button {
+  border-radius: 40px;
+}
+.CLOUD .premium-list {
+  background: #fff9f2;
+  color: var(--brand);
+}
+.CLOUD .premium-list article {
+  background: #ffebed;
+  border-radius: 40px;
+  padding: 15px;
+  text-align: center;
+}
+.CLOUD .premium-list article img {
+  border-radius: 30px;
+}

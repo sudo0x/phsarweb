@@ -1,8 +1,10 @@
+import { translator, type Locale } from "@phsarweb/i18n";
+import { createMutation } from "@phsarweb/api-client";
 import { designs, family } from "~/designs";
 import type { Design, Offer } from "~/types";
 export function useMarket() {
-  const locale = useCookie<"km" | "en">("locale", { default: () => "km" });
-  const t = (km: string, en: string) => (locale.value === "km" ? km : en);
+  const locale = useCookie<Locale>("locale", { default: () => "km" });
+  const t = translator(() => locale.value);
   const category = (d: Design) =>
     ({
       cafe: t("ហាងកាហ្វេ", "Café"),
@@ -12,9 +14,9 @@ export function useMarket() {
       company: t("ក្រុមហ៊ុន", "Company"),
       portfolio: t("ស្នាដៃ", "Portfolio"),
     })[family(d)];
-  const title = (d: Design) => designs[d][0];
+  const title = (d: Design) => designs[d].name;
   const features = (d: Design) =>
-    d === "WEDDING"
+    designs[d].features.editor === "managed"
       ? t("ធៀបអញ្ជើញ · ទីតាំង · យើងជួយកែជូន", "Invitation · Map · Managed for you")
       : {
           cafe: t(
@@ -47,19 +49,7 @@ export function useMarket() {
 export function useCatalog() {
   return useFetch<Offer[]>("/api/public/catalog", { key: "catalog" });
 }
-export async function mutate<T = void>(
-  url: string,
-  body?: object,
-  method: "POST" | "PUT" | "DELETE" = "POST",
-) {
-  const { csrf } = await $fetch<{ csrf: string }>("/api/session");
-  return $fetch<T>(url, {
-    method,
-    body,
-    headers: { "X-CSRF-TOKEN": csrf },
-    retry: 0,
-  });
-}
+export const mutate = createMutation((url, options) => $fetch(url, options));
 export function useTask() {
   const busy = ref(false),
     error = ref("");

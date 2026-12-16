@@ -1,0 +1,116 @@
+.scene.PULSE {
+  background: #f1f4fd;
+  display: grid;
+  padding: 3cqw 5cqw;
+  align-content: start;
+  color: #10214b;
+}
+.PULSE .signal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.PULSE .signal-icon {
+  font-size: 5cqw;
+  color: var(--tone);
+  line-height: 1;
+}
+.PULSE .pitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 3cqw;
+  margin-top: 2cqw;
+}
+.scene.PULSE h1 {
+  color: var(--tone);
+  font:
+    800 10cqw/1.1 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.075em;
+}
+.PULSE .pitch p {
+  font-size: 2.55cqw;
+  line-height: 1.26;
+  margin: 2cqw 0 3cqw;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 24ch;
+}
+.PULSE .pitch .jump {
+  background: var(--tone);
+  border-radius: 99px;
+  color: white;
+}
+.PULSE .mosaic {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9cqw;
+}
+.PULSE .mosaic > * {
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  border-radius: 2cqw;
+}
+.PULSE .mosaic img:first-child {
+  border-top-left-radius: 55%;
+}
+.PULSE .mosaic span {
+  background: #cbf78b;
+  display: grid;
+  place-items: center;
+  font-size: 12cqw;
+  border-radius: 50%;
+}
+.PULSE .mosaic div {
+  background: repeating-radial-gradient(
+    circle at bottom left,
+    var(--tone) 0 1cqw,
+    transparent 1cqw 1.8cqw
+  );
+  border-radius: 0 100% 0 0;
+}
+.PULSE .mosaic img:last-child {
+  border-bottom-right-radius: 55%;
+}
+@container canvas (max-width:800px) {
+  .scene.PULSE {
+    padding: 6cqw;
+  }
+  .PULSE .signal-icon {
+    font-size: 9cqw;
+  }
+  .PULSE .pitch {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .scene.PULSE h1 {
+    font-size: 17cqw;
+  }
+  .PULSE .pitch p {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+  .PULSE .mosaic {
+    width: 83%;
+    margin-left: auto;
+  }
+}
+.PULSE .story-grid button {
+  background: #f3f6fc;
+  border-radius: 24px;
+  padding: 24px;
+  color: #16264c;
+}
+.PULSE .story-grid img {
+  border-radius: 14px;
+  order: 4;
+  margin-top: auto;
+  aspect-ratio: 1.6;
+}
+.PULSE .issue {
+  color: var(--brand);
+  font-size: 26px;
+}

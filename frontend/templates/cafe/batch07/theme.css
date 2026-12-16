@@ -1,0 +1,131 @@
+.scene.DRIP {
+  padding: 2cqw 4cqw;
+  background: #f4f3ef;
+  font-family: monospace;
+}
+.DRIP .label-bar {
+  display: flex;
+  gap: 2cqw;
+  justify-content: space-between;
+  border-bottom: 0.2cqw solid;
+  padding: 0 0 1.4cqw;
+  font-size: 1.45cqw;
+}
+.scene.DRIP h1 {
+  font:
+    800 16cqw/1.15 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.095em;
+  text-transform: uppercase;
+  margin: 0 0 2cqw;
+}
+.DRIP .press {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 3cqw;
+  border-top: 0.2cqw solid;
+  padding-top: 1.8cqw;
+}
+.DRIP .press img {
+  width: 100%;
+  height: 24cqw;
+  filter: grayscale(1);
+}
+.DRIP .press > div {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1.5cqw;
+}
+.DRIP .barcode {
+  width: 55%;
+  height: 3cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 0.4cqw,
+    transparent 0.4cqw 0.55cqw,
+    currentColor 0.55cqw 0.7cqw,
+    transparent 0.7cqw 1cqw,
+    currentColor 1cqw 1.8cqw,
+    transparent 1.8cqw 2cqw
+  );
+}
+.DRIP .jump {
+  width: 100%;
+  background: var(--tone);
+  color: white;
+  justify-content: space-between;
+  text-transform: uppercase;
+}
+@container canvas (max-width:800px) {
+  .scene.DRIP {
+    padding: 6cqw;
+  }
+  .DRIP .label-bar {
+    font-size: 12px;
+  }
+  .DRIP .press {
+    grid-template-columns: 1fr;
+    padding-top: 4cqw;
+  }
+  .DRIP .press img {
+    height: 60cqw;
+  }
+  .DRIP .press > div {
+    gap: 18px;
+  }
+  .DRIP .barcode {
+    width: 25%;
+    height: 28px;
+  }
+}
+.DRIP .premium-list .cards {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.DRIP .premium-list article {
+  border-top: 1px solid #ffffff40;
+  display: flex;
+  align-items: center;
+  gap: 5%;
+  padding: 24px 0;
+  border-radius: 0;
+}
+.DRIP .premium-list .details {
+  flex: 1;
+}
+.DRIP .premium-list {
+  color: var(--brand);
+  font-family: monospace;
+}
+.DRIP .premium-list article {
+  border-color: var(--brand);
+  padding-block: 12px;
+}
+.DRIP .premium-list img {
+  width: 112px;
+  height: 112px;
+}
+.DRIP .premium-list .details {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.DRIP .premium-list small {
+  grid-column: 1/-1;
+}
+.DRIP .premium-list h3 {
+  font-family:
+    "Plus Jakarta Sans Variable", "Kantumruy Pro Variable", sans-serif;
+}
+@media (max-width: 760px) {
+  .DRIP .premium-list img {
+    width: 76px;
+    height: 86px;
+  }
+  .DRIP .premium-list h3 {
+    font-size: 16px;
+  }
+}

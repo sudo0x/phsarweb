@@ -1,0 +1,49 @@
+.store.WEDDING .banner {
+  text-align: center;
+  min-height: 80vh;
+  background: #fff8f3;
+}
+.store.WEDDING .banner h1 {
+  font-style: italic;
+}
+.store.WEDDING .banner > img {
+  width: 80%;
+  margin: auto;
+  border-radius: 50% 50% 0 0;
+}
+.mini.WEDDING .invitation {
+  background: #fff9f1;
+  text-align: center;
+  padding: 5cqw 0;
+  color: #865943;
+  font: 2cqw Georgia;
+  letter-spacing: 0.35cqw;
+}
+.mini.WEDDING .invitation h3 {
+  font-style: italic;
+  letter-spacing: 0;
+  margin: 2cqw 0;
+}
+.mini.WEDDING .invitation img {
+  margin: 4cqw auto;
+  width: 86%;
+  height: 45cqw;
+  object-fit: cover;
+  border-radius: 50% 50% 0 0;
+}
+.phone .mini.WEDDING .invitation {
+  height: 100%;
+  padding-top: 24cqw;
+  font-size: 5cqw;
+}
+.art.WEDDING {
+  background: #f6e2df;
+}
+.phone .mini.WEDDING .invitation h3 {
+  font-size: 16cqw;
+  margin: 8cqw 0;
+}
+.phone .mini.WEDDING .invitation img {
+  height: 100cqw;
+  margin-top: 12cqw;
+}

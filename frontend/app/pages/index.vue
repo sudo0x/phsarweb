@@ -2,6 +2,12 @@
 import { family, designKeys, type Category } from "~/designs";
 const { t, category, title, features } = useMarket();
 const { data, error, refresh } = await useCatalog();
+const featuredCafe = computed(
+  () => data.value?.find((o) => o.design === "CAFE") ?? data.value?.[0],
+);
+const featuredInvitation = computed(
+  () => data.value?.find((o) => o.design === "WEDDING") ?? data.value?.[0],
+);
 const filter = ref<Category | null>(null);
 const groups = computed(() =>
   designKeys.filter(
@@ -86,21 +92,17 @@ const icons = {
           <div class="halo" />
           <div class="desktop">
             <MiniSite
-              :design="
-                data?.find((o) => o.design === 'CAFE')?.design ||
-                data?.[0]?.design ||
-                'CAFE'
-              "
+              v-if="featuredCafe"
+              :design="featuredCafe.design"
+              :sample="featuredCafe.sample"
             />
           </div>
           <div class="phone">
             <div class="speaker" />
             <MiniSite
-              :design="
-                data?.find((o) => o.design === 'WEDDING')?.design ||
-                data?.[0]?.design ||
-                'WEDDING'
-              "
+              v-if="featuredInvitation"
+              :design="featuredInvitation.design"
+              :sample="featuredInvitation.sample"
             />
           </div>
           <div class="sticker">

@@ -25,5 +25,7 @@ Keep this checklist aligned with the running pilot. The first commercial goal is
 
 ## P2 · Catalog and growth
 
+- [x] Package the 15 templates separately in a shared pnpm workspace and load their Vue components on demand. See docs/FRONTEND.md.
+
 - [x] Launch 15 designs in six categories and verify the 12 new owner editors through publication. See README.md for the design matrix.
 - [ ] Evaluate bookings, RSVP, Telegram Mini Apps and automated payment verification after pilot feedback.

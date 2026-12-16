@@ -1,0 +1,126 @@
+.scene.KROCH {
+  background: #ffe791;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.KROCH .strip,
+.KROCH .noodle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.KROCH .strip {
+  background: var(--tone);
+  color: #fff4ce;
+  padding: 1.2cqw 9cqw;
+  font-size: 1.4cqw;
+  font-weight: 800;
+  gap: 2cqw;
+}
+.KROCH .noodle {
+  padding: 4cqw 6cqw;
+  gap: 2cqw;
+}
+.KROCH .noodle > div:first-child {
+  width: 48%;
+}
+.scene.KROCH h1 {
+  font:
+    italic 800 11.7cqw/0.98 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.08em;
+  transform: rotate(-7deg);
+  text-shadow: 0.32cqw 0.36cqw white;
+}
+.KROCH .noodle p {
+  font-weight: 800;
+  max-width: 19ch;
+  margin: 3cqw 0 2cqw;
+  color: #492617;
+  font-size: 2.5cqw;
+  line-height: 1.18;
+}
+.KROCH .jump {
+  background: var(--tone);
+  color: white;
+  box-shadow: 0.4cqw 0.45cqw #3c1f12;
+  border-radius: 99px;
+  border: 0.16cqw solid #3c1f12;
+}
+.KROCH .dish {
+  width: 43%;
+  position: relative;
+}
+.KROCH .dish img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-position: 50% 54%;
+  border-radius: 50%;
+  border: 0.6cqw solid #fffae7;
+  box-shadow: 0.8cqw 0.9cqw currentColor;
+}
+.KROCH .dish b {
+  position: absolute;
+  top: 0;
+  right: -3cqw;
+  font-size: 11cqw;
+  line-height: 1;
+}
+.KROCH .checker {
+  height: 4cqw;
+  background: repeating-conic-gradient(var(--tone) 0 25%, transparent 0 50%) 0
+    0/4cqw 4cqw;
+}
+@container canvas (max-width:800px) {
+  .KROCH .strip {
+    font-size: 11px;
+    min-height: 64px;
+    padding: 12px 5%;
+  }
+  .KROCH:has(.stage-logo) .strip {
+    padding-left: 58px;
+  }
+  .KROCH .noodle {
+    flex-direction: column-reverse;
+    padding: 8cqw 6cqw;
+    text-align: center;
+    gap: 8cqw;
+  }
+  .KROCH .dish {
+    width: 64%;
+  }
+  .KROCH .noodle > div:first-child {
+    width: 100%;
+  }
+  .scene.KROCH h1 {
+    font-size: 20cqw;
+  }
+  .KROCH .noodle p {
+    font-size: 20px;
+    margin: 22px auto;
+  }
+}
+.KROCH .premium-list {
+  background: #ffefbe;
+}
+.KROCH .premium-list article {
+  padding: 20px;
+  background: #fff7e2;
+  border: 2px solid #321a10;
+  box-shadow: 4px 4px #321a10;
+}
+.KROCH .premium-list article img {
+  border-radius: 50%;
+  width: 76%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 10px auto;
+}
+.KROCH .premium-list h2,
+.KROCH .premium-list h3 {
+  font-style: italic;
+  text-transform: uppercase;
+  font-weight: 800;
+}

@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { editor } from "~/designs";
 import type { Design, Section } from "~/types";
 const props = defineProps<{ design: Design; sections: Section[] }>();
 const { t } = useMarket();
 const heading = computed(() =>
-  props.design === "SILK"
+  editor(props.design) === "schedule"
     ? t("កម្មវិធី", "The celebration")
-    : props.design === "PULSE"
+    : editor(props.design) === "services"
       ? t("សេវាកម្ម", "Our services")
       : t("ស្នាដៃ", "Selected work"),
 );

@@ -1,0 +1,103 @@
+.scene.GARDEN {
+  background: #f5f2dd;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4cqw 6cqw;
+  align-items: center;
+}
+.GARDEN .botanical {
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  position: relative;
+}
+.GARDEN .botanical span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.GARDEN .botanical img {
+  width: 80%;
+  height: 44cqw;
+  border-radius: 55% 55% 6% 6%;
+  outline: 1px solid var(--tone);
+  outline-offset: 1cqw;
+}
+.GARDEN .botanical i {
+  position: absolute;
+  bottom: -3cqw;
+  right: 1cqw;
+  line-height: 1;
+  background: var(--tone);
+  font-size: 8cqw;
+  color: #f6f0ce;
+  border-radius: 50%;
+  padding: 1.3cqw;
+  transform: rotate(-25deg);
+}
+.GARDEN .leaf {
+  padding-left: 5cqw;
+}
+.scene.GARDEN h1 {
+  font-size: 10.5cqw;
+  font-style: italic;
+  margin: 1cqw 0 2cqw;
+}
+.GARDEN .leaf p {
+  font-family: var(--serif);
+  font-size: 2.3cqw;
+  max-width: 23ch;
+}
+.GARDEN .jump {
+  border-radius: 100px;
+  color: white;
+  background: var(--tone);
+  margin-top: 3cqw;
+}
+@container canvas (max-width:800px) {
+  .scene.GARDEN {
+    grid-template-columns: 1fr;
+    gap: 10cqw;
+    padding: 10cqw;
+    text-align: center;
+  }
+  .GARDEN .botanical {
+    justify-content: center;
+  }
+  .GARDEN .botanical img {
+    height: 62cqw;
+  }
+  .GARDEN .leaf {
+    padding: 0;
+  }
+  .scene.GARDEN h1 {
+    font-size: 17cqw;
+  }
+  .GARDEN .leaf p {
+    font-size: 20px;
+    margin: 12px auto;
+  }
+}
+.GARDEN .premium-list h2,
+.GARDEN .premium-list h3 {
+  font:
+    normal 32px/1.2 Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.GARDEN .premium-list {
+  color: var(--brand);
+  background: #fffdf4;
+}
+.GARDEN .premium-list article img {
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50% 50% 0 0;
+}
+.GARDEN .premium-list .btn {
+  border-radius: 40px;
+}
+@media (max-width: 760px) {
+  .GARDEN .premium-list h3 {
+    font-size: 23px;
+  }
+}

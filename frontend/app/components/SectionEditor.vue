@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { family, type Design } from "~/designs";
+import { editor, type Design } from "~/designs";
 import type { Section } from "~/types";
 const props = defineProps<{ slug: string; cover: string; design: Design }>();
 const sections = defineModel<Section[]>({ required: true });
 const emit = defineEmits<{ loading: [delta: number] }>();
 const { t } = useMarket();
-const event = computed(() => family(props.design) === "wedding");
+const event = computed(() => editor(props.design) === "schedule");
 const label = computed(() =>
   event.value
     ? t("កម្មវិធី", "Schedule")
-    : props.design === "PULSE"
+    : editor(props.design) === "services"
       ? t("សេវាកម្ម", "Services")
       : t("គម្រោង", "Projects"),
 );

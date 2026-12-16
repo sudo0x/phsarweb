@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ordersEnabled, hasMenu, family } from "~/designs";
+import { ordersEnabled, hasMenu, family, editor } from "~/designs";
 import type { RecordView } from "~/types";
 const { record: r } = defineProps<{ record: RecordView }>();
 const orders = computed(() => ordersEnabled(r.site.design));
@@ -285,7 +285,7 @@ function add() {
           </button></template
         >
         <SectionEditor
-          v-if="!menu && r.site.design !== 'WEDDING'"
+          v-if="!menu && editor(r.site.design) !== 'managed'"
           v-model="c.sections"
           :cover="c.cover"
           :slug="r.site.slug"

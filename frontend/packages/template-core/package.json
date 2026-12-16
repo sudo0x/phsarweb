@@ -1,0 +1,14 @@
+{
+  "name": "@phsarweb/template-core",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.ts",
+  "dependencies": {
+    "@phsarweb/types": "workspace:*",
+    "@phsarweb/i18n": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  }
+}

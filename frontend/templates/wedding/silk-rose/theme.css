@@ -1,0 +1,127 @@
+.SILK .vow .jump {
+  border-bottom: 1px solid;
+  padding-inline: 0;
+}
+.scene.SILK {
+  background: #fff6f2;
+  padding: 3cqw 7cqw;
+  display: grid;
+  align-items: center;
+  grid-template-columns: 43% 1fr;
+  gap: 7cqw;
+}
+.SILK .portrait {
+  transform: rotate(-5deg);
+  background: white;
+  padding: 1.6cqw 1.6cqw 5cqw;
+  box-shadow: 0 1cqw 3cqw #5c2c3629;
+}
+.SILK .portrait img {
+  height: 36cqw;
+  width: 100%;
+  object-position: 45% center;
+}
+.SILK .vow {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1cqw;
+  padding: 2cqw;
+  outline: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  outline-offset: 0.6cqw;
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+}
+.scene.SILK h1 {
+  font-size: 6.1cqw;
+  font-style: italic;
+  line-height: 1.05;
+}
+.SILK .knot {
+  font-size: 3cqw;
+  line-height: 1;
+}
+.SILK .vow p {
+  font-family: var(--serif);
+  font-size: 1.72cqw;
+}
+.SILK .vow b {
+  font-family: var(--serif);
+  font-size: 1.85cqw;
+  letter-spacing: 0.04em;
+}
+@container canvas (max-width:800px) {
+  .scene.SILK {
+    padding: 12cqw 8cqw;
+    grid-template-columns: 1fr;
+    gap: 10cqw;
+  }
+  .SILK .portrait {
+    width: 68%;
+    margin: auto;
+  }
+  .SILK .portrait img {
+    height: 50cqw;
+  }
+  .SILK .vow {
+    gap: 12px;
+    padding: 24px 12px;
+  }
+  .scene.SILK h1 {
+    font-size: 12cqw;
+  }
+  .SILK .knot {
+    font-size: 24px;
+  }
+  .SILK .vow p,
+  .SILK .vow b {
+    font-size: 17px;
+  }
+}
+.SILK .stories {
+  text-align: center;
+  background: #fffaf6;
+  color: var(--brand);
+}
+.SILK .stories h2 {
+  font:
+    italic 46px Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.SILK .story-grid {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.SILK .story-grid {
+  max-width: 760px;
+  margin: auto;
+}
+.SILK .story-grid button {
+  flex-direction: row;
+  align-items: center;
+  border-top: 1px solid;
+  padding: 23px 0;
+  gap: 4%;
+}
+.SILK .story-grid img {
+  border-radius: 50%;
+  width: 18%;
+  aspect-ratio: 1;
+}
+.SILK .story-grid b {
+  font:
+    normal 26px Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.SILK .issue {
+  display: none;
+}
+.SILK .expand {
+  margin-left: auto;
+}
+@media (max-width: 760px) {
+  .SILK .story-grid b {
+    font-size: 23px;
+  }
+}

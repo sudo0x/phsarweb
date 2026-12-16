@@ -280,14 +280,6 @@ p {
   background: #f2f2f5;
   margin: auto;
 }
-.photo {
-  height: 43cqw;
-  color: #fff6e8;
-  background:
-    linear-gradient(90deg, #211309e0, transparent),
-    url("/images/coffee.jpg") center/cover;
-  padding: 0 6cqw;
-}
 .mini-nav {
   display: flex;
   align-items: center;
@@ -311,82 +303,11 @@ p {
   font-size: 2cqw;
   padding: 1.6cqw 3cqw;
 }
-.mini-bottom {
-  padding: 3cqw 6cqw;
-  background: #fbf3e8;
-  color: #523925;
-  font: 4cqw Georgia;
-}
-.mini-bottom div {
-  display: flex;
-  gap: 3cqw;
-  margin-top: 2cqw;
-}
-.mini-bottom img {
-  width: 31%;
-  height: 18cqw;
-  object-fit: cover;
-}
-.invitation {
-  background: #fff9f1;
-  text-align: center;
-  padding: 5cqw 0;
-  color: #865943;
-  font: 2cqw Georgia;
-  letter-spacing: 0.35cqw;
-}
-.invitation h3 {
-  font-style: italic;
-  letter-spacing: 0;
-  margin: 2cqw 0;
-}
-.invitation img {
-  margin: 4cqw auto;
-  width: 86%;
-  height: 45cqw;
-  object-fit: cover;
-  border-radius: 50% 50% 0 0;
-}
 .phone .browser {
   display: none;
 }
 .phone .mini {
   height: 100%;
-}
-.phone .invitation {
-  height: 100%;
-  padding-top: 24cqw;
-  font-size: 5cqw;
-}
-.phone h3 {
-  font-size: 16cqw;
-  margin: 8cqw 0;
-}
-.phone img {
-  height: 100cqw;
-  margin-top: 12cqw;
-}
-.SHOP .mini-nav {
-  padding: 0 6cqw;
-  letter-spacing: 0.2cqw;
-}
-.collection {
-  background: #eae9e2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-left: 6cqw;
-  font-size: 2cqw;
-}
-.collection img {
-  width: 51%;
-  height: 50cqw;
-  object-fit: cover;
-}
-.collection small {
-  background: #171814;
-  color: white;
-  border-radius: 0;
 }
 .section {
   padding: 48px 0;
@@ -438,12 +359,6 @@ article,
   padding: 8% 8% 0;
   overflow: hidden;
   background: #eee1d4;
-}
-.art.WEDDING {
-  background: #f6e2df;
-}
-.art.SHOP {
-  background: #dfe6dc;
 }
 .art .mini {
   border-radius: 9px 9px 0 0;

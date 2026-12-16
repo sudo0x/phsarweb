@@ -17,10 +17,13 @@ Java 21 and Maven 3.9 are required for backend builds. Use Node 24 and the pnpm 
 mvn -B -f backend/pom.xml clean verify
 cd frontend
 pnpm install --frozen-lockfile
+node --test checks/*.test.mjs
 pnpm check
 pnpm build
 pnpm exec playwright test
 ```
+
+The UI image builds from the entire frontend workspace. Include packages, templates and checks when changing the Docker context. The manifest stage caches dependencies independently of component edits. See [Frontend workspace](FRONTEND.md) for package registration and reuse.
 
 For the PostgreSQL tests provide TEST_POSTGRES_URL ending in /phsarweb_test and TEST_POSTGRES_PASSWORD to Maven. Use a fresh, disposable PostgreSQL 16 database named phsarweb_test with user sphaweb. Flyway creates the schema. Never point these checks at the pilot database. Database tests skip without the opt-in URL. Run the complete suite before release.
 

@@ -1,0 +1,30 @@
+.store.SHOP .banner h1 {
+  font-family: inherit;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.SHOP .mini-nav {
+  padding: 0 6cqw;
+  letter-spacing: 0.2cqw;
+}
+.mini.SHOP .collection {
+  background: #eae9e2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 6cqw;
+  font-size: 2cqw;
+}
+.mini.SHOP .collection img {
+  width: 51%;
+  height: 50cqw;
+  object-fit: cover;
+}
+.mini.SHOP .collection small {
+  background: #171814;
+  color: white;
+  border-radius: 0;
+}
+.art.SHOP {
+  background: #dfe6dc;
+}

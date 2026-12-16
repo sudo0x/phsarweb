@@ -1,0 +1,103 @@
+.scene.DROP {
+  background: #141415;
+  padding: 2cqw 4cqw 3cqw;
+}
+.DROP .track,
+.DROP .launch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3cqw;
+}
+.DROP .track {
+  font-size: 3cqw;
+  letter-spacing: -0.08em;
+}
+.DROP .poster {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 36cqw;
+  margin: 2cqw 0;
+  isolation: isolate;
+}
+.DROP .poster img {
+  position: absolute;
+  z-index: -1;
+  width: 65%;
+  height: 100%;
+  right: 0;
+  object-position: 65% 50%;
+  clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  transform: rotate(-4deg);
+}
+.scene.DROP h1 {
+  text-transform: uppercase;
+  font:
+    italic 800 14cqw/0.96 "Plus Jakarta Sans Variable",
+    "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: -0.09em;
+  text-shadow: 0.2cqw 0.5cqw #141415;
+  max-width: 78%;
+}
+.DROP .launch p {
+  color: #fff;
+}
+.DROP .launch .jump {
+  background: var(--tone);
+  color: #111;
+  transform: skew(-8deg);
+  flex: none;
+}
+@container canvas (max-width:800px) {
+  .scene.DROP {
+    padding: 6cqw;
+  }
+  .DROP .track {
+    font-size: 6cqw;
+  }
+  .DROP .poster {
+    min-height: 83cqw;
+    margin: 7cqw 0;
+    align-items: end;
+  }
+  .DROP .poster img {
+    width: 100%;
+    top: 0;
+    height: 85%;
+  }
+  .scene.DROP h1 {
+    max-width: 98%;
+    font-size: 18cqw;
+  }
+  .DROP .launch {
+    align-items: start;
+    flex-direction: column;
+    gap: 19px;
+  }
+}
+.DROP .premium-list .btn {
+  background: var(--brand);
+  color: #121212;
+}
+.DROP .premium-list {
+  background: #202020;
+  color: white;
+}
+.DROP .premium-list .filters button {
+  color: white;
+  background: transparent;
+}
+.DROP .premium-list .filters .active {
+  color: var(--brand);
+}
+.DROP .premium-list article {
+  border-radius: 0;
+  border-bottom: 3px solid var(--brand);
+}
+.DROP .premium-list h3,
+.DROP .premium-list h2 {
+  text-transform: uppercase;
+  font-style: italic;
+}

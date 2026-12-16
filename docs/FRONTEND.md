@@ -1,0 +1,39 @@
+# PhsarWeb frontend
+
+The pnpm workspace in `frontend/` builds one Nuxt application and one UI image. Each design is a private source package. Customers using the same design share its code and have independent site records in PostgreSQL. A content edit takes effect through the API. A template code change ships in a UI release and affects every site using that design.
+
+## Boundaries
+
+| Location | Responsibility |
+| --- | --- |
+| `app/pages` | Marketplace, purchase, dashboard, demo, review and public routes |
+| `app/designs.ts` | Ordered registry of package manifests. Design IDs are the API keys. |
+| `app/components/DesignStage.vue` | Load the selected Vue component on demand and pass translated copy and content |
+| `app/components/Storefront.vue` | Shared site layout, preview photo URLs, product filters, checkout and demo behavior |
+| `packages/template-core` | Manifest and TemplateProps contracts |
+| `packages/types` | Shared data types. The app binds design parameters to the registry keys. |
+| `packages/ui` | Stage frame, navigation action and classic banner |
+| `packages/commerce` | Cart quantities, totals and stock limits scoped to each storefront |
+| `packages/api-client` | Session-aware mutation helper with injected request function |
+| `packages/i18n` | Khmer and English translation helper. Nuxt owns the locale cookie. |
+| `templates/<category>/<name>` | Package metadata, manifest, Vue component and theme CSS |
+
+## Adding a template
+
+1. Choose an immutable design ID. Extend Catalog and DesignSamples in the API and add a Flyway listing migration. Preserve existing IDs and customer price snapshots.
+2. Use `templates/restaurant/lotus` as a worked example. Create a sibling folder with a unique private package name. Set its version in package.json. Export the manifest from index.ts with a literal ID, display name, category, layout, editor mode, order support and a dynamic import of Template.vue.
+3. Use TemplateProps. The component receives content as `c`, a `compact` flag for marketplace cards and a translation function `t`. Import shared helpers explicitly. Keep the component independent of Nuxt routes, cookies, HTTP calls and customer IDs. Scope selectors in theme.css to the design class. Use StageFrame for a premium hero or ClassicBanner for the shared classic layout.
+4. Add the workspace dependency to frontend/package.json and import the manifest in app/designs.ts under the matching API key. Update pnpm-lock.yaml with the pinned pnpm version in an isolated server workspace. The backend controls prices, availability, ownership and allowed operations.
+5. Run the checks in RUN.md. Test the marketplace card, mobile and desktop demo, owner editor, review and published site. Verify that an order in a demo stays local. Add design-specific behavior to the browser tests and update the README design table.
+
+The version in package.json tracks source changes. Sites currently use the installed renderer for their design ID. For a breaking redesign, keep the old ID available and add a new one or explicitly migrate and test existing content.
+
+## Multiple customers using one design
+
+Each purchase creates a distinct site ID and slug. A customer visiting `/sites/lotus-kitchen` loads the published record from `/api/public/sites/lotus-kitchen`. The returned design ID selects the Vue component. The site content supplies the text, brand color, images and menu. The storefront page keys fetched data and cart state by site. Demo keys are separate.
+
+The API looks up a shop by slug and stores each order with the corresponding site ID. Prices come from that site's products. Previously ordered lines retain their price snapshot when a merchant edits the menu. Acceptance updates tracked inventory for that site. The shared-design browser test covers three Lotus merchants using the same product ID with different prices and stock.
+
+## Reuse
+
+A second Vue application can consume a workspace template by importing its manifest, loading its component and supplying TemplateProps. Include its workspace dependencies, fonts, shared application styles and referenced public images. Standalone export and separate customer builds are outside the current deployment model. Keep the shared runtime until the marketplace, dashboard or storefront requires an independent release cycle.

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { editor } from "~/designs";
 const { t, title, features } = useMarket();
 const route = useRoute();
 const { data } = await useCatalog();
@@ -89,7 +90,7 @@ function submit() {
           maxlength="120"
           required
       /></label>
-      <label v-if="o.design !== 'WEDDING'"
+      <label v-if="editor(o.design) !== 'managed'"
         >{{
           t("ពាក្យសម្ងាត់គណនី (យ៉ាងតិច ១០ តួ)", "Dashboard password (10+ characters)")
         }}<input

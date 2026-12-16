@@ -1,0 +1,107 @@
+.scene.LENS {
+  background: #101212;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3cqw 5cqw 5cqw;
+  gap: 17cqw;
+}
+.LENS .backdrop {
+  opacity: 0.94;
+}
+.scene.LENS:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0009, transparent 36%, transparent 55%, #000c);
+  z-index: -1;
+}
+.LENS .viewfinder,
+.LENS .caption,
+.LENS .slides {
+  display: flex;
+  gap: 2cqw;
+  justify-content: space-between;
+  align-items: center;
+}
+.scene.LENS h1 {
+  font-size: 3.5cqw;
+  font-style: italic;
+}
+.LENS .caption {
+  align-items: end;
+}
+.LENS .caption .micro {
+  color: var(--tone);
+}
+.LENS .caption p {
+  font: 3.3cqw/1.2 var(--serif);
+  max-width: 24ch;
+  margin-top: 0.9cqw;
+}
+.LENS .slides {
+  flex: none;
+  font-size: 14px;
+}
+.LENS .slides button {
+  border: 1px solid #fff9;
+  border-radius: 50%;
+  height: 46px;
+  width: 46px;
+  font-size: 24px;
+}
+.LENS .slides button:hover {
+  background: #fff3;
+}
+@container canvas (max-width:800px) {
+  .scene.LENS {
+    min-height: 72svh;
+    padding: 6cqw;
+  }
+  .scene.LENS h1 {
+    font-size: 7cqw;
+  }
+  .LENS .caption {
+    align-items: start;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .LENS .caption p {
+    font-size: 26px;
+  }
+  .LENS .slides {
+    gap: 18px;
+  }
+  .LENS .viewfinder .jump {
+    padding: 0;
+    gap: 6px;
+  }
+}
+.LENS .issue {
+  display: none;
+}
+.LENS .stories {
+  background: #111;
+  color: #fff;
+}
+.LENS .story-grid img {
+  aspect-ratio: 3/4;
+}
+.LENS .story-grid button:nth-child(even) {
+  margin-top: 48px;
+}
+.LENS .story-grid b {
+  font-family: Georgia, "Kantumruy Pro Variable", serif;
+}
+.LENS .story-grid .expand {
+  color: var(--brand);
+}
+@media (max-width: 760px) {
+  .LENS .story-grid button:nth-child(even) {
+    margin: 0;
+  }
+  .LENS .story-grid img {
+    aspect-ratio: 1.35;
+  }
+}

@@ -20,6 +20,69 @@ importers:
       '@nuxt/ui':
         specifier: ^4.0.0
         version: 4.13.2(db3cfef4c2cc8d1bb98f1e00d688eb8b)
+      '@phsarweb/api-client':
+        specifier: workspace:*
+        version: link:packages/api-client
+      '@phsarweb/commerce':
+        specifier: workspace:*
+        version: link:packages/commerce
+      '@phsarweb/i18n':
+        specifier: workspace:*
+        version: link:packages/i18n
+      '@phsarweb/template-amour':
+        specifier: workspace:*
+        version: link:templates/wedding/amour
+      '@phsarweb/template-atelier38':
+        specifier: workspace:*
+        version: link:templates/company/atelier38
+      '@phsarweb/template-banyan':
+        specifier: workspace:*
+        version: link:templates/restaurant/banyan
+      '@phsarweb/template-batch07':
+        specifier: workspace:*
+        version: link:templates/cafe/batch07
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:packages/template-core
+      '@phsarweb/template-elan':
+        specifier: workspace:*
+        version: link:templates/fashion/elan
+      '@phsarweb/template-forma':
+        specifier: workspace:*
+        version: link:templates/fashion/forma
+      '@phsarweb/template-kroch':
+        specifier: workspace:*
+        version: link:templates/restaurant/kroch
+      '@phsarweb/template-lotus':
+        specifier: workspace:*
+        version: link:templates/restaurant/lotus
+      '@phsarweb/template-moka':
+        specifier: workspace:*
+        version: link:templates/cafe/moka
+      '@phsarweb/template-offbeat':
+        specifier: workspace:*
+        version: link:templates/fashion/offbeat
+      '@phsarweb/template-relay':
+        specifier: workspace:*
+        version: link:templates/company/relay
+      '@phsarweb/template-silk-rose':
+        specifier: workspace:*
+        version: link:templates/wedding/silk-rose
+      '@phsarweb/template-soriya':
+        specifier: workspace:*
+        version: link:templates/portfolio/soriya
+      '@phsarweb/template-sugarcloud':
+        specifier: workspace:*
+        version: link:templates/cafe/sugarcloud
+      '@phsarweb/template-vann':
+        specifier: workspace:*
+        version: link:templates/portfolio/vann
+      '@phsarweb/types':
+        specifier: workspace:*
+        version: link:packages/types
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:packages/ui
       '@pinia/nuxt':
         specifier: ^0.11.0
         version: 0.11.3(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.0)(mlly@1.8.2)(oxc-parser@0.163.0)(pinia@3.0.4(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.71.0)(vite@8.4.3(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)))
@@ -54,6 +117,222 @@ importers:
       vue-tsc:
         specifier: ^3.0.0
         version: 3.4.1(typescript@5.9.3)
+
+  packages/api-client: {}
+
+  packages/commerce:
+    dependencies:
+      '@phsarweb/types':
+        specifier: workspace:*
+        version: link:../types
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  packages/i18n: {}
+
+  packages/template-core:
+    dependencies:
+      '@phsarweb/i18n':
+        specifier: workspace:*
+        version: link:../i18n
+      '@phsarweb/types':
+        specifier: workspace:*
+        version: link:../types
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  packages/types: {}
+
+  packages/ui:
+    dependencies:
+      '@phsarweb/types':
+        specifier: workspace:*
+        version: link:../types
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/cafe/batch07:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/cafe/moka:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/cafe/sugarcloud:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/company/atelier38:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/company/relay:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/fashion/elan:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/fashion/forma:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/fashion/offbeat:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/portfolio/soriya:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/portfolio/vann:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/restaurant/banyan:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/restaurant/kroch:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/restaurant/lotus:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/wedding/amour:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/wedding/silk-rose:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
 
 packages:
 

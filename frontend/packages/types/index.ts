@@ -1,0 +1,78 @@
+export interface Section {
+  title: string;
+  text: string;
+  image: string;
+}
+export interface Product {
+  id: string;
+  name: string;
+  category: string;
+  price: number;
+  image: string;
+  available: boolean;
+  stock?: number | null;
+}
+export interface Content {
+  name: string;
+  description: string;
+  location: string;
+  hours: string;
+  telegram: string;
+  color: string;
+  cover: string;
+  logo?: string | null;
+  products: Product[];
+  sections: Section[];
+}
+export interface Offer<Design extends string> {
+  design: Design;
+  setup: number;
+  monthly: number;
+  sample: Content;
+}
+export interface Site<Design extends string> {
+  slug: string;
+  design: Design;
+  content: Content;
+  version: number;
+}
+export interface RecordView<Design extends string> {
+  id: string;
+  site: Site<Design>;
+  contact: string;
+  status: "PENDING" | "DRAFT" | "APPROVED" | "LIVE" | "SUSPENDED";
+  setup: number;
+  monthly: number;
+  renewal: string | null;
+  paymentRef: string | null;
+  domain: string | null;
+  chat: string | null;
+  version: number;
+}
+export interface Order {
+  id: string;
+  contact: string;
+  lines: { name: string; price: number; quantity: number }[];
+  status: string;
+  notified: boolean;
+  created: string;
+}
+export interface Listing<Design extends string> {
+  design: Design;
+  setup: number;
+  monthly: number;
+  active: boolean;
+}
+export interface Inquiry {
+  id: string;
+  contact: string;
+  message: string;
+  handled: boolean;
+  created: string;
+}
+export interface Activity {
+  slug: string;
+  actor: string;
+  status: string;
+  created: string;
+}

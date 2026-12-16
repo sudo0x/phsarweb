@@ -1,12 +1,22 @@
 <script setup lang="ts">
-import type { Site } from "~/types";
+import type { Offer, Site } from "~/types";
 const route = useRoute();
-const demo = route.params.slug === "sample" && !!route.query.design;
-const { data } = await useAsyncData(async () => {
+const slug = String(route.params.slug);
+const demo = slug === "sample" && !!route.query.design;
+// Data and cart state belong to a storefront, even when the same design is reused.
+const siteKey = demo
+  ? JSON.stringify([
+      "demo",
+      route.query.design,
+      route.query.name,
+      route.query.color,
+    ])
+  : "site:" + slug;
+const { data } = await useAsyncData(siteKey, async () => {
   if (demo) {
-    const o = (
-      await $fetch<import("~/types").Offer[]>("/api/public/catalog")
-    ).find((x) => x.design === route.query.design);
+    const o = (await $fetch<Offer[]>("/api/public/catalog")).find(
+      (x) => x.design === route.query.design,
+    );
     return o
       ? {
           slug: "",
@@ -22,12 +32,12 @@ const { data } = await useAsyncData(async () => {
         }
       : null;
   }
-  return $fetch<Site>(
-    "/api/public/sites/" + encodeURIComponent(String(route.params.slug)),
-  );
+  return $fetch<Site>("/api/public/sites/" + encodeURIComponent(slug));
 });
 if (!data.value)
   throw createError({ statusCode: 404, statusMessage: "Website unavailable" });
 useHead({ title: data.value.content.name });
 </script>
-<template><Storefront v-if="data" :site="data" :demo="demo" /></template>
+<template>
+  <Storefront v-if="data" :key="siteKey" :site="data" :demo="demo" />
+</template>

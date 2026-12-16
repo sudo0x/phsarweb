@@ -1,0 +1,31 @@
+.store.CAFE .banner {
+  background: var(--brand);
+  color: #fff6e9;
+}
+.store.CAFE .banner a {
+  border-color: white;
+}
+.mini.CAFE .photo {
+  height: 43cqw;
+  color: #fff6e8;
+  background:
+    linear-gradient(90deg, #211309e0, transparent),
+    url("/images/coffee.jpg") center/cover;
+  padding: 0 6cqw;
+}
+.mini.CAFE .mini-bottom {
+  padding: 3cqw 6cqw;
+  background: #fbf3e8;
+  color: #523925;
+  font: 4cqw Georgia;
+}
+.mini.CAFE .mini-bottom div {
+  display: flex;
+  gap: 3cqw;
+  margin-top: 2cqw;
+}
+.mini.CAFE .mini-bottom img {
+  width: 31%;
+  height: 18cqw;
+  object-fit: cover;
+}
