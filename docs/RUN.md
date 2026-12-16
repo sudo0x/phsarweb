@@ -22,6 +22,8 @@ pnpm build
 pnpm exec playwright test
 ```
 
+For the PostgreSQL tests provide TEST_POSTGRES_URL ending in /phsarweb_test and TEST_POSTGRES_PASSWORD to Maven. Use a fresh, disposable PostgreSQL 16 database named phsarweb_test with user sphaweb. Flyway creates the schema. Never point these checks at the pilot database. Database tests skip without the opt-in URL. Run the complete suite before release.
+
 Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
 
 ## Deploy the pilot
@@ -46,6 +48,8 @@ The script copies the Compose template, Caddyfile and rollout script under relea
 
 ## Pilot data
 
+Flyway V4 adds notification_queue. The API worker polls every five seconds when a Telegram bot is configured. Set PHSARWEB_DELIVERY_ENABLED=false in the API environment to pause the worker. During rollback the earlier version ignores pending jobs. Check pending deliveries before reactivating V4. See [API architecture](API.md).
+
 Flyway V3 adds 12 design listings. Upgrade API and UI together. Site JSON now supports ordered photo sections and defaults to an empty list for older sites. After customers purchase a V3 design, do not roll back to an API missing its design ID.
 
 Flyway V2 adds the listing, inquiry, site_image and site_views tables plus the requested domain field. Include image bytes in database backup and restore checks. The browser resizes photos to a maximum 1600-pixel edge. Spring decodes and re-encodes PNG/JPEG uploads, caps images at six megapixels and 4 MB encoded, and applies a 100 MB per-site limit. A subsequent upload removes unreferenced images more than a day old. Unpublished photos require the account session or the appropriate review link. Stock is optional. Orders predating V2 have no product ID and cannot adjust inventory automatically.
@@ -68,6 +72,9 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | /api/public/purchases | Create site request |
 | /api/public/preview/{id} | Private review, with POST to /approve?version=... |
 | /api/public/sites/{slug} | Published content, with POST to /orders for shops |
+| /api/staff/sites | Paged summaries with optional query and status |
+| /api/staff/sites/totals | Setup, monthly and site totals across all pages |
+| /api/manage/{slug}/orders/page | Paged orders with optional status |
 | /api/manage/sites | Authenticated listing, PUT to /{slug} to edit |
 | /api/manage/{slug}/orders | Site orders and POST actions by order ID |
 | /api/staff/{slug} | Manual verification, publication, suspension and restoration |

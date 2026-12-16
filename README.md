@@ -2,7 +2,7 @@
 
 A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, request setup and approve a private draft. Staff verify payment and publish. A café owner can update prices from a phone. A shop can accept orders. The original Amour invitation is staff-managed. Silk & Rose includes an owner dashboard.
 
-**Private pilot** · [Roadmap](ROADMAP.md) · [Product plan](docs/PRODUCT.md) · [Engineering guide](AGENTS.md) · [Runbook](docs/RUN.md)
+**Private pilot** · [Roadmap](ROADMAP.md) · [Product plan](docs/PRODUCT.md) · [Engineering guide](AGENTS.md) · [Runbook](docs/RUN.md) · [API architecture](docs/API.md)
 
 The private pilot runs versioned API and UI images built from the two multi-stage Dockerfiles. See the [deployment and rollback instructions](docs/RUN.md#deploy-the-pilot).
 

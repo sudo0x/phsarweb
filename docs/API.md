@@ -1,0 +1,37 @@
+# PhsarWeb API architecture
+
+The Spring Boot application runs as one process. Packages under `com.sphaweb` group related features. The Java base package, database names and deployment identifiers are unchanged.
+
+| Package | Responsibilities |
+| --- | --- |
+| auth | Session HTTP contract and Spring Security configuration |
+| catalog | Design capabilities, sample content, active offers and listing changes |
+| website | Purchase price snapshots, site lifecycle, approval, editor, images, activity and staff reporting |
+| order | Merchant orders, stock adjustments and line price snapshots |
+| inquiry | Marketplace contact requests and inbox |
+| notification | Durable jobs, Telegram requests and retry scheduling |
+| common | Configuration, pagination and HTTP errors |
+
+## Changes to the API
+
+Controllers bind and validate HTTP inputs. Use a service to coordinate business rules across stores. Simple queries may call a dedicated query component directly. Keep JPA for site and order entities and JDBC for projections, reporting and queue operations. Keep repository queries scoped to the requested site. Do not expose entities as JSON.
+
+Write DTO conversions by hand in Java mapper classes. Keep buyer previews separate from staff views in SiteMapper. Treat stored product IDs and prices as historical order data. Add PostgreSQL tests when changing locking, joins or migrations.
+
+Site edits and upload cleanup acquire the same site row lock before reading references. Decode images before opening the write transaction. A purchase reads the active price under a shared lock. Order creation checks the live catalog version under a row lock. Acceptance and cancellation update the site and order within a single transaction, with optimistic versions on both entities.
+
+## Paging
+
+The original list endpoints still return arrays for existing clients. The current dashboard still requests these arrays. New clients can request a zero-based page with size 1–100, default 25. Paged responses contain items, page, size and hasNext, ordered by creation time and then ID descending.
+
+- `GET /api/staff/sites?query=lotus&status=LIVE&page=0&size=25` returns site summaries without the product catalog. The query matches names, slugs, design IDs, contacts, domains and payment references.
+- `GET /api/staff/sites/totals` returns verifiedSetup, liveMonthly, liveSites and pendingSites across all sites.
+- `GET /api/manage/{slug}/orders/page?status=NEW&page=0&size=25` returns merchant orders for the selected site.
+
+Handled validation and conflict responses use Spring ProblemDetail with a stable code field. Clients should handle the HTTP status even when a code is absent. Common codes include INVALID_REQUEST, INVALID_PAGE, STALE_VERSION, PRICE_CHANGED, CART_CHANGED, INVALID_SITE_STATE and INVALID_ORDER_STATE.
+
+## Notification delivery
+
+V4 adds notification_queue. Configured notifications are queued inside the originating transaction. A worker claims a committed row with a one-minute lease, releases the database connection and calls Telegram. On success it records delivery and removes the job together. On failure it retries after 30 and 60 seconds. After the third failed delivery the worker logs the failure and removes the job. The merchant can manually retry an unsent order. No bot or destination means no queued alert.
+
+Delivery can repeat if the process exits after Telegram accepts a message and before the database records success. A pending order has at most one queue row. To monitor backlog, count queue rows and check the oldest available_at. Review warning logs for delivery failures. Avoid logging private review links, bot tokens, customer contacts or message content.
