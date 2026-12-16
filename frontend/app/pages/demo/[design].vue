@@ -1,37 +1,73 @@
 <script setup lang="ts">
-const { t, title, features } = useMarket();
+const { t, title } = useMarket();
 const route = useRoute();
 const { data } = await useCatalog();
 const o = data.value?.find((x) => x.design === route.params.design);
 if (!o) throw createError({ statusCode: 404 });
-const mobile = ref(false);
+const width = ref(0);
+const name = ref(String(route.query.name || "").slice(0, 90));
+const color = ref(o.sample.color);
+const previewUrl = computed(
+  () =>
+    "/sites/sample?" +
+    new URLSearchParams({
+      design: o.design,
+      name: name.value,
+      color: color.value,
+    }).toString(),
+);
+const devices = computed(() => [
+  { size: 0, label: t("កុំព្យូទ័រ", "Desktop"), icon: "i-lucide-monitor" },
+  { size: 768, label: t("ថេប្លេត", "Tablet"), icon: "i-lucide-tablet" },
+  { size: 390, label: t("ទូរស័ព្ទ", "Mobile"), icon: "i-lucide-smartphone" },
+]);
 </script>
 <template>
   <main v-if="o">
-    <div class="wrap flex flex-wrap gap-4 items-center justify-between py-5">
-      <div>
-        <h3>{{ title(o.design) }}</h3>
-        <p>{{ features(o.design) }}</p>
-      </div>
-      <button
-        class="btn secondary small hidden! md:flex!"
-        @click="mobile = !mobile"
+    <div class="wrap line py-5">
+      <NuxtLink :to="'/templates/' + o.design"
+        ><h3>{{ title(o.design) }} ↗</h3></NuxtLink
       >
-        {{ mobile ? t("កុំព្យូទ័រ", "Desktop") : t("ទូរស័ព្ទ", "Mobile preview") }}
-      </button>
-      <NuxtLink :to="'/buy/' + o.design" class="btn"
+      <label
+        ><input
+          :aria-label="t('ឈ្មោះ', 'Your name')"
+          v-model.trim="name"
+          :placeholder="o.sample.name"
+          maxlength="90"
+      /></label>
+      <label><input type="color" aria-label="Color" v-model="color" /></label>
+      <div class="filters hidden md:flex">
+        <button
+          v-for="d in devices"
+          :key="d.size"
+          :aria-label="d.label"
+          :title="d.label"
+          :class="{ active: width === d.size }"
+          @click="width = d.size"
+        >
+          <UIcon :name="d.icon" />
+        </button>
+      </div>
+      <NuxtLink :to="{ path: '/buy/' + o.design, query: { name } }" class="btn"
         >{{ t("ជ្រើសរើស", "Choose") }} · ${{ o.setup }}</NuxtLink
       >
     </div>
-    <iframe
-      v-if="mobile"
-      :src="'/sites/sample?design=' + o.design"
-      class="mx-auto w-[390px] h-[720px] border rounded-3xl"
-      title="Mobile demo"
-    />
+    <div v-if="width" class="bg-gray-100 py-6">
+      <iframe
+        :src="previewUrl"
+        :style="{ width: width + 'px' }"
+        class="mx-auto max-w-full h-[740px] border rounded-3xl bg-white"
+        title="Device preview"
+      />
+    </div>
     <Storefront
       v-else
-      :site="{ slug: '', design: o.design, content: o.sample, version: 0 }"
+      :site="{
+        slug: '',
+        design: o.design,
+        content: { ...o.sample, name: name || o.sample.name, color },
+        version: 0,
+      }"
       demo
     />
   </main>

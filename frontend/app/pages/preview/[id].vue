@@ -40,6 +40,7 @@ function approve() {
     <Storefront
       v-if="['DRAFT', 'APPROVED'].includes(data.status)"
       :site="data.site"
+      :review="data.id"
       demo
     />
   </main>

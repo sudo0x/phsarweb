@@ -34,43 +34,56 @@ function logout() {
 }
 </script>
 <template>
-  <main class="narrow">
-    <p v-if="error" class="error">{{ error }}</p>
-    <p v-if="!ready">…</p>
-    <form v-else-if="!session.username" class="panel" @submit.prevent="login">
-      <h2>{{ t("ចូលគណនី", "Sign in") }}</h2>
-      <label
-        >{{ t("ឈ្មោះចូលគណនី", "Username")
-        }}<input
-          v-model.trim="username"
-          name="username"
-          autocomplete="username"
-          required
-      /></label>
-      <label
-        >{{ t("ពាក្យសម្ងាត់", "Password")
-        }}<input
-          v-model="password"
-          name="password"
-          type="password"
-          autocomplete="current-password"
-          required
-      /></label>
-      <button :disabled="busy" class="btn">{{ t("ចូលគណនី", "Sign in") }}</button>
-    </form>
-    <template v-else
-      ><div class="flex items-center justify-between">
-        <h2>{{ session.staff ? "SphaWeb Admin" : session.username }}</h2>
-        <button class="btn secondary small" @click="logout">
-          {{ t("ចាកចេញ", "Sign out") }}
+  <main class="workspace">
+    <div :class="session.username ? 'wrap py-8' : 'narrow'">
+      <p v-if="error" class="error">{{ error }}</p>
+      <p v-if="!ready">…</p>
+      <form
+        v-else-if="!session.username"
+        class="panel signin"
+        @submit.prevent="login"
+      >
+        <h2>{{ t("ចូលគណនី", "Sign in") }}</h2>
+        <label
+          >{{ t("ឈ្មោះចូលគណនី", "Username")
+          }}<input
+            v-model.trim="username"
+            name="username"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >{{ t("ពាក្យសម្ងាត់", "Password")
+          }}<input
+            v-model="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+        /></label>
+        <button :disabled="busy" class="btn">
+          {{ t("ចូលគណនី", "Sign in") }}
         </button>
-      </div>
-      <p v-if="!sites.length">{{ t("មិនមានសំណើទេ", "No requests yet.") }}</p>
-      <SiteManager
-        v-for="s in sites"
-        :key="s.id + s.version"
-        :record="s"
-        @refresh="run(refresh)"
-    /></template>
+      </form>
+      <template v-else
+        ><div class="flex items-center justify-between">
+          <h2>{{ session.staff ? "SphaWeb Admin" : session.username }}</h2>
+          <button class="btn secondary small" @click="logout">
+            {{ t("ចាកចេញ", "Sign out") }}
+          </button>
+        </div>
+        <StaffDesk
+          v-if="session.staff"
+          :sites="sites"
+          @refresh="run(refresh)" />
+        <template v-else
+          ><p v-if="!sites.length">{{ t("មិនមានសំណើទេ", "No requests yet.") }}</p>
+          <SiteManager
+            v-for="s in sites"
+            :key="s.id + s.version"
+            :record="s"
+            @refresh="run(refresh)" /></template
+      ></template>
+    </div>
   </main>
 </template>

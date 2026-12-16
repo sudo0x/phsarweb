@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { Site } from "~/types";
-const props = defineProps<{ site: Site; demo?: boolean }>();
+const props = defineProps<{ site: Site; demo?: boolean; review?: string }>();
+function photo(url: string) {
+  return props.review && url.startsWith("/api/public/images/")
+    ? url + "?review=" + props.review
+    : url;
+}
 const { t } = useMarket();
 const c = computed(() => props.site.content);
 const shop = computed(() => props.site.design === "SHOP");
@@ -16,7 +21,12 @@ const { busy, error, run } = useTask();
 function add(id: string, delta: number) {
   const count = (cart[id] || 0) + delta;
   if (count <= 0) delete cart[id];
-  else cart[id] = Math.min(count, 99);
+  else
+    cart[id] = Math.min(
+      count,
+      99,
+      c.value.products.find((p) => p.id === id)?.stock ?? 99,
+    );
   done.value = "";
 }
 function order() {
@@ -41,6 +51,7 @@ function order() {
     <div class="banner">
       <div>
         <span v-if="site.design === 'WEDDING'">THE WEDDING OF</span>
+        <img v-if="c.logo" class="store-logo" :src="photo(c.logo)" alt="Logo" />
         <h1>{{ c.name }}</h1>
         <p>{{ c.description }}</p>
         <div class="mt-5">{{ c.hours }}</div>
@@ -59,7 +70,7 @@ function order() {
           <a :href="'https://t.me/' + c.telegram" class="btn">Telegram ↗</a>
         </div>
       </div>
-      <img :src="c.cover" :alt="c.name" />
+      <img :src="photo(c.cover)" :alt="c.name" />
     </div>
     <section v-if="c.products.length" class="wrap section">
       <div class="section-head">
@@ -83,11 +94,17 @@ function order() {
           )"
           :key="p.id"
         >
-          <img class="w-full h-60 object-cover" :src="p.image" :alt="p.name" />
+          <img
+            class="w-full h-60 object-cover"
+            :src="photo(p.image)"
+            :alt="p.name"
+          />
           <div class="details">
             <h3>{{ p.name }}</h3>
             ${{ p.price.toFixed(2) }}
-            <div v-if="!p.available">{{ t("អស់ស្តុក", "Sold out") }}</div>
+            <div v-if="!p.available || p.stock === 0">
+              {{ t("អស់ស្តុក", "Sold out") }}
+            </div>
             <button
               v-else-if="shop"
               class="btn small float-right"
@@ -195,5 +212,16 @@ article .details {
   .banner img {
     height: 36vh;
   }
+}
+.banner img.store-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: white;
+  margin: 0 0 18px;
+}
+.store .wrap {
+  max-width: 94%;
 }
 </style>

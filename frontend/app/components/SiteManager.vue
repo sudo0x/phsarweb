@@ -5,6 +5,14 @@ const emit = defineEmits<{ refresh: [] }>();
 const session = useSessionStore();
 const { t, title } = useMarket();
 const { busy, error, run } = useTask();
+const uploading = ref(0);
+const tab = useState("section-" + r.id, () => "edit");
+const stats = ref({ week: 0, total: 0 });
+const preview = ref(false);
+onMounted(async () => {
+  if (!session.staff)
+    stats.value = await $fetch("/api/manage/" + r.site.slug + "/stats");
+});
 const refCode = ref(r.paymentRef || ""),
   chat = ref(r.chat || "");
 const next = {
@@ -51,8 +59,16 @@ function productId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6]! & 0x0f) | 0x40;
   bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
 }
 function add() {
   c.value.products.push({
@@ -66,7 +82,27 @@ function add() {
 }
 </script>
 <template>
-  <section class="panel">
+  <div v-if="!session.staff" class="metrics">
+    <div>
+      <span>{{ t("ចំនួនមើល ៧ ថ្ងៃ", "Page views · 7 days") }}</span><b>{{
+        stats.week
+      }}</b>
+    </div>
+    <div>
+      <span>{{ t("ចំនួនមើលសរុប", "Total page views") }}</span><b>{{
+        stats.total
+      }}</b>
+    </div>
+    <div>
+      <span>{{ t("ផលិតផល", "Items") }}</span><b>{{ c.products.length }}</b>
+    </div>
+    <div>
+      <span>{{ t("អស់ស្តុក", "Unavailable") }}</span><b>{{
+        c.products.filter((p) => !p.available || p.stock === 0).length
+      }}</b>
+    </div>
+  </div>
+  <section class="panel editor">
     <div>
       <h3>{{ r.site.content.name }} · {{ r.status }}</h3>
       <p>
@@ -116,7 +152,21 @@ function add() {
         Save Telegram chat
       </button>
     </form>
+    <div v-if="r.status === 'PENDING' && !session.staff">
+      {{
+        t("កំពុងរង់ចាំការបញ្ជាក់ការទូទាត់", "Editing opens after payment verification.")
+      }}
+    </div>
+    <div class="filters" v-if="r.site.design === 'SHOP' && r.status === 'LIVE'">
+      <button :class="{ active: tab === 'edit' }" @click="tab = 'edit'">
+        {{ t("កែគេហទំព័រ", "Website") }}
+      </button>
+      <button :class="{ active: tab === 'orders' }" @click="tab = 'orders'">
+        {{ t("ការបញ្ជាទិញ", "Orders") }}
+      </button>
+    </div>
     <details
+      v-show="tab === 'edit'"
       v-if="['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)"
       :open="!session.staff"
     >
@@ -124,6 +174,19 @@ function add() {
         {{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
       </summary>
       <form class="grid gap-4 mt-4" @submit.prevent="save">
+        <PhotoField
+          v-model="c.logo"
+          :slug="r.site.slug"
+          :label="t('ឡូហ្គោ', 'Logo')"
+          optional
+          @loading="uploading += $event"
+        />
+        <PhotoField
+          v-model="c.cover"
+          :slug="r.site.slug"
+          :label="t('រូបភាពគម្រប', 'Cover')"
+          @loading="uploading += $event"
+        />
         <label
           >{{ t("ឈ្មោះ", "Name")
           }}<input v-model.trim="c.name" required maxlength="90"
@@ -144,10 +207,6 @@ function add() {
           >Telegram ({{ t("គ្មាន", "without") }} @)<input
             v-model="c.telegram"
             pattern="[A-Za-z0-9_]{0,32}"
-        /></label>
-        <label
-          >{{ t("តំណរូបភាព", "Cover image URL")
-          }}<input v-model.trim="c.cover" required
         /></label>
         <label
           >{{ t("ពណ៌", "Brand color") }}<input v-model="c.color" type="color"
@@ -174,9 +233,29 @@ function add() {
                 min=".01"
                 required
             /></label>
-            <label
-              >{{ t("តំណរូបភាព", "Image URL")
-              }}<input v-model.trim="p.image" required
+            <PhotoField
+              v-model="p.image"
+              :slug="r.site.slug"
+              :label="t('រូបផលិតផល', 'Product photo')"
+              @loading="uploading += $event"
+            />
+            <label v-if="r.site.design === 'SHOP'"
+              >{{
+                t(
+                  "ចំនួនស្តុក (ទុកទទេសម្រាប់គ្មានកំណត់)",
+                  "On hand (blank for unlimited)",
+                )
+              }}<input
+                type="number"
+                min="0"
+                max="1000000"
+                :value="p.stock"
+                @input="
+                  p.stock =
+                    ($event.target as HTMLInputElement).value === ''
+                      ? null
+                      : Number(($event.target as HTMLInputElement).value)
+                "
             /></label>
             <label
               ><input v-model="p.available" type="checkbox" />
@@ -185,6 +264,7 @@ function add() {
             <button
               type="button"
               class="error"
+              :disabled="uploading > 0"
               @click="c.products.splice(i, 1)"
             >
               {{ t("ដកចេញ", "Remove") }}
@@ -194,7 +274,14 @@ function add() {
             + {{ t("បន្ថែមផលិតផល", "Add item") }}
           </button></template
         >
-        <button class="btn" :disabled="busy">
+        <button type="button" class="btn secondary" @click="preview = !preview">
+          {{
+            preview
+              ? t("បិទ", "Close preview")
+              : t("មើលមុនរក្សាទុក", "Preview unsaved changes")
+          }}
+        </button>
+        <button class="btn" :disabled="busy || uploading > 0">
           {{
             r.status === "LIVE"
               ? t("រក្សាទុក និងបង្ហាញ", "Save live changes")
@@ -203,8 +290,13 @@ function add() {
         </button>
       </form>
     </details>
+    <div v-if="preview && tab === 'edit'" class="preview-frame">
+      <Storefront :site="{ ...r.site, content: c }" demo />
+    </div>
     <p v-if="error" class="error">{{ error }}</p>
     <OrderList
+      v-show="tab === 'orders' || r.status === 'SUSPENDED'"
+      @stock="emit('refresh')"
       v-if="
         r.site.design === 'SHOP' && ['LIVE', 'SUSPENDED'].includes(r.status)
       "

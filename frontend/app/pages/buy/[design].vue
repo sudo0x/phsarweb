@@ -5,7 +5,9 @@ const { data } = await useCatalog();
 const o = data.value?.find((x) => x.design === route.params.design);
 if (!o) throw createError({ statusCode: 404 });
 const form = reactive({
-  name: "",
+  name: String(route.query.name || "").slice(0, 90),
+  setup: o.setup,
+  monthly: o.monthly,
   slug: "",
   contact: "",
   password: "",

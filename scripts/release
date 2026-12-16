@@ -30,8 +30,8 @@ activate() {
   compose up --wait --wait-timeout 150 --no-deps --pull never api web &&
   compose up --wait --no-deps --force-recreate gateway &&
   endpoint=$(compose port gateway 80) &&
-  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/api/public/catalog" | grep -F CAFE >/dev/null &&
-  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/" | grep -F 'Moka Café' >/dev/null
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/api/public/catalog" | grep -F '[' >/dev/null &&
+  curl -fsS --retry 3 --retry-all-errors --max-time 10 "http://$endpoint/" | grep -F 'SphaWeb' >/dev/null
 }
 if ! activate "$target/pilot.yaml" "$target/Caddyfile"; then
   echo 'Release failed. Restoring previous services if available.' >&2

@@ -3,9 +3,34 @@ import type { Design } from "~/types";
 const { t, category, title, features } = useMarket();
 const { data, error, refresh } = await useCatalog();
 const filter = ref<Design | null>(null);
-const visible = computed(() =>
-  data.value?.filter((o) => !filter.value || o.design === filter.value),
+const query = ref(""),
+  budget = ref(0),
+  sort = ref("featured");
+const lowest = computed(() =>
+  Math.min(...(data.value || []).map((o) => o.setup)),
 );
+const visible = computed(() => {
+  const rows = (data.value || []).filter(
+    (o) =>
+      (!filter.value || o.design === filter.value) &&
+      (!budget.value || o.setup <= budget.value) &&
+      [title(o.design), category(o.design), features(o.design), o.design]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.value.trim().toLowerCase()),
+  );
+  return sort.value === "featured"
+    ? rows
+    : rows.sort((a, b) =>
+        sort.value === "asc" ? a.setup - b.setup : b.setup - a.setup,
+      );
+});
+function clear() {
+  query.value = "";
+  budget.value = 0;
+  filter.value = null;
+  sort.value = "featured";
+}
 const icons = {
   CAFE: "i-lucide-coffee",
   WEDDING: "i-lucide-heart",
@@ -13,7 +38,7 @@ const icons = {
 };
 </script>
 <template>
-  <main>
+  <main class="market">
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
@@ -23,7 +48,9 @@ const icons = {
           >
           <h1>
             {{ t("គេហទំព័រផ្ទាល់ខ្លួន", "Your own website,") }}<br /><strong>{{
-              t("ចាប់ពី $19", "starting at $19")
+              Number.isFinite(lowest)
+                ? t("ចាប់ពី $", "starting at $") + lowest
+                : t("ជាមួយ SphaWeb", "with SphaWeb")
             }}</strong>
           </h1>
           <p>
@@ -47,10 +74,18 @@ const icons = {
         </div>
         <div class="showcase" aria-hidden="true">
           <div class="halo" />
-          <div class="desktop"><MiniSite design="CAFE" /></div>
+          <div class="desktop">
+            <MiniSite :design="data?.[0]?.design || 'CAFE'" />
+          </div>
           <div class="phone">
             <div class="speaker" />
-            <MiniSite design="WEDDING" />
+            <MiniSite
+              :design="
+                data?.find((o) => o.design === 'WEDDING')?.design ||
+                data?.[0]?.design ||
+                'WEDDING'
+              "
+            />
           </div>
           <div class="sticker">
             <UIcon name="i-lucide-check" />{{
@@ -77,6 +112,32 @@ const icons = {
           </button>
         </div>
       </div>
+      <div class="finder">
+        <label class="query"
+          ><UIcon name="i-lucide-search" /><input
+            v-model="query"
+            type="search"
+            :placeholder="t('ស្វែងរកគំរូ ឬមុខងារ', 'Search designs or features')"
+            aria-label="Search designs"
+        /></label>
+        <select v-model.number="budget" aria-label="Setup budget">
+          <option :value="0">{{ t("គ្រប់តម្លៃ", "Any budget") }}</option>
+          <option v-for="n in [25, 50, 100]" :key="n" :value="n">
+            {{ t("រហូតដល់", "Up to") }} ${{ n }}
+          </option>
+        </select>
+        <select v-model="sort" aria-label="Sort">
+          <option value="featured">{{ t("ពេញនិយម", "Featured") }}</option>
+          <option value="asc">{{ t("តម្លៃទាបមុន", "Lowest price") }}</option>
+          <option value="desc">{{ t("តម្លៃខ្ពស់មុន", "Highest price") }}</option>
+        </select>
+      </div>
+      <div v-if="!error && !visible.length" class="empty panel">
+        <h3>{{ t("រកមិនឃើញគំរូ", "No matching templates") }}</h3>
+        <button class="btn secondary" @click="clear">
+          {{ t("សម្អាត", "Reset filters") }}
+        </button>
+      </div>
       <button v-if="error" class="btn secondary" @click="refresh()">
         {{ t("សាកល្បងម្ដងទៀត", "Retry loading templates") }}
       </button>
@@ -87,7 +148,9 @@ const icons = {
           /></NuxtLink>
           <div class="details">
             <div class="flex justify-between items-center">
-              <h3>{{ title(o.design) }}</h3>
+              <NuxtLink :to="'/templates/' + o.design"
+                ><h3>{{ title(o.design) }} ↗</h3></NuxtLink
+              >
               <b>${{ o.setup }}</b>
             </div>
             <p>{{ features(o.design) }}</p>
@@ -107,8 +170,8 @@ const icons = {
                 ><UIcon name="i-lucide-eye" />{{
                   t("សាកល្បង", "Live demo")
                 }}</NuxtLink
-              ><NuxtLink :to="'/buy/' + o.design" class="btn small flex-1"
-                >{{ t("ជ្រើសរើស", "Choose")
+              ><NuxtLink :to="'/templates/' + o.design" class="btn small flex-1"
+                >{{ t("ព័ត៌មានលម្អិត", "Details")
                 }}<UIcon name="i-lucide-arrow-up-right"
               /></NuxtLink>
             </div>
@@ -146,5 +209,6 @@ const icons = {
         }}
       </p>
     </section>
+    <MarketHelp :offers="data || []" />
   </main>
 </template>

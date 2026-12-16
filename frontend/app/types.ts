@@ -6,6 +6,7 @@ export interface Product {
   price: number;
   image: string;
   available: boolean;
+  stock?: number | null;
 }
 export interface Content {
   name: string;
@@ -15,6 +16,7 @@ export interface Content {
   telegram: string;
   color: string;
   cover: string;
+  logo?: string | null;
   products: Product[];
 }
 export interface Offer {
@@ -38,6 +40,7 @@ export interface RecordView {
   monthly: number;
   renewal: string | null;
   paymentRef: string | null;
+  domain: string | null;
   chat: string | null;
   version: number;
 }
@@ -47,5 +50,24 @@ export interface Order {
   lines: { name: string; price: number; quantity: number }[];
   status: string;
   notified: boolean;
+  created: string;
+}
+export interface Listing {
+  design: Design;
+  setup: number;
+  monthly: number;
+  active: boolean;
+}
+export interface Inquiry {
+  id: string;
+  contact: string;
+  message: string;
+  handled: boolean;
+  created: string;
+}
+export interface Activity {
+  slug: string;
+  actor: string;
+  status: string;
   created: string;
 }

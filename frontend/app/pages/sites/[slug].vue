@@ -8,7 +8,18 @@ const { data } = await useAsyncData(async () => {
       await $fetch<import("~/types").Offer[]>("/api/public/catalog")
     ).find((x) => x.design === route.query.design);
     return o
-      ? { slug: "", design: o.design, content: o.sample, version: 0 }
+      ? {
+          slug: "",
+          design: o.design,
+          content: {
+            ...o.sample,
+            name: String(route.query.name || o.sample.name).slice(0, 90),
+            color: /^#[0-9a-f]{6}$/i.test(String(route.query.color))
+              ? String(route.query.color)
+              : o.sample.color,
+          },
+          version: 0,
+        }
       : null;
   }
   return $fetch<Site>(

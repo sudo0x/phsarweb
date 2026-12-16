@@ -16,6 +16,8 @@ useHead(() => ({ htmlAttrs: { lang: locale.value } }));
           }}</NuxtLink><NuxtLink to="/#steps">{{
             t("របៀបប្រើប្រាស់", "How it works")
           }}</NuxtLink>
+          <NuxtLink to="/#pricing">{{ t("តម្លៃ", "Pricing") }}</NuxtLink>
+          <NuxtLink to="/#contact">{{ t("ទាក់ទង", "Contact") }}</NuxtLink>
         </nav>
         <div class="flex gap-3 items-center">
           <button class="lang" @click="locale = locale === 'km' ? 'en' : 'km'">

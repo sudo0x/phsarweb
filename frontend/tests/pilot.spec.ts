@@ -51,6 +51,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
     404,
   );
   await login(page, "staff", staffPassword!);
+  await page.locator(".entry").filter({ hasText: id }).click();
   const panel = page
     .locator("section.panel")
     .filter({ hasText: "Pilot " + id });
@@ -60,7 +61,21 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await page.getByText("Sign out").click();
   await expect(page.locator("[name=username]")).toBeVisible();
   await login(page, id, password);
+  const upload = page.waitForResponse(
+    (r) => r.url().endsWith("/images") && r.request().method() === "POST",
+  );
+  const image = await page.request.get("/images/latte.jpg");
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles({
+      name: "logo.jpg",
+      mimeType: "image/jpeg",
+      buffer: await image.body(),
+    });
+  expect((await upload).ok()).toBeTruthy();
   await page.getByText("Add item").click();
+  await page.getByLabel("On hand").fill("3");
   await page.getByLabel("Item name").fill("Linen shirt");
   await page.getByLabel("Price").fill("17.50");
   const saving = page.waitForResponse(
@@ -73,9 +88,17 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await expect(page.locator("[name=username]")).toBeVisible();
   await page.goto(preview!);
   await expect(page.getByText("Linen shirt")).toBeVisible();
+  await expect
+    .poll(() =>
+      page
+        .locator(".store-logo")
+        .evaluate((img: HTMLImageElement) => img.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await page.getByText("Approve for publication").click();
   await expect(page.getByText(/APPROVED/)).toBeVisible();
   await login(page, "staff", staffPassword!);
+  await page.locator(".entry").filter({ hasText: id }).click();
   await panel.getByText("Publish", { exact: true }).click();
   await expect(panel).toContainText("LIVE");
   await page.getByText("Sign out").click();
@@ -86,10 +109,13 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await page.getByText("Send order request").click();
   await expect(page.getByText(/Order received/)).toBeVisible();
   await login(page, id, password);
+  await page.getByRole("button", { name: "Orders", exact: true }).click();
   await expect(page.getByText(/synthetic-customer/)).toBeVisible();
   await page.getByText("Accept", { exact: true }).click();
   await page.getByText("Complete", { exact: true }).click();
   await expect(page.getByText(/COMPLETED/)).toBeVisible();
+  const shop = await (await page.request.get("/api/public/sites/" + id)).json();
+  expect(shop.content.products[0].stock).toBe(2);
 });
 
 test("two cafés edit separate menus and a managed invitation launches without a login", async ({
