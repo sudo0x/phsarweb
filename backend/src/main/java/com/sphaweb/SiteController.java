@@ -38,7 +38,9 @@ class SiteController {
       @NotNull Catalog design,
       @NotBlank @Size(max = 90) String name,
       @NotBlank @Size(max = 120) String contact,
-      @Size(max = 64) String password) {}
+      @Size(max = 64) String password,
+      Integer setup,
+      Integer monthly) {}
 
   record Receipt(UUID id, String khqr) {}
 
@@ -49,11 +51,6 @@ class SiteController {
       @Pattern(regexp = "-?[0-9]{1,20}|") String chat) {}
 
   record Edit(@NotNull Long version, @Valid @NotNull Catalog.Content content) {}
-
-  @GetMapping("/public/catalog")
-  List<Catalog.Offer> offers() {
-    return Arrays.stream(Catalog.values()).map(Catalog::offer).toList();
-  }
 
   @PostMapping("/public/purchases")
   Receipt buy(@Valid @RequestBody Purchase request, @Value("${KHQR_URL:}") String khqr) {
@@ -72,9 +69,16 @@ class SiteController {
     }
     var c = s.design.offer().sample();
     s.content =
-        new Catalog.Content(request.name(), "", "", "", "", c.color(), c.cover(), List.of());
-    s.setup = s.design.setup;
-    s.monthly = s.design.monthly;
+        new Catalog.Content(request.name(), "", "", "", "", c.color(), c.cover(), null, List.of());
+    var prices =
+        jdbc.queryForList(
+            "select setup,monthly from listing where design=? and active", s.design.name());
+    if (prices.isEmpty()) throw new ResponseStatusException(CONFLICT);
+    s.setup = (Integer) prices.getFirst().get("setup");
+    s.monthly = (Integer) prices.getFirst().get("monthly");
+    if ((request.setup() != null && request.setup() != s.setup)
+        || (request.monthly() != null && request.monthly() != s.monthly))
+      throw new ResponseStatusException(CONFLICT);
     sites.saveAndFlush(s);
     alerts.staff(s.slug);
     return new Receipt(s.id, khqr);
@@ -82,18 +86,27 @@ class SiteController {
 
   @GetMapping("/public/sites/{slug}")
   Site.PublicView live(@PathVariable String slug) {
-    return sites
-        .findBySlug(slug)
-        .filter(s -> s.status == LIVE)
-        .orElseThrow(SiteAccess::missing)
-        .view();
+    var live =
+        sites
+            .findBySlug(slug)
+            .filter(s -> s.status == LIVE)
+            .orElseThrow(SiteAccess::missing)
+            .view();
+    jdbc.update(
+        """
+        insert into site_views(site_id, day, views)
+        select id, (now() at time zone 'Asia/Phnom_Penh')::date, 1 from site where slug=?
+        on conflict(site_id, day) do update set views=site_views.views+1
+        """,
+        slug);
+    return live;
   }
 
   @GetMapping("/public/preview/{id}")
   Site.Management preview(@PathVariable UUID id) {
     var m = sites.findById(id).orElseThrow(SiteAccess::missing);
     return new Site.Management(
-        id, m.view(), null, m.status, m.setup, m.monthly, m.renewal, null, null, m.version);
+        id, m.view(), null, m.status, m.setup, m.monthly, m.renewal, null, null, null, m.version);
   }
 
   @PostMapping("/public/preview/{id}/approve")
@@ -119,7 +132,10 @@ class SiteController {
     check(s, edit.version());
     if (s.status == PENDING || s.status == SUSPENDED) throw new ResponseStatusException(CONFLICT);
     s.design.validate(edit.content());
+    Images.checkReferences(jdbc, s, edit.content());
     s.content = edit.content();
+    jdbc.update(
+        "insert into site_event(site_id,actor,status) values(?,?,'EDIT')", s.id, user.getName());
     if (s.status == APPROVED) transition(s, DRAFT, user.getName());
   }
 

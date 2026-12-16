@@ -17,7 +17,7 @@ class ShopOrder {
     CANCELLED
   }
 
-  record Line(String name, BigDecimal price, int quantity) {}
+  record Line(String name, BigDecimal price, int quantity, UUID productId) {}
 
   record View(
       UUID id,

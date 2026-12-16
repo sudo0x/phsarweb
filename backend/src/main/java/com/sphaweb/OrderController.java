@@ -41,8 +41,12 @@ class OrderController {
     order.contact = cart.contact();
     order.lines =
         s.content.products().stream()
-            .filter(p -> p.available() && cart.items().containsKey(p.id()))
-            .map(p -> new ShopOrder.Line(p.name(), p.price(), cart.items().get(p.id())))
+            .filter(
+                p ->
+                    p.available()
+                        && cart.items().containsKey(p.id())
+                        && (p.stock() == null || p.stock() >= cart.items().get(p.id())))
+            .map(p -> new ShopOrder.Line(p.name(), p.price(), cart.items().get(p.id()), p.id()))
             .toList();
     if (order.lines.size() != cart.items().size()) throw new ResponseStatusException(CONFLICT);
     orders.saveAndFlush(order);
@@ -57,6 +61,7 @@ class OrderController {
   }
 
   @PostMapping("/manage/{slug}/orders/{id}")
+  @org.springframework.transaction.annotation.Transactional
   void update(
       @PathVariable String slug,
       @PathVariable UUID id,
@@ -68,11 +73,14 @@ class OrderController {
       notifyShop(s, o);
       return;
     }
-    if (action.equals("ACCEPTED") && o.status == NEW) o.status = ACCEPTED;
-    else if (action.equals("COMPLETED") && o.status == ACCEPTED) o.status = COMPLETED;
-    else if (action.equals("CANCELLED") && (o.status == NEW || o.status == ACCEPTED))
+    if (action.equals("ACCEPTED") && o.status == NEW) {
+      s.content = Inventory.adjust(s.content, o.lines, -1);
+      o.status = ACCEPTED;
+    } else if (action.equals("COMPLETED") && o.status == ACCEPTED) o.status = COMPLETED;
+    else if (action.equals("CANCELLED") && (o.status == NEW || o.status == ACCEPTED)) {
+      if (o.status == ACCEPTED) s.content = Inventory.adjust(s.content, o.lines, 1);
       o.status = CANCELLED;
-    else throw new ResponseStatusException(CONFLICT);
+    } else throw new ResponseStatusException(CONFLICT);
     orders.save(o);
   }
 

@@ -18,9 +18,12 @@ enum Catalog {
       @NotBlank @Size(max = 80) String name,
       @NotBlank @Size(max = 40) String category,
       @NotNull @Positive @Digits(integer = 6, fraction = 2) BigDecimal price,
-      @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+.jpg)") @NotNull @Size(max = 500)
+      @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+[.]jpg|/api/public/images/[a-f0-9-]{36})")
+          @NotNull
+          @Size(max = 500)
           String image,
-      boolean available) {}
+      boolean available,
+      @Min(0) @Max(1000000) Integer stock) {}
 
   record Content(
       @NotBlank @Size(max = 90) String name,
@@ -29,8 +32,11 @@ enum Catalog {
       @NotNull @Size(max = 80) String hours,
       @Pattern(regexp = "[A-Za-z0-9_]{0,32}") @NotNull String telegram,
       @Pattern(regexp = "#[a-fA-F0-9]{6}") @NotNull String color,
-      @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+.jpg)") @NotNull @Size(max = 500)
+      @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+[.]jpg|/api/public/images/[a-f0-9-]{36})")
+          @NotNull
+          @Size(max = 500)
           String cover,
+      @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
       @NotNull @Size(max = 100) List<@NotNull @Valid Product> products) {}
 
   record Offer(Catalog design, int setup, int monthly, Content sample) {}
@@ -49,7 +55,8 @@ enum Catalog {
         category,
         new BigDecimal(price),
         "/images/" + image + ".jpg",
-        true);
+        true,
+        null);
   }
 
   Offer offer() {
@@ -64,6 +71,7 @@ enum Catalog {
                   "",
                   "#493329",
                   "/images/coffee.jpg",
+                  null,
                   List.of(
                       item("House latte", "Coffee", "2.50", "latte"),
                       item("Chocolate cake", "Bakery", "3.00", "cake")));
@@ -76,6 +84,7 @@ enum Catalog {
                   "",
                   "#785749",
                   "/images/wedding.jpg",
+                  null,
                   List.of());
           case SHOP ->
               new Content(
@@ -86,6 +95,7 @@ enum Catalog {
                   "",
                   "#252923",
                   "/images/model.jpg",
+                  null,
                   List.of(
                       item("Classic tee", "Apparel", "15", "shirt"),
                       item("Leather bag", "Accessories", "35", "bag")));

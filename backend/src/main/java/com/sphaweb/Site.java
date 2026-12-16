@@ -19,7 +19,7 @@ class Site {
 
   @Id UUID id = UUID.randomUUID();
   @Version Long version;
-  String slug, contact, secret, paymentRef, chat;
+  String slug, contact, secret, paymentRef, chat, domain;
 
   @Enumerated(EnumType.STRING)
   Catalog design;
@@ -46,6 +46,7 @@ class Site {
       LocalDate renewal,
       String paymentRef,
       String chat,
+      String domain,
       Long version) {}
 
   PublicView view() {
@@ -54,7 +55,7 @@ class Site {
 
   Management manage() {
     return new Management(
-        id, view(), contact, status, setup, monthly, renewal, paymentRef, chat, version);
+        id, view(), contact, status, setup, monthly, renewal, paymentRef, chat, domain, version);
   }
 }
 
