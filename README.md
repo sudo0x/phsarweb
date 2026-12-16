@@ -2,6 +2,8 @@
 
 A Khmer-first marketplace for Cambodian small businesses. Buyers try a website, request setup and approve a private draft. Staff verify payment and publish. A café owner can update prices from a phone. A shop can accept orders. The original Amour invitation is staff-managed. Silk & Rose includes an owner dashboard.
 
+**[Start here for team and AI handoff](docs/HANDOFF.md)** · [System architecture](docs/ARCHITECTURE.md)
+
 **Private pilot** · [Roadmap](ROADMAP.md) · [Product plan](docs/PRODUCT.md) · [Engineering guide](AGENTS.md) · [Runbook](docs/RUN.md) · [API architecture](docs/API.md) · [Frontend workspace](docs/FRONTEND.md)
 
 The private pilot runs versioned API and UI images built from the two multi-stage Dockerfiles. See the [deployment and rollback instructions](docs/RUN.md#deploy-the-pilot).
@@ -13,7 +15,7 @@ Open `http://<server-tailscale-ip>:18761/` from an authorized device. Use `/dash
 ## Walk through a sale
 
 1. Switch between Khmer and English in the header. Try a design and choose it. The displayed USD prices are pilot proposals. Café and shop setup includes month one. The wedding package includes one year.
-2. Submit the form. The address slug is the payment reference and the username for editable designs. Save the private review link. Anyone holding it can approve the draft.
+2. Submit the form. The address slug is the buyer’s order reference and the username for editable designs. Staff record the separate payment transaction reference after checking the transfer. Save the private review link. Anyone holding it can approve the draft.
 3. In a separate browser profile, open the staff dashboard. For a test use a unique synthetic transaction reference. For real payments, independently confirm the transfer and amount before verifying. Never use a screenshot as proof.
 4. Fill in the site content and save. Upload a logo, cover or product photo from your phone. You can also use an HTTPS link for covers and products. All owners except Amour customers can sign in and edit. Share the private review link with the buyer.
 5. Approve the draft through that link. Refresh the staff dashboard and publish. A change before launch resets approval. Live edits publish immediately.
@@ -48,4 +50,4 @@ Owners can preview unsaved changes, edit their catalog and see total and seven-d
 
 The pilot uses one owner per editable site, path-based websites, staff-managed listings, a shared application database and manual payment confirmation. KHQR displays a configured image only. Without one, the receipt promises staff follow-up. Telegram is optional. With no bot configured, alerts stay unsent and orders remain in the dashboard.
 
-Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring, pagination and HTTPS. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and further catalog expansion are future work.
+Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring, dashboard pagination and HTTPS. Paged API queries exist and the dashboard still uses the original lists. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and further catalog expansion are future work.

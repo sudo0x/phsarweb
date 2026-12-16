@@ -1,6 +1,6 @@
 # PhsarWeb engineering instructions
 
-Read ROADMAP.md, README.md, docs/PRODUCT.md and docs/RUN.md first. The product brief includes future work. Check the working tree and current tests before assuming a feature exists.
+Start with docs/HANDOFF.md, ROADMAP.md, README.md, docs/PRODUCT.md, docs/ARCHITECTURE.md and docs/RUN.md. The product brief includes future work. Check the working tree and current tests before assuming a feature exists.
 
 ## Environment boundary
 
@@ -22,6 +22,12 @@ Read ROADMAP.md, README.md, docs/PRODUCT.md and docs/RUN.md first. The product b
 
 ## Image deployment
 
-- Source and history stay private. Do not push, publish images or trigger GitHub Actions without explicit authorization. The existing GitHub remote is public.
+- Source and history stay private. Do not push, publish images or trigger GitHub Actions without explicit authorization. Treat the GitHub remote as public until its visibility is confirmed. A deployment approval does not grant permission to push.
 - Use scripts/pilot deploy only for an authorized release from a clean commit. It builds on the remote Docker daemon and passes the full revision to scripts/release. No application artifact bind mounts, host builds or shared registries are required.
-- Update both Dockerfile allowlists when adding required build inputs. Validate with scripts/pilot status and the runbook smoke tests. Keep the last working image pair for rollback. Do not prune the shared host.
+- Update the relevant Docker context allowlist and Dockerfile when adding required build inputs. Validate with scripts/pilot status and the runbook smoke tests. Keep the last working image pair for rollback. Do not prune the shared host.
+
+
+## Handoff discipline
+
+- Keep ROADMAP.md as the shared backlog. Use stable task IDs, completion evidence and explicit pending decisions. Update docs/HANDOFF.md when the tested baseline or test setup changes. Keep historical proposals in docs/PRODUCT.md separate from implemented behavior.
+- Compare the local commit, remote main and deployed image tags. Describe each independently. Run the relevant tests and record which checks were skipped. Do not describe a mock, synthetic order or isolated build as a real transaction or production deployment.

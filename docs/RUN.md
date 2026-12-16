@@ -27,11 +27,18 @@ The UI image builds from the entire frontend workspace. Include packages, templa
 
 For the PostgreSQL tests provide TEST_POSTGRES_URL ending in /phsarweb_test and TEST_POSTGRES_PASSWORD to Maven. Use a fresh, disposable PostgreSQL 16 database named phsarweb_test with user sphaweb. Flyway creates the schema. Never point these checks at the pilot database. Database tests skip without the opt-in URL. Run the complete suite before release.
 
-Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. The other scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. Purchase, publication, shared-design and other write scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+
+## Database recovery checklist
+
+1. Before a migration, store a restricted custom-format PostgreSQL dump under the private project backup directory on the server. Use the pilot Compose database service and user sphaweb. Record the source revision and Flyway version separately. Keep the dump and checksum out of Git.
+2. Verify the checksum. Restore with pg_restore and stop on errors in a disposable, isolated PostgreSQL 16 database. Never test a restore against the running pilot. Keep integrations disabled and avoid copying private records to developer machines.
+3. Compare the Flyway version, row counts for sites, listings, orders, events, inquiries and images, and total image bytes. For V4 include the queue and ensure a restored test system cannot deliver messages. Exercise representative reads before treating the backup as recoverable.
+4. After release verify both application image tags and health, the gateway catalog and homepage, the expected Flyway version and a signed-out dashboard. Keep the prior image pair and backup. Off-host storage, retention and scheduled restore drills are still pending.
 
 ## Deploy the pilot
 
-Use the private image pipeline from the repository root. Keep the database backed up before changes to Flyway migrations. Expect brief downtime and session expiry when replacing application containers.
+After explicit deployment approval, use the private image pipeline from the repository root. A release does not push Git commits to GitHub. Keep the database backed up before changes to Flyway migrations. Expect brief downtime and session expiry when replacing application containers.
 
 ```sh
 scripts/pilot status
@@ -47,7 +54,7 @@ The script copies the Compose template, Caddyfile and rollout script under relea
 
 **New environment.** Create a dedicated private ~/sphaweb-pilot with an empty .sphaweb-pilot marker and an owner-readable .env based on .env.example. Generate separate random DB_PASSWORD and STAFF_PASSWORD values. The server needs Linux, Bash, tar, flock, curl, Docker with a working builder and recent Compose. Reserve port 18761 on the private Tailscale address and port 55432 on server loopback for the database. Use the same deploy command. Do not expose this HTTP pilot to the internet.
 
-**Optional CI.** The workflow is stored locally. If authorized and pushed later, it builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
+**Optional CI.** The [workflow](../.github/workflows/checks.yml) runs on main pushes, pull requests and manual dispatch. It builds both production images and starts a disposable Compose stack on the GitHub runner. Only a manual workflow dispatch on main with publish selected uploads verified images to GHCR. Publishing never deploys the server. The private deployment path uses its own local image tags. Never upload this repository or its history without owner approval.
 
 ## Pilot data
 

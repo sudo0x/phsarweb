@@ -1,6 +1,8 @@
 # PhsarWeb | Cambodia website marketplace
 
-**Original MVP brief · 16 December 2026 · See the root README for implementation status**
+**Historical MVP brief · 16 December 2026**
+
+This document records proposals. See the [handoff](HANDOFF.md), [architecture](ARCHITECTURE.md) and [roadmap](../ROADMAP.md) for verified behavior and pending work. The pilot has 15 designs. Pricing and delivery times below remain hypotheses. Business memberships, per-plan feature configuration, automatic payments and custom domains remain future work. Today an editable site uses its slug as the login, and capabilities follow its design.
 
 PhsarWeb will sell ready-made, hosted websites to small businesses in Cambodia. A shop owner should be able to try a design on a phone, see the full cost, submit business details and receive a working website without handling code, hosting or DNS.
 
@@ -64,7 +66,7 @@ For a shop order, save the request and prices first, then notify the owner. If T
 
 ### Shared data and access
 
-- A business can own multiple sites. Membership links an owner to a business. Each site has a unique address, a template, enabled features and publication status.
+- Proposed future model — a business can own multiple sites and memberships link owners to businesses. Each site has a unique address, a template, enabled features and publication status.
 - Keep business content, uploads, products, categories and orders scoped to the correct business and site. Store order item prices at submission so later edits preserve order history.
 - Check membership and feature access on the server and apply database access policies. Public pages expose only published content. Keep private previews, buyer details and order records restricted.
 - Keep staff permissions separate from owner permissions. Record payment verification, publication, suspension and restoration actions.
@@ -76,7 +78,7 @@ Use a Nuxt 4 frontend, Java 21 Spring Boot API and PostgreSQL. Run the pilot on 
 
 Use a platform subdomain per site if a domain and wildcard routing are ready. A path such as `/sites/rakmey-coffee` is sufficient for a pilot. Resolve the address to a published site, load its content and render the selected template. Unknown or unpublished addresses must never show another business's site.
 
-Staff can create and activate sites manually in the dashboard. Standard sites share a deployment. If a customer needs a separate deployment or custom integration, quote that work separately. Track renewals manually during the pilot and agree on notice, data retention and restoration terms before suspending service.
+Buyers request sites through checkout. Staff prepare and publish them in the dashboard. Standard sites share a deployment. If a customer needs a separate deployment or custom integration, quote that work separately. Track renewals manually during the pilot and agree on notice, data retention and restoration terms before suspending service.
 
 ## Delivery plan after approval
 

@@ -1,31 +1,56 @@
-# PhsarWeb roadmap
+# PhsarWeb delivery status and backlog
 
-Keep this checklist aligned with the running pilot. The first commercial goal is an independent Cambodian merchant launching and maintaining a site on a phone.
+**Reviewed 16 December 2026** · [Team handoff](docs/HANDOFF.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUN.md)
 
-## P0 · Pilot operations
+This is the shared backlog for humans and AI assistants. Checked items describe verified work in this checkout. Use the [revision check](docs/HANDOFF.md#check-the-revision) to confirm what is running. Priorities are recommendations. No commercial terms or launch dates are implied.
 
-- [x] Staff work queue, customer search, verified setup totals and monthly fees for live sites
-- [x] Manual payment checks, approval, publication, suspension, renewal dates and requested domain records
-- [x] Listing creation, removal, prices and visibility for all 15 built-in designs
-- [x] Site activity and customer inquiry inbox
-- [x] Logo, cover and item uploads with site-specific access and storage limits
-- [x] Owner editing, preview, menu categories, order totals, stock on acceptance and basic page counts
-- [x] Khmer and English marketplace, search, filters, package comparison, FAQs, contact and personalized demos
-- [ ] Confirm prices, support limits, renewal terms and merchant account details before real transactions
-- [ ] Exercise backup restoration, add monitoring and test real KHQR and Telegram settings before launch
+## Verified in this checkout
 
-## P1 · Customer onboarding
+- [x] Khmer-first marketplace, English switch, search, budget and category filters, package comparison, personalized demos, FAQs and inquiry form.
+- [x] 15 designs in six categories, each in its own Vue package. One Nuxt runtime serves the marketplace, dashboard and storefronts. See the [design matrix](README.md#design-collection).
+- [x] Setup and monthly price snapshots, manual payment verification, private approval, publication, suspension, restoration and staff activity history.
+- [x] Staff dashboard with listings, customers, payments, manual renewal dates, requested domains, inbox and activity. Owners can preview and edit supported designs. Amour is staff-managed.
+- [x] Logo, cover and product uploads, menu categories, ordered sections, optional stock, merchant order states and basic view counts.
+- [x] Feature-based Spring Boot API, handwritten mappers, transaction tests, typed errors, paged API queries and V4 notification queue. Dashboard pagination is still open.
+- [x] Three independent merchants used one Lotus design in an isolated test. Screens, prices, order histories and inventory stayed separate.
+- [x] One pre-V4 PostgreSQL backup restored to a disposable PostgreSQL 16 instance. Verified checksum, schema version, key table counts and aggregate image bytes. Ongoing recovery operations remain open.
 
-- [ ] Add domain ownership checks, DNS and TLS provisioning after choosing the public domain
-- [ ] Move photos to private object storage after provider selection. Add a library and retention controls.
-- [ ] Add design creation, duplication, retirement and compatibility checks beyond listing controls
-- [ ] Add staff roles, password recovery, review link expiry, rate limiting and database access policies
-- [ ] Add recurring payment history and subscription reminders after agreeing billing terms
-- [ ] Validate Khmer wording and mobile usability with local merchants
+## P0 · Before public sales
 
-## P2 · Catalog and growth
+| ID | Remaining work | Completion evidence |
+| --- | --- | --- |
+| P0-01 | Agree the offer with the business owner | Approved setup prices, included months, next due date, hosting, domain fees, delivery window, support, revisions, suspension, cancellation and refund terms agree across both languages and checkout. |
+| P0-02 | Prepare customer-facing policies and assets | Publish reviewed privacy, service, retention and refund information with a support contact. Confirm photo usage and replace sample media for real merchants. See [image inventory](docs/IMAGES.md). |
+| P0-03 | Validate manual payments | Confirm receiving account, currency and KHQR image. Run an authorized controlled payment and reconcile amount, reference and buyer receipt. Document mismatches and duplicate references. A static QR has no automatic confirmation. |
+| P0-04 | Verify notifications or agree a manual fallback | Test staff purchase and merchant order delivery with consenting recipients. Verify retries, duplicate handling, final failures and a dashboard follow-up procedure. Real delivery is unverified. |
+| P0-05 | Prepare a public environment | Choose hosting and a public domain. Verify DNS, HTTPS, safe production configuration and rollback for the marketplace and published paths. Keep the private HTTP pilot private. |
+| P0-06 | Prepare account and data operations | Establish account recovery, expiry and revocation of review links, request limits, staff permissions and tenant access policy. Review PostgreSQL isolation and verify owner boundaries across data and files. |
+| P0-07 | Make recovery repeatable | Agree recovery time and data-loss targets, schedule protected off-host backups, set retention, alert on failures and rehearse a V4 restore with image retrieval and order checks. |
+| P0-08 | Add operating visibility | Monitor availability, errors, disk, database capacity and queue age. Define who responds, document incident and rollback steps and test alert routing. |
+| P0-09 | Validate with Cambodian merchants | Observe Khmer and English phone journeys from selection to first live edit and order. Record friction, actual support time and payment questions. Obtain pilot feedback before broader sales. |
+| P0-10 | Coordinate source access | Confirm GitHub visibility and access with the owner. Distribute the reviewed revision through an authorized channel. Check remote main and CI results after an approved push. |
 
-- [x] Package the 15 templates separately in a shared pnpm workspace and load their Vue components on demand. See docs/FRONTEND.md.
+## P1 · Product and engineering work
 
-- [x] Launch 15 designs in six categories and verify the 12 new owner editors through publication. See README.md for the design matrix.
-- [ ] Evaluate bookings, RSVP, Telegram Mini Apps and automated payment verification after pilot feedback.
+| ID | Remaining work | Next deliverable |
+| --- | --- | --- |
+| P1-01 | Customer accounts and multi-site ownership | Design account, business and membership records. Decide registration, invitation and recovery flows. Backfill existing slug logins, preserve public URLs and test one owner with multiple sites plus an unrelated owner. |
+| P1-02 | Finish dashboard paging | Connect staff summaries and totals, filters and merchant order pages. Provide a scoped single-site detail read for editing. Preserve global metrics and search across pages before retiring array endpoints. |
+| P1-03 | Billing and renewals | Define plans, invoices, payment history, due reminders, grace periods and restoration. Keep historical prices and distinguish expected fees from collected payments. |
+| P1-04 | Domain provisioning | Choose platform subdomain conventions and custom-domain support. Verify ownership, uniqueness, routing, DNS, TLS renewal and removal on transfer. Requested domains currently store text only. |
+| P1-05 | Media management | Evaluate private object storage, quotas, deletion and retention. Add a reusable library and migration plan for existing database images with backup and access tests. |
+| P1-06 | Template lifecycle | Add compatible version selection, upgrading, design switching, creation, duplication and retirement. Test old site content before changing an existing renderer. Listing controls only manage built-in designs. |
+| P1-07 | Staff and customer experience | Review staff localization, translated API errors, accessibility, inquiry responses, change requests and customer order or renewal notifications. Define distinct staff roles and an audit trail for billing and listing changes. |
+| P1-08 | Test and release automation | Make disposable PostgreSQL and full browser checks reproducible in approved CI. Include mobile visual comparisons, upgrade and rollback exercises, load checks and queue recovery. The existing workflow only runs a subset. |
+| P1-09 | Reporting | Measure demo visits, purchase conversion, launch lead time, support effort, payments and renewals. Current site views include repeat loads. |
+
+## P2 · Evaluate after customer feedback
+
+- [ ] Automated KHQR or Bakong reconciliation and publication with explicit approval rules.
+- [ ] Booking, wedding RSVP, restaurant QR menus, Telegram Mini Apps and property listings.
+- [ ] More templates, drag-and-drop editing, branded demos and configurable plan capabilities.
+- [ ] Independent source exports, exclusive custom projects or separate application deployments if demand and support costs justify them.
+
+## Maintaining this list
+
+Keep IDs stable. Move completed work to the verified section with the test or release evidence. Mark external decisions as pending until someone confirms them. Update the relevant design guide, runbook and handoff in the same change. Record deployment separately from implementation.

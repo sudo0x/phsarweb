@@ -1,0 +1,83 @@
+# PhsarWeb system architecture
+
+[Team handoff](HANDOFF.md) · [Backlog](../ROADMAP.md) · [API](API.md) · [Frontend](FRONTEND.md) · [Operations](RUN.md)
+
+PhsarWeb sells hosted websites to Cambodian merchants. The marketplace sells a website subscription or hosting term. An individual shop takes its own visitor orders. Those two transactions have separate records, payment responsibilities and workflows.
+
+## Runtime
+
+```mermaid
+flowchart LR
+  Visitor[Visitor or buyer] --> Gateway
+  Owner[Merchant or staff] --> Gateway
+  Gateway[Caddy] -->|pages and assets| Web[Nuxt 4]
+  Gateway -->|/api| API[Spring Boot]
+  Web -->|server rendering| API
+  Web --> Registry[15 template packages]
+  API --> DB[(PostgreSQL 16)]
+  Worker[Delivery worker in API] -->|claim and finish jobs| DB
+  Worker -->|optional| Telegram
+```
+
+Caddy routes browser requests. Nuxt renders the marketplace, previews, dashboard and public sites. The Spring API applies business rules and owns persistence. Flyway migrates the shared database when the API starts. The notification worker runs inside the API. The pilot uses four Compose services. An additional purchase adds database records and uses the existing application images.
+
+## Trace one storefront request
+
+1. A visitor opens `/sites/lotus-kitchen`. The Nuxt page uses the slug to load `GET /api/public/sites/lotus-kitchen` and keys the view by site.
+2. SiteQueries selects the LIVE site, records a page load and returns a public DTO. Its design ID selects a manifest from the frontend registry.
+3. Storefront passes the merchant's saved content to the selected Vue component. The component uses the merchant's name, colors, images, menu and sections. The demo route supplies sample content instead.
+4. A customer submits item IDs and quantities to the shop's order endpoint. OrderService checks the site version, product availability, stock and stored prices. It persists line snapshots linked to that site's UUID.
+5. A merchant reviews only their scoped orders. Acceptance deducts tracked stock. Cancelling an accepted order restores tracked quantities. Telegram delivery runs separately after commit when configured.
+
+**Example from the shared-design test.** Three synthetic restaurants use LOTUS and the same product ID. Their prices start at $3, $4 and $5. The first merchant changes the price to $12 and accepts one order. Their historic line remains $3, stock drops from five to four, and the other two stores retain their prices and stock.
+
+## Identity and data ownership
+
+| Identifier | Purpose and current limits |
+| --- | --- |
+| Design ID | Selects a renderer and capabilities. Many sites can use the same ID. Package versions do not pin individual sites. |
+| Site slug | Unique public path and current editable-site login. A slug change would affect both. Amour has no owner login. |
+| Site UUID | Joins records and currently identifies private reviews. Treat review links and IDs as confidential. |
+| Site and order versions | Detect stale writes. Reload before editing again after a conflict. |
+| Staff identity | One staff login in the pilot. Customer registration, business memberships and separate staff roles are pending. |
+
+The application enforces site boundaries. PostgreSQL row-level policies are pending. A shared template update affects all sites using it. A merchant content edit affects their site only. Preserve these distinctions when adding multi-site accounts or template upgrades.
+
+| Table | Responsibility |
+| --- | --- |
+| `listing` | Active designs and current setup and monthly prices |
+| `site` | Slug, design, lifecycle, price snapshot, contact, renewal, requested domain and JSON content |
+| `site_event` | Site edit, settings and lifecycle history |
+| `site_image` | Uploaded image bytes linked to one site |
+| `site_views` | Per-site daily counts using Cambodia time |
+| `shop_order` | Merchant orders with item prices, quantities, state and notification status |
+| `inquiry` | Marketplace contact requests and handled state |
+| `notification_queue` | V4 pending Telegram deliveries and retry state |
+
+## State transitions
+
+```mermaid
+stateDiagram-v2
+  [*] --> PENDING: Purchase request
+  PENDING --> DRAFT: Staff verifies payment
+  DRAFT --> APPROVED: Buyer approves
+  APPROVED --> DRAFT: Content changes
+  APPROVED --> LIVE: Staff publishes
+  LIVE --> SUSPENDED: Staff suspends
+  SUSPENDED --> LIVE: Staff restores
+```
+
+The slug is the buyer's order reference. Staff record a separate unique payment transaction reference. The first publication calculates a renewal date. Staff manage subsequent dates manually. Live edits take effect immediately. A requested domain or an elapsed date does not trigger routing or automatic suspension.
+
+Merchant orders follow `NEW → ACCEPTED → COMPLETED`. Both NEW and ACCEPTED can become CANCELLED. A new request does not reserve stock. Payment collection for a shop's own visitors stays with the merchant.
+
+## Where to change behavior
+
+| Change | Start here | Verify |
+| --- | --- | --- |
+| Design or editor | [Registry](../frontend/app/designs.ts), [template example](../frontend/templates/restaurant/lotus/Template.vue), [Catalog](../backend/src/main/java/com/sphaweb/catalog/Catalog.java) | Workspace checks, demo, review, editor, published site |
+| Purchase and approval | [PurchaseService](../backend/src/main/java/com/sphaweb/website/PurchaseService.java), [SiteService](../backend/src/main/java/com/sphaweb/website/SiteService.java) | PostgreSQL lifecycle tests and pilot browser tests |
+| Orders and stock | [OrderService](../backend/src/main/java/com/sphaweb/order/OrderService.java), [cart](../frontend/packages/commerce/index.ts) | Inventory, order page and shared-design tests |
+| Dashboard | [Dashboard](../frontend/app/pages/dashboard.vue), [StaffDesk](../frontend/app/components/StaffDesk.vue), [OrderList](../frontend/app/components/OrderList.vue) | Desktop, 320px and 375px, Khmer and English, sign-out |
+| Notifications | [Worker](../backend/src/main/java/com/sphaweb/notification/NotificationWorker.java), [V4 migration](../backend/src/main/resources/db/migration/V4__notification_queue.sql) | Claims, retries, duplicate prevention and manual fallback |
+| Infrastructure | [Compose](../compose.yaml), [Caddy](../Caddyfile), [pilot script](../scripts/pilot), [release script](../scripts/release) | Authorized private release and recovery checks in the runbook |
