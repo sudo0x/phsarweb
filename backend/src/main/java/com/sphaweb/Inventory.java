@@ -34,7 +34,8 @@ final class Inventory {
         c.color(),
         c.cover(),
         c.logo(),
-        products);
+        products,
+        c.sections());
   }
 
   private static ResponseStatusException conflict() {

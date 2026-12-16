@@ -11,7 +11,41 @@ import org.springframework.web.server.ResponseStatusException;
 enum Catalog {
   CAFE(39, 3),
   WEDDING(19, 0),
-  SHOP(59, 5);
+  SHOP(59, 5),
+  LOTUS(69, 5),
+  KROCH(59, 5),
+  GARDEN(59, 5),
+  DRIP(39, 3),
+  CLOUD(39, 3),
+  NOIR(69, 5),
+  DROP(69, 5),
+  SILK(29, 0),
+  STONE(59, 5),
+  PULSE(59, 5),
+  LENS(39, 3),
+  INK(39, 3);
+
+  boolean acceptsOrders() {
+    return switch (this) {
+      case SHOP, LOTUS, KROCH, GARDEN, NOIR, DROP -> true;
+      default -> false;
+    };
+  }
+
+  boolean hasSections() {
+    return switch (this) {
+      case SILK, STONE, PULSE, LENS, INK -> true;
+      default -> false;
+    };
+  }
+
+  record Section(
+      @NotBlank @Size(max = 90) String title,
+      @NotNull @Size(max = 300) String text,
+      @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+[.]jpg|/api/public/images/[a-f0-9-]{36})")
+          @NotNull
+          @Size(max = 500)
+          String image) {}
 
   record Product(
       @NotNull UUID id,
@@ -37,7 +71,13 @@ enum Catalog {
           @Size(max = 500)
           String cover,
       @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
-      @NotNull @Size(max = 100) List<@NotNull @Valid Product> products) {}
+      @NotNull @Size(max = 100) List<@NotNull @Valid Product> products,
+      @Size(max = 32) List<@NotNull @Valid Section> sections) {
+    Content {
+      // V1 and V2 site JSON predate editable sections.
+      if (sections == null) sections = List.of();
+    }
+  }
 
   record Offer(Catalog design, int setup, int monthly, Content sample) {}
 
@@ -48,7 +88,7 @@ enum Catalog {
     this.monthly = monthly;
   }
 
-  private Product item(String name, String category, String price, String image) {
+  static Product item(String name, String category, String price, String image) {
     return new Product(
         UUID.randomUUID(),
         name,
@@ -74,7 +114,8 @@ enum Catalog {
                   null,
                   List.of(
                       item("House latte", "Coffee", "2.50", "latte"),
-                      item("Chocolate cake", "Bakery", "3.00", "cake")));
+                      item("Chocolate cake", "Bakery", "3.00", "cake")),
+                  List.of());
           case WEDDING ->
               new Content(
                   "Dara & Sopheak",
@@ -85,6 +126,7 @@ enum Catalog {
                   "#785749",
                   "/images/wedding.jpg",
                   null,
+                  List.of(),
                   List.of());
           case SHOP ->
               new Content(
@@ -98,14 +140,18 @@ enum Catalog {
                   null,
                   List.of(
                       item("Classic tee", "Apparel", "15", "shirt"),
-                      item("Leather bag", "Accessories", "35", "bag")));
+                      item("Leather bag", "Accessories", "35", "bag")),
+                  List.of());
+          default -> DesignSamples.forDesign(this);
         };
     return new Offer(this, setup, monthly, sample);
   }
 
   void validate(Content content) {
     var products = content.products();
-    if ((this == WEDDING && !products.isEmpty())
+    if (((this == WEDDING || hasSections()) && !products.isEmpty())
+        || (!hasSections() && !content.sections().isEmpty())
+        || (!acceptsOrders() && products.stream().anyMatch(p -> p.stock() != null))
         || products.stream().map(Product::id).distinct().count() != products.size())
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
   }

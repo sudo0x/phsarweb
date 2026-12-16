@@ -90,6 +90,7 @@ class Images {
   static Set<String> references(Catalog.Content content) {
     Set<String> refs = new HashSet<>();
     refs.add(content.cover());
+    content.sections().forEach(section -> refs.add(section.image()));
     if (content.logo() != null) refs.add(content.logo());
     content.products().forEach(p -> refs.add(p.image()));
     refs.removeIf(url -> !url.startsWith(PREFIX));

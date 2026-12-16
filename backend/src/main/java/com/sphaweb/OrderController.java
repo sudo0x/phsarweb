@@ -33,7 +33,7 @@ class OrderController {
     Site s =
         sites
             .findBySlug(slug)
-            .filter(site -> site.status == Site.Status.LIVE && site.design == Catalog.SHOP)
+            .filter(site -> site.status == Site.Status.LIVE && site.design.acceptsOrders())
             .orElseThrow(SiteAccess::missing);
     SiteAccess.check(s, cart.version());
     var order = new ShopOrder();

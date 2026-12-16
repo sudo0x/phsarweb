@@ -27,7 +27,8 @@ class OperationsTest {
     var p = c.products().getFirst();
     var item = new Catalog.Product(p.id(), p.name(), p.category(), p.price(), p.image(), true, 2);
     var store =
-        new Catalog.Content(c.name(), "", "", "", "", c.color(), c.cover(), null, List.of(item));
+        new Catalog.Content(
+            c.name(), "", "", "", "", c.color(), c.cover(), null, List.of(item), List.of());
     var cart = List.of(new ShopOrder.Line(p.name(), p.price(), 2, p.id()));
     var sold = Inventory.adjust(store, cart, -1);
     assertEquals(0, sold.products().getFirst().stock());

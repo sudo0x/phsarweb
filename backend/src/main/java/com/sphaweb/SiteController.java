@@ -69,7 +69,8 @@ class SiteController {
     }
     var c = s.design.offer().sample();
     s.content =
-        new Catalog.Content(request.name(), "", "", "", "", c.color(), c.cover(), null, List.of());
+        new Catalog.Content(
+            request.name(), "", "", "", "", c.color(), c.cover(), null, List.of(), List.of());
     var prices =
         jdbc.queryForList(
             "select setup,monthly from listing where design=? and active", s.design.name());

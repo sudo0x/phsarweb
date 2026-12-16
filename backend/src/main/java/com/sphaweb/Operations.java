@@ -66,7 +66,7 @@ class Operations {
 
   @PutMapping("/staff/templates")
   void price(@Valid @RequestBody Listing offer) {
-    if (offer.design == null || (offer.design == Catalog.WEDDING) != (offer.monthly == 0))
+    if (offer.design == null || (offer.design.monthly == 0) != (offer.monthly == 0))
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     db.update(
         "update listing set setup=?,monthly=?,active=? where design=?",
