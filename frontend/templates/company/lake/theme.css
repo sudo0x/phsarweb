@@ -1,0 +1,293 @@
+.scene.LAKE {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 4cqw 6cqw;
+  gap: 5cqw;
+  background: #112924;
+  color: #fffae9;
+}
+.scene.LAKE::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #061d1dda, transparent 95%),
+    linear-gradient(0deg, #041b1bba, transparent 50%, #00161555);
+}
+.LAKE .waterline {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-weight: 600;
+}
+.LAKE:has(.stage-logo) .waterline {
+  margin-left: 7cqw;
+}
+.LAKE svg {
+  width: 5cqw;
+  color: #ffda94;
+  flex: none;
+}
+.scene.LAKE h1 {
+  font-size: 8cqw;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+.scene.LAKE p {
+  max-width: 32ch;
+  margin: 1cqw 0 3cqw;
+}
+.LAKE .jump {
+  background: #ffedc9;
+  color: #0d2927;
+  border-radius: 0.2cqw;
+}
+.LAKE .arrival {
+  width: 100%;
+  text-align: right;
+  border-top: 1px solid #ffffff80;
+  padding-top: 1.5cqw;
+}
+.store.LAKE .stories {
+  background: #f4f6ed;
+}
+.store.LAKE .story-grid img {
+  border-radius: 0;
+}
+.store.LAKE .design-footer {
+  background: color-mix(in srgb, var(--brand) 55%, #061e1c);
+}
+@container canvas (max-width:800px) {
+  .scene.LAKE {
+    min-height: min(155cqw, 720px);
+    padding: 7cqw;
+  }
+  .scene.LAKE::before {
+    background: linear-gradient(#001817aa, #00181742 28%, #001817d9 78%);
+  }
+  .LAKE .waterline {
+    gap: 4cqw;
+  }
+  .LAKE:has(.stage-logo) .waterline {
+    margin-left: 48px;
+  }
+  .LAKE svg {
+    width: 12cqw;
+  }
+  .LAKE .landing {
+    margin-top: auto;
+  }
+  .scene.LAKE h1 {
+    font-size: 12cqw;
+  }
+  .scene.LAKE p {
+    margin: 3cqw 0 6cqw;
+  }
+  .LAKE .arrival {
+    text-align: left;
+    padding-top: 4cqw;
+  }
+}
+.LAKE .lake-nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4vw;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 6%;
+  background: #0d302d;
+  color: #fffae9;
+  font-size: clamp(14px, 1.3vw, 18px);
+}
+.LAKE .lake-nav a:last-child {
+  border: 1px solid #e8cea0;
+  padding: 9px 15px;
+  color: #ffda94;
+}
+.LAKE .lake-nav a:hover {
+  text-decoration: underline;
+}
+.store.LAKE h2,
+.store.LAKE .story-grid b,
+.store.LAKE .design-footer b {
+  font:
+    400 clamp(29px, 3.8vw, 68px)/1.5 Georgia,
+    "Kantumruy Pro Variable",
+    serif;
+}
+.store.LAKE .stories {
+  color: #143b37;
+  padding: 6% 8%;
+}
+.store.LAKE .story-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4vw;
+}
+.store.LAKE .story-grid button {
+  display: grid;
+  grid-template-columns: 54% 1fr;
+  gap: 16px 5%;
+  align-items: center;
+  padding: 1.5%;
+  border-top: 1px solid #becdc0;
+}
+.store.LAKE .story-grid img {
+  grid-column: 1;
+  grid-row: 1/4;
+  aspect-ratio: 1.6;
+}
+.store.LAKE .story-grid button:nth-child(even) {
+  grid-template-columns: 1fr 54%;
+}
+.store.LAKE .story-grid button:nth-child(even) img {
+  grid-column: 2;
+}
+.store.LAKE .story-grid .issue {
+  align-self: end;
+  letter-spacing: 0.2em;
+}
+.store.LAKE .story-grid b {
+  font-size: clamp(24px, 2.8vw, 45px);
+  margin-bottom: 14px;
+}
+.store.LAKE .story-grid .expand {
+  align-self: start;
+  border: 1px solid;
+  border-radius: 50%;
+  width: 46px;
+  line-height: 44px;
+  text-align: center;
+}
+.store.LAKE .viewer {
+  background: #0e302d;
+  color: #fff6e2;
+  border-radius: 0;
+  padding: 24px;
+}
+.LAKE #amenities {
+  padding: 5% 8%;
+  background: #e0e8dc;
+  color: #18382d;
+}
+.LAKE #amenities ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+.LAKE #amenities li {
+  border-top: 1px solid #869b8d;
+  padding: 18px 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: 18px;
+}
+.LAKE #amenities span {
+  font-size: 30px;
+}
+.LAKE #stay {
+  background: #103632;
+  color: #fff5df;
+  display: grid;
+  grid-template-columns: 4fr 5fr;
+  gap: 5vw;
+  padding: 7% 8%;
+}
+.LAKE #stay p {
+  line-height: 1.8;
+  margin: 14px 0;
+  color: inherit;
+}
+.LAKE #stay form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: end;
+}
+.LAKE #stay label {
+  min-width: 0;
+  color: inherit;
+}
+.LAKE #stay input,
+.LAKE #stay button {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  border-radius: 0;
+  padding: 10px;
+  background: #faf7ed;
+  color: #113532;
+  font-size: 16px;
+}
+.LAKE #stay button {
+  height: auto;
+  min-height: 52px;
+  background: #ffda94;
+  font-weight: 700;
+}
+.LAKE #stay [role="status"] {
+  grid-column: 1/-1;
+  user-select: text;
+}
+.LAKE #stay a {
+  text-decoration: underline;
+  color: #ffda94;
+}
+.store.LAKE .design-footer {
+  border-top: 1px solid #ffffff40;
+  padding: 4% 8%;
+  color: #ffebc7;
+}
+@media (max-width: 760px) {
+  .LAKE .lake-nav {
+    justify-content: center;
+    padding: 10px;
+  }
+  .store.LAKE .story-grid button:nth-child(n) {
+    display: flex;
+    gap: 12px;
+    align-items: start;
+    padding: 18px 0;
+  }
+  .store.LAKE .story-grid .issue {
+    display: none;
+  }
+  .store.LAKE .story-grid .expand {
+    position: absolute;
+    right: 12px;
+    top: 30px;
+    background: #faf7ed;
+  }
+  .LAKE #stay,
+  .LAKE #stay form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .store.LAKE .design-footer {
+    align-items: start;
+    flex-direction: column;
+    padding-block: 32px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .LAKE .landing {
+    animation: lake-appear 0.85s ease-out;
+  }
+  @supports (animation-timeline: view()) {
+    .store.LAKE .story-grid button,
+    .LAKE #amenities li {
+      animation: lake-appear linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+  }
+  @keyframes lake-appear {
+    from {
+      opacity: 0.9;
+      translate: 0 20px;
+    }
+  }
+}

@@ -84,24 +84,6 @@
   font-size: 28px;
   margin-bottom: 10px;
 }
-.market .package {
-  display: grid;
-  grid-template-columns: 1.5fr 0.5fr 1fr 24px;
-  align-items: center;
-  gap: 20px;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--line);
-}
-.package b {
-  font-size: 19px;
-}
-.package small {
-  display: block;
-  color: var(--muted);
-}
-.package:hover {
-  color: var(--accent);
-}
 .support {
   background: #f4f3fc;
 }
@@ -159,14 +141,6 @@
   }
   .market .query {
     grid-column: span 2;
-  }
-  .market .package {
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-  }
-  .market .package > span:nth-child(3) {
-    font-size: 13px;
-    color: var(--muted);
   }
   .market .filters {
     flex-wrap: nowrap;

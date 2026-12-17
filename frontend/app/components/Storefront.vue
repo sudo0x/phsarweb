@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useCart } from "@phsarweb/commerce";
-import { family, premium, ordersEnabled } from "~/designs";
+import type { Manifest } from "@phsarweb/template-core";
+import { designs, family, premium, ordersEnabled } from "~/designs";
 import type { Site } from "~/types";
 const props = defineProps<{
   site: Site;
@@ -29,6 +30,15 @@ const c = computed(() => ({
   products: props.site.content.products.filter((p) => !p.hidden),
   sections: (props.site.content.sections || []).filter((s) => !s.hidden),
 }));
+const manifest = computed<Manifest>(() => designs[props.site.design]);
+const ending = computed(
+  () => manifest.value.ending && defineAsyncComponent(manifest.value.ending),
+);
+const picks = ref(false);
+const hasPicks = computed(
+  () =>
+    manifest.value.basketShortcut && c.value.products.some((p) => p.featured),
+);
 const shop = computed(() => ordersEnabled(props.site.design));
 const isPremium = computed(() => premium(props.site.design));
 const kind = computed(() => family(props.site.design));
@@ -126,18 +136,36 @@ function order() {
           <div class="section-head">
             <h2>
               {{
-                kind === "fashion"
-                  ? t("ទំនិញ", "Collection")
-                  : t("ម៉ឺនុយ", "Our menu")
+                kind === "fashion" ? t("ទំនិញ", "Collection") : t("ម៉ឺនុយ", "Our menu")
               }}
             </h2>
             <div class="filters">
-              <button :class="{ active: !filter }" @click="filter = ''">
+              <button
+                v-if="hasPicks"
+                :aria-pressed="picks"
+                :class="{ active: picks }"
+                @click="
+                  picks = true;
+                  filter = '';
+                "
+              >
+                {{ t("នំពិសេស", "Baker’s picks") }}
+              </button>
+              <button
+                :class="{ active: !filter && !(picks && hasPicks) }"
+                @click="
+                  picks = false;
+                  filter = '';
+                "
+              >
                 {{ t("ទាំងអស់", "All") }}</button><button
                 v-for="cat in new Set(c.products.map((p) => p.category))"
                 :key="cat"
                 :class="{ active: filter === cat }"
-                @click="filter = cat"
+                @click="
+                  picks = false;
+                  filter = cat;
+                "
               >
                 {{ cat }}
               </button>
@@ -145,8 +173,8 @@ function order() {
           </div>
           <div class="cards">
             <article
-              v-for="p in c.products.filter(
-                (p) => !filter || p.category === filter,
+              v-for="p in c.products.filter((p) =>
+                picks && hasPicks ? p.featured : !filter || p.category === filter,
               )"
               :key="p.id"
               :class="{ featured: p.featured }"
@@ -157,6 +185,9 @@ function order() {
                 :alt="p.name"
               />
               <div class="details">
+                <strong v-if="hasPicks && p.featured" class="special-tag">{{
+                  t("នំពិសេស", "Baker’s pick")
+                }}</strong>
                 <small v-if="isPremium">{{ p.category }}</small>
                 <h3>{{ p.name }}</h3>
                 ${{ Number(p.price).toFixed(2) }}
@@ -173,14 +204,44 @@ function order() {
               </div>
             </article>
           </div>
-          <form v-if="lines.length" class="panel" @submit.prevent="order">
+          <a
+            v-if="lines.length && manifest.basketShortcut"
+            class="basket-link"
+            href="#basket"
+            aria-live="polite"
+            >{{ t("មើលកន្ត្រក", "View basket") }} ·
+            {{ lines.reduce((n, p) => n + (cart[p.id] || 0), 0) }} · ${{
+              amount.toFixed(2)
+            }}
+            ↓</a
+          >
+          <form
+            v-if="lines.length"
+            id="basket"
+            class="panel"
+            @submit.prevent="order"
+          >
             <h3>{{ t("កន្ត្រក", "Cart") }} · ${{ amount.toFixed(2) }}</h3>
             <div v-for="p in lines" :key="p.id" class="flex items-center gap-4">
-              {{ p.name
-              }}<button type="button" class="btn small" @click="add(p.id, -1)">
+              <span>{{ p.name }}</span>
+              <b v-if="manifest.basketShortcut"
+                >${{ (p.price * (cart[p.id] || 0)).toFixed(2) }}</b
+              >
+              <button
+                type="button"
+                class="btn small"
+                :aria-label="t('បន្ថយ', 'Decrease') + ' ' + p.name"
+                @click="add(p.id, -1)"
+              >
                 −</button
               >{{ cart[p.id]
-              }}<button type="button" class="btn small" @click="add(p.id, 1)">
+              }}<button
+                type="button"
+                class="btn small"
+                :aria-label="t('បន្ថែម', 'Increase') + ' ' + p.name"
+                :disabled="(cart[p.id] || 0) >= Math.min(99, p.stock ?? 99)"
+                @click="add(p.id, 1)"
+              >
                 +
               </button>
             </div>
@@ -242,6 +303,13 @@ function order() {
           v-else
           :block="{ ...block, photos: block.photos?.map(photo) }"
           :c="display"
+        />
+        <component
+          v-if="ending && (block.kind === 'MENU' || block.kind === 'STORIES')"
+          :is="ending"
+          :c="display"
+          :t="t"
+          :preview="!!(editing || demo || review)"
         />
       </div>
     </div>

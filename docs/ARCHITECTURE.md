@@ -13,7 +13,7 @@ flowchart LR
   Gateway[Caddy] -->|pages and assets| Web[Nuxt 4]
   Gateway -->|/api| API[Spring Boot]
   Web -->|server rendering| API
-  Web --> Registry[15 template packages]
+  Web --> Registry[17 template packages]
   API --> DB[(PostgreSQL 16)]
   Worker[Delivery worker in API] -->|claim and finish jobs| DB
   Worker -->|optional| Telegram

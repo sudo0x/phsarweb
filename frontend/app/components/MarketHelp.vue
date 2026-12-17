@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Offer } from "~/types";
 defineProps<{ offers: Offer[] }>();
-const { t, title, features } = useMarket();
+const { t } = useMarket();
 const form = reactive({ contact: "", message: "" }),
   done = ref(false);
 const { run, busy, error } = useTask();
@@ -43,27 +43,7 @@ const questions = computed(() => [
 ]);
 </script>
 <template>
-  <section class="wrap section" id="pricing">
-    <h2>{{ t("តម្លៃ និងសេវាកម្ម", "Pricing & hosting") }}</h2>
-    <NuxtLink
-      v-for="o in offers"
-      :key="o.design"
-      class="package"
-      :to="'/templates/' + o.design"
-      ><span
-        ><b>{{ title(o.design) }}</b
-        ><small>{{ features(o.design) }}</small></span
-      ><span
-        ><b>${{ o.setup }}</b
-        ><small>{{ t("ថ្លៃរៀបចំ", "Setup") }}</small></span
-      >
-      <span>{{
-        o.monthly
-          ? "$" + o.monthly + t(" ក្នុងមួយខែចាប់ពីខែទីពីរ", " / month from month two")
-          : t("រួមបញ្ចូល ១ ឆ្នាំ", "One year included")
-      }}</span><UIcon name="i-lucide-arrow-up-right"
-    /></NuxtLink>
-  </section>
+  <PricingPicker :offers="offers" />
   <section class="support">
     <div class="wrap section help-grid" id="contact">
       <div>

@@ -50,6 +50,9 @@ importers:
       '@phsarweb/template-forma':
         specifier: workspace:*
         version: link:templates/fashion/forma
+      '@phsarweb/template-crumb':
+        specifier: workspace:*
+        version: link:templates/restaurant/crumb
       '@phsarweb/template-kroch':
         specifier: workspace:*
         version: link:templates/restaurant/kroch
@@ -62,6 +65,9 @@ importers:
       '@phsarweb/template-offbeat':
         specifier: workspace:*
         version: link:templates/fashion/offbeat
+      '@phsarweb/template-lake':
+        specifier: workspace:*
+        version: link:templates/company/lake
       '@phsarweb/template-relay':
         specifier: workspace:*
         version: link:templates/company/relay
@@ -202,6 +208,18 @@ importers:
         specifier: ^3.5.0
         version: 3.5.47(typescript@5.9.3)
 
+  templates/company/lake:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
   templates/company/relay:
     dependencies:
       '@phsarweb/template-core':
@@ -275,6 +293,18 @@ importers:
         version: 3.5.47(typescript@5.9.3)
 
   templates/restaurant/banyan:
+    dependencies:
+      '@phsarweb/template-core':
+        specifier: workspace:*
+        version: link:../../../packages/template-core
+      '@phsarweb/ui':
+        specifier: workspace:*
+        version: link:../../../packages/ui
+      vue:
+        specifier: ^3.5.0
+        version: 3.5.47(typescript@5.9.3)
+
+  templates/restaurant/crumb:
     dependencies:
       '@phsarweb/template-core':
         specifier: workspace:*

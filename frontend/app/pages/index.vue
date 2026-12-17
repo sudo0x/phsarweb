@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { family, designKeys, type Category } from "~/designs";
+import { premium, family, designKeys, type Category } from "~/designs";
 const { t, category, title, features } = useMarket();
 const { data, error, refresh } = await useCatalog();
 const featuredCafe = computed(
@@ -27,7 +27,13 @@ const visible = computed(() => {
     (o) =>
       (!filter.value || family(o.design) === filter.value) &&
       (!budget.value || o.setup <= budget.value) &&
-      [title(o.design), category(o.design), features(o.design), o.design]
+      [
+        title(o.design),
+        category(o.design),
+        features(o.design),
+        o.design,
+        premium(o.design) ? "ព្រីមៀម Premium" : "",
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()),
@@ -165,6 +171,7 @@ const icons = {
             ><MiniSite :sample="o.sample" :design="o.design"
           /></NuxtLink>
           <div class="details">
+            <PremiumLabel :design="o.design" />
             <div class="flex justify-between items-center">
               <NuxtLink :to="'/templates/' + o.design"
                 ><h3>{{ title(o.design) }} ↗</h3></NuxtLink

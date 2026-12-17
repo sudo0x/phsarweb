@@ -28,6 +28,12 @@ The pnpm workspace in `frontend/` builds one Nuxt application and one UI image. 
 
 The version in package.json tracks source changes. Sites currently use the installed renderer for their design ID. For a breaking redesign, keep the old ID available and add a new one or explicitly migrate and test existing content.
 
+## Premium layout and pricing
+
+PremiumLabel and marketplace search use the manifest layout. PricingPicker receives the full active catalog independently of marketplace filters. Keep prices, terms and the destination tied to the same selected offer. Zero monthly means one year included. See tests/premium.spec.ts for price, search, layout and interaction coverage.
+
+Crumb and Lake use an optional manifest ending component at the end of the core menu or showcase block, keeping Builder V2 footers independent. Storefront passes visible content with review-aware image URLs and a preview flag. Keep external inquiry actions out of draft previews. Crumb opts into the basket shortcut and featured filter while order validation and checkout stay shared. Both designs reserve the first description line for the hero. Remaining lines supply the bakery story or individual guesthouse amenities. Empty optional content omits the corresponding navigation link.
+
 ## Multiple customers using one design
 
 Each purchase creates a distinct site ID and slug. A customer visiting `/sites/lotus-kitchen` loads the published record from `/api/public/sites/lotus-kitchen`. The returned design ID selects the Vue component. The site content supplies the text, brand color, images and menu. The storefront page keys fetched data and cart state by site. Demo keys are separate.

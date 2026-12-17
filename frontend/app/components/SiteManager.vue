@@ -255,6 +255,18 @@ function add() {
           >{{ t("ការពិពណ៌នា", "Description")
           }}<textarea v-model="c.description" maxlength="500" />
         </label>
+        <small v-if="r.site.design === 'CRUMB'">{{
+          t(
+            "បន្ទាត់ទីមួយសម្រាប់គម្រប។ បន្ទាត់បន្ទាប់សម្រាប់រឿងរ៉ាវហាង។",
+            "Use the first line for the cover and the rest for your bakery story.",
+          )
+        }}</small>
+        <small v-if="r.site.design === 'LAKE'">{{
+          t(
+            "បន្ទាត់ទីមួយសម្រាប់គម្រប។ សរសេរបរិក្ខារមួយក្នុងមួយបន្ទាត់បន្ទាប់។",
+            "Use the first line for the cover, then one amenity per line. Add Telegram for guest inquiries.",
+          )
+        }}</small>
         <label
           >{{ t("ទីតាំង", "Location")
           }}<input v-model="c.location" maxlength="100"

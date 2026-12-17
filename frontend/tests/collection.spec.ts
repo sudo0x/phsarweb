@@ -14,6 +14,8 @@ const collection = [
   "PULSE",
   "LENS",
   "INK",
+  "CRUMB",
+  "LAKE",
 ];
 const baseURL = process.env.SPHA_BASE_URL!;
 const staffPassword = process.env.STAFF_PASSWORD;
@@ -64,6 +66,17 @@ for (const design of collection) {
       } else {
         await expect(page.locator("#catalog article")).toHaveCount(3);
       }
+      if (design === "CRUMB") {
+        const orders: string[] = [];
+        page.on("request", (request) => {
+          if (request.url().endsWith("/orders")) orders.push(request.url());
+        });
+        await page.getByText("Add to cart").first().click();
+        await page.getByLabel("Phone or Telegram").fill("Demo");
+        await page.getByText("Simulate order").click();
+        await expect(page.getByText(/Demo only/)).toBeVisible();
+        expect(orders).toEqual([]);
+      }
       expect(errors).toEqual([]);
     },
   );
@@ -80,9 +93,14 @@ for (const design of collection) {
       const slug =
         "collection-" + design.toLowerCase() + "-" + randomUUID().slice(0, 8);
       const password = randomUUID();
-      const shop = ["LOTUS", "KROCH", "GARDEN", "NOIR", "DROP"].includes(
-        design,
-      );
+      const shop = [
+        "LOTUS",
+        "KROCH",
+        "GARDEN",
+        "NOIR",
+        "DROP",
+        "CRUMB",
+      ].includes(design);
       const catalog = shop || ["DRIP", "CLOUD"].includes(design);
       try {
         const { id } = await (
@@ -128,7 +146,13 @@ for (const design of collection) {
             .click();
         };
         await openEditor();
-        await page.getByLabel("Description").fill("Edited from my phone");
+        const extra =
+          design === "CRUMB" ? "#baker" : design === "LAKE" ? "#amenities" : "";
+        await page
+          .getByLabel("Description")
+          .fill("Edited from my phone" + (extra ? "\nOwner detail" : ""));
+        if (design === "LAKE")
+          await page.getByLabel("Telegram (without @)").fill("synthetic_host");
         await selectCards();
         if (catalog) {
           await page.getByText("Add item").click();
@@ -146,7 +170,7 @@ for (const design of collection) {
             .getByLabel("Details", { exact: true })
             .fill("My custom caption");
         }
-        if (design === "STONE" || design === "LOTUS") {
+        if (["STONE", "LOTUS", "CRUMB", "LAKE"].includes(design)) {
           const cards = page.locator(".block-card");
           await cards.first().getByText("Duplicate").click();
           await cards
@@ -226,6 +250,8 @@ for (const design of collection) {
         ).toContainText("Edited from my phone");
         const frame = page.frameLocator(".preview-frame iframe");
         await expect(frame.locator("body")).not.toContainText("Private entry");
+        if (extra)
+          await expect(frame.locator(extra)).toContainText("Owner detail");
         await expect
           .poll(() =>
             page.evaluate(() => document.body.scrollWidth <= innerWidth),
@@ -242,7 +268,7 @@ for (const design of collection) {
         expect(JSON.stringify(state.site.content)).not.toContain(
           "Private entry",
         );
-        if (design === "STONE" || design === "LOTUS") {
+        if (["STONE", "LOTUS", "CRUMB", "LAKE"].includes(design)) {
           await page.reload();
           await openEditor();
           await selectCards();
@@ -259,7 +285,48 @@ for (const design of collection) {
           status: "LIVE",
           version: state.version + 1,
         });
+        if (design === "CRUMB" || design === "LAKE") {
+          const other = await playwright.request.newContext({ baseURL });
+          try {
+            const username = slug + "-other";
+            const secret = randomUUID();
+            await submit(other, "/api/public/purchases", {
+              design,
+              slug: username,
+              name: "Second owner",
+              contact: "synthetic-other",
+              password: secret,
+            });
+            await submit(staff, "/api/staff/" + username, {
+              status: "DRAFT",
+              version: 0,
+              reference: username,
+            });
+            await submit(other, "/api/login", { username, password: secret });
+            for (const path of [
+              "/api/manage/sites/" + slug + "/detail",
+              "/api/manage/" + slug + "/orders/page",
+            ]) {
+              expect((await other.get(path)).status()).toBe(404);
+            }
+          } finally {
+            await other.dispose();
+          }
+        }
         await page.goto("/sites/" + slug);
+        if (extra) {
+          await expect(page.locator(extra)).toContainText("Owner detail");
+          await expect(page.locator(".stage")).not.toContainText("Owner detail");
+        }
+        if (design === "LAKE") {
+          await page.getByLabel("Arrival").fill("2099-04-01");
+          await page.getByLabel("Departure").fill("2099-04-03");
+          await page.getByText("Prepare inquiry").click();
+          const link = await page.locator("#stay a").getAttribute("href");
+          const draft = new URL(link!);
+          expect(draft.pathname).toBe("/synthetic_host");
+          expect(draft.searchParams.get("text")).toContain("2099-04-03");
+        }
         await expect(page.locator(".stage.full")).toContainText(
           "Edited from my phone",
         );
@@ -271,7 +338,7 @@ for (const design of collection) {
           const live = await (
             await buyer.get("/api/public/sites/" + slug)
           ).json();
-          if (design === "LOTUS") {
+          if (design === "LOTUS" || design === "CRUMB") {
             await page.goto("/dashboard");
             await openEditor();
             await page.getByLabel("Description").fill("Private live edit");

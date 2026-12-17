@@ -30,18 +30,20 @@ public enum Catalog {
   STONE(59, 5),
   PULSE(59, 5),
   LENS(39, 3),
-  INK(39, 3);
+  INK(39, 3),
+  CRUMB(59, 5),
+  LAKE(59, 5);
 
   public boolean acceptsOrders() {
     return switch (this) {
-      case SHOP, LOTUS, KROCH, GARDEN, NOIR, DROP -> true;
+      case SHOP, LOTUS, KROCH, GARDEN, NOIR, DROP, CRUMB -> true;
       default -> false;
     };
   }
 
   boolean hasSections() {
     return switch (this) {
-      case SILK, STONE, PULSE, LENS, INK -> true;
+      case SILK, STONE, PULSE, LENS, INK, LAKE -> true;
       default -> false;
     };
   }

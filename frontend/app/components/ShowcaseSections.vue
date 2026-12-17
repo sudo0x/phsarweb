@@ -4,11 +4,13 @@ import type { Design, Section } from "~/types";
 const props = defineProps<{ design: Design; sections: Section[] }>();
 const { t } = useMarket();
 const heading = computed(() =>
-  editor(props.design) === "schedule"
-    ? t("កម្មវិធី", "The celebration")
-    : editor(props.design) === "services"
-      ? t("សេវាកម្ម", "Our services")
-      : t("ស្នាដៃ", "Selected work"),
+  props.design === "LAKE"
+    ? t("បន្ទប់ និងសកម្មភាព", "Rooms & experiences")
+    : editor(props.design) === "schedule"
+      ? t("កម្មវិធី", "The celebration")
+      : editor(props.design) === "services"
+        ? t("សេវាកម្ម", "Our services")
+        : t("ស្នាដៃ", "Selected work"),
 );
 const modal = ref<HTMLDialogElement>();
 const index = ref(0);

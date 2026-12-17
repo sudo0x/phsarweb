@@ -14,6 +14,12 @@ final class DesignSamples {
     return new Section(title, text, photo(key));
   }
 
+  private static Product special(Product product) {
+    return new Product(
+        product.id(), product.name(), product.category(), product.price(), product.image(),
+        product.available(), product.stock(), null, true);
+  }
+
   private static Content menu(
       String name,
       String intro,
@@ -84,6 +90,31 @@ final class DesignSamples {
               item("Single origin pour over", "Filter", "3", "coffee"),
               item("Iced brown sugar latte", "Espresso", "3.50", "iced"),
               item("Flat white", "Espresso", "2.75", "brew"));
+      case CRUMB ->
+          menu(
+              "នំប៉័ង",
+              "នំដុតថ្មីរាល់ព្រឹក។ កុម្ម៉ង់ទុក រួចមកយកនៅហាង។\n"
+                  + "យើងចាប់ផ្តើមពីឡតូចមួយនៅផ្ទះ។ ល្ងាចនីមួយៗ យើងច្របាច់ម្សៅ រួចទុកឱ្យឡើងពេញមួយយប់។ "
+                  + "ព្រឹកឡើង ក្លិននំប៉័ងក្តៅៗសាយពេញផ្លូវនៅទួលទំពូង។",
+              "ទួលទំពូង ភ្នំពេញ",
+              "៦ ព្រឹក – ៥ ល្ងាច",
+              "#a32d19",
+              "pastry",
+              special(item("នំប៉័ងស្រូវសាលី", "នំប៉័ង", "3.50", "pastry")),
+              item("នំសូកូឡា", "នំផ្អែម", "3", "cake"),
+              item("ដូណាត់", "នំផ្អែម", "1.50", "donut"));
+      case LAKE ->
+          profile(
+              "ផ្ទះមាត់បឹង",
+              "សម្រាកនៅមាត់បឹង ជិះទូកពេលព្រឹក និងមើលថ្ងៃលិចពីរានហាល។\n"
+                  + "អាហារពេលព្រឹក\nរានហាលឯកជន\nកង់សម្រាប់ភ្ញៀវ\nអ៊ីនធឺណិតឥតខ្សែ",
+              "មណ្ឌលគិរី កម្ពុជា",
+              "ចូលស្នាក់នៅម៉ោង ២ រសៀល",
+              "#165449",
+              "river",
+              section("ផ្ទះលំហែ", "សម្រាប់ភ្ញៀវបួននាក់ រួមទាំងអាហារពេលព្រឹក។", "villa"),
+              section("បន្ទប់ទទួលភ្ញៀវ", "អានសៀវភៅ និងញ៉ាំតែនៅពេលរសៀល។", "room"),
+              section("ដំណើរតាមបឹង", "ទាក់ទងយើងមុនមួយថ្ងៃ ដើម្បីរៀបចំទូកនៅម៉ោង ៦ ព្រឹក។", "river"));
       case CLOUD ->
           menu(
               "Sugarcloud",

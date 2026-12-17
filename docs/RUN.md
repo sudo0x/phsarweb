@@ -107,3 +107,9 @@ Run the isolated write suite with Chromium and CDP support for touch emulation. 
 ### Visual editor checks
 
 Run builder.spec.ts alongside the collection and pilot suites. Use an isolated café to exercise the desktop canvas, section library, outline and mobile touch drawer. Confirm a reload recovers an unsaved layout, an explicit save survives reload, a different owner cannot read or replace it, and approval followed by staff publication shows the chosen order without hidden sections. Check narrow Khmer navigation, then run the existing order and template scenarios. No Flyway change is needed. Before a release, test the prior reader against layouts in isolation. An older full-content writer can drop layout data. Keep the latest database backup and compatible images.
+
+### V6 catalog rollout
+
+Recheck the migration number against all pending changes before integration. Verify the two listing prices with the owner. Rehearse the upgrade from V5 on a disposable database and check 17 listings, including CRUMB and LAKE, with matching API and UI revisions. Verify the buyer preview and owner editor before accepting purchases.
+
+The V5 API at `901fbbb` maps every listing through `Catalog.valueOf`, including inactive listings. It cannot read either new ID. An image-only rollback to that API after V6 can break catalog reads. Before release, prepare and test a fallback that understands both IDs and preserves any purchases. Keep a verified pre-upgrade backup and reconcile later writes before considering any restore.

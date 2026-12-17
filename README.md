@@ -23,15 +23,17 @@ Open `http://<server-tailscale-ip>:18761/` from an authorized device. Use `/dash
 
 ## Design collection
 
-The 15 listings use six categories. Try each at `/demo/<ID>`. New purchases start with the design's cover and colors. Sample products, prices, projects and schedules are never copied to customer sites.
+Search **ព្រីមៀម** or **Premium** in Website templates. The badge on a card and its detail page identifies a premium layout. It does not add a surcharge. **Pricing & hosting** has a separate search by name, category or payment type. Select a template to see its current setup fee, monthly charge starting in month two or one-time fee with a year of hosting. Open **View details** to continue.
+
+The 17 listings use six categories. Try each at `/demo/<ID>`. New purchases start with the design's cover and colors. Sample products, prices, projects and schedules are never copied to customer sites.
 
 | Category | Designs and IDs | Owner features |
 | --- | --- | --- |
-| Restaurants | Lotus (LOTUS), Kroch! (KROCH), Banyan (GARDEN) | Menu, categories, order queue, optional stock |
+| Restaurants | Lotus (LOTUS), Kroch! (KROCH), Banyan (GARDEN), Crumb (CRUMB) | Menu, categories, order queue, optional stock |
 | Cafés | Moka Café (CAFE), Batch 07 (DRIP), Sugarcloud (CLOUD) | Menu, prices, photos, availability |
 | Fashion | Forma Studio (SHOP), Élan (NOIR), Offbeat (DROP) | Catalog, cart, order queue, optional stock |
 | Weddings | Amour (WEDDING), Silk & Rose (SILK) | Amour uses staff setup. Silk & Rose owners can edit and reorder a photo schedule. |
-| Company | Atelier 38 (STONE), Relay (PULSE) | Project or service sections, captions, contact details |
+| Company | Atelier 38 (STONE), Relay (PULSE), Lake (LAKE) | Project or service sections, captions, contact details |
 | Portfolio | Soriya (LENS), Vann Studio (INK) | Reorderable work, photo viewer and descriptions |
 
 Open **Edit website** on a verified draft, approved or live site. Select a section in the center of the page or in the outline on the left. Edit its fields on the right. On a phone, tap the page or use **Sections** and **Edit** at the bottom. Tap **Done** to close the drawer.
@@ -41,6 +43,12 @@ Drag the dotted handle on the page or in the outline to move a whole section, in
 Select **Products / Menu** to add up to 100 items, or **Showcase** to edit up to 32 schedule, service or portfolio cards. **Arrange cards** shortens the list for reordering within that section. Duplicate, remove, hide or highlight cards. Hiding a product prevents new orders and acceptance of pending orders for that item. Amour stays staff-managed with its fixed invitation layout.
 
 Switch between **Mobile** and **Desktop** while editing. **Preview** hides the editing controls and enables simulated storefront interactions. Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
+
+For Crumb and Lake, the first line of Description appears on the cover. Crumb uses the remaining lines for the bakery story. Highlight visible products to populate Baker’s picks. The basket shows line totals and respects available stock.
+
+Lake uses each additional description line for one amenity. Use photo sections for rooms and activities. Guests prepare a dated inquiry for the host. Live sites with Telegram offer a draft link, otherwise guests can copy the text. No message is sent automatically and the website does not check availability or reserve rooms.
+
+Both use Khmer sample content and existing [demo photos](docs/IMAGES.md). Replace the sample cover with merchant photography before publication. The V6 setup price of $59 and monthly fee of $5 for each design await owner review.
 
 ## Dashboard guide
 

@@ -1,0 +1,255 @@
+.scene.CRUMB {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  padding: 5cqw 6cqw 4cqw;
+  gap: 4cqw;
+  background: #fff1ce;
+  color: color-mix(in srgb, var(--tone) 75%, #381308);
+}
+.scene.CRUMB::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2.4cqw;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 3cqw,
+    transparent 3cqw 6cqw
+  );
+  mask: radial-gradient(1.5cqw 2.4cqw at top, black 98%, transparent) 0 0/3cqw
+    100%;
+}
+.CRUMB .bread-card {
+  text-align: center;
+  font-weight: 700;
+}
+.CRUMB svg {
+  width: 8cqw;
+  margin: auto;
+}
+.scene.CRUMB h1 {
+  font:
+    900 9cqw/1.55 "Kantumruy Pro Variable",
+    sans-serif;
+  letter-spacing: 0;
+}
+.scene.CRUMB p {
+  margin: 1cqw auto 3cqw;
+  color: #502615;
+  font-weight: 500;
+}
+.CRUMB .jump {
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--tone) 70%, #361102);
+  color: #fff9de;
+}
+.CRUMB .oven {
+  position: relative;
+  padding: 0.7cqw;
+  border: 0.18cqw solid;
+  border-radius: 50% 50% 2cqw 2cqw / 42% 42% 2cqw 2cqw;
+}
+.CRUMB .oven img {
+  width: 100%;
+  aspect-ratio: 0.88;
+  border-radius: inherit;
+}
+.CRUMB .oven span {
+  position: absolute;
+  inset: auto 7% 6%;
+  background: #fff1ce;
+  transform: rotate(-4deg);
+  padding: 1cqw;
+  text-align: center;
+  font-weight: 800;
+  border: 0.3cqw double;
+}
+.store.CRUMB .premium-list {
+  background: #fffaf0;
+}
+.store.CRUMB .design-footer {
+  background: #482119;
+}
+@container canvas (max-width:800px) {
+  .scene.CRUMB {
+    grid-template-columns: 1fr;
+    padding: 8cqw 6cqw 6cqw;
+  }
+  .CRUMB svg {
+    width: 16cqw;
+  }
+  .scene.CRUMB h1 {
+    font-size: 13cqw;
+  }
+  .scene.CRUMB p {
+    margin: 2cqw auto 5cqw;
+  }
+  .CRUMB .oven {
+    padding: 1.4cqw;
+    border-width: 1px;
+  }
+  .CRUMB .oven img {
+    aspect-ratio: 1.4;
+  }
+  .CRUMB .oven span {
+    padding: 2cqw;
+  }
+}
+.CRUMB .bakery-nav,
+.CRUMB .basket-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(14px, 5vw, 70px);
+  flex-wrap: wrap;
+  padding: 14px;
+  background: #fff1ce;
+  font-weight: 750;
+  font-size: clamp(14px, 1.4vw, 18px);
+  color: #702114;
+}
+.CRUMB .bakery-nav a:hover {
+  text-decoration: underline;
+}
+.store.CRUMB .section-head {
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.store.CRUMB .section-head h2,
+.CRUMB #baker h2 {
+  font:
+    800 clamp(28px, 3.5vw, 58px)/1.45 "Kantumruy Pro Variable",
+    sans-serif;
+  color: #792312;
+}
+.store.CRUMB .premium-list .cards article {
+  position: relative;
+  background: #fff1ce;
+  border: 1px solid #e6c6a0;
+  border-radius: 26px;
+  overflow: hidden;
+}
+.store.CRUMB .premium-list article img {
+  height: auto;
+  aspect-ratio: 1.25;
+  transition: transform 0.45s;
+}
+.store.CRUMB .details {
+  padding: 22px;
+  color: #58250d;
+  font-weight: 700;
+}
+.CRUMB .special-tag {
+  position: absolute;
+  top: 16px;
+  left: 15px;
+  transform: rotate(-4deg);
+  background: #ffdc87;
+  color: #612412;
+  padding: 8px 16px;
+  border-radius: 30px;
+}
+.store.CRUMB .btn,
+.store.CRUMB .filters button.active,
+.CRUMB .basket-link {
+  background: color-mix(in srgb, var(--brand) 70%, #361102);
+  color: white;
+  border-radius: 40px;
+}
+.store.CRUMB .btn {
+  min-height: 42px;
+}
+.CRUMB .basket-link {
+  position: sticky;
+  bottom: 14px;
+  z-index: 2;
+  margin: 24px auto;
+  width: fit-content;
+  padding: 12px 25px;
+  box-shadow: 0 6px 20px #48180833;
+}
+.CRUMB #basket {
+  background: #fff1ce;
+  border: 1px dashed #8f4423;
+  display: grid;
+  gap: 16px;
+  padding: clamp(14px, 3vw, 32px);
+  scroll-margin-top: 80px;
+}
+.CRUMB #basket .flex {
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px dotted #a36142;
+}
+.CRUMB #basket span {
+  flex: 1;
+  min-width: 70px;
+}
+.CRUMB #basket .btn.small {
+  width: 42px;
+  padding: 0;
+}
+.CRUMB #baker {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 5%;
+  align-items: center;
+  background: #ffd88d;
+  padding: 4% 9%;
+  color: #762713;
+}
+.CRUMB #baker svg {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+.CRUMB .design-footer p,
+.CRUMB #baker p {
+  color: inherit;
+}
+.CRUMB #baker p {
+  white-space: pre-line;
+  line-height: 1.85;
+  font-size: clamp(17px, 1.5vw, 22px);
+  margin-top: 16px;
+}
+.store.CRUMB .design-footer {
+  border-top: 9px dashed #ffd88d;
+  padding: 5%;
+  line-height: 2;
+  color: #ffe6b0;
+}
+.store.CRUMB .design-footer b {
+  font-size: clamp(26px, 4vw, 60px);
+}
+@media (max-width: 680px) {
+  .CRUMB #baker {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 32px 7%;
+  }
+  .CRUMB #baker svg {
+    max-width: 220px;
+  }
+  .store.CRUMB .design-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .CRUMB .premium-list article:hover img {
+    transform: scale(1.035);
+  }
+  .CRUMB .basket-link,
+  .CRUMB .premium-list article {
+    animation: crumb-rise 0.42s ease-out;
+  }
+  @keyframes crumb-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}
