@@ -6,6 +6,22 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
+Builder V3 Phase 1 is local on `codex/builder-v3`, branched from the deployed 17-design gallery commit `14e80e9`. Both pilot image tags still point to that release. GitHub main is `83bed3b` and local main is `64eff18`. Local main lacks the premium collection. Keep V6 and the gallery branch ancestry. No deployment or push for V3.
+
+Local commits `90798be`, `1b0bfb7` and `3fcede0` cover validation, workspace and browser tests. Isolated PostgreSQL 16 ran 23 Java tests. Four frontend checks, strict Nuxt type checking, the production build and 46 isolated Chromium tests passed with no skips. The 14 premium owner journeys verify an inline heading edit after synthetic publication. Classic Shop covers Escape cancellation, upload and ordering. Amour stays staff-managed. Classic Café covers Khmer IME and paste, the three preview widths, desktop drag, keyboard movement, phone gestures, recovery, save, cross-owner denial and approved storefront order and styling. Desktop and phone screenshots were reviewed.
+
+A separate gesture check exposed a missed tap after dragging. Chromium recorded pointer and touch events without a click. Commit `17e11ba` prevents the native gesture only on the grip. The café regression now uses an eight-step drag, taps both move buttons, closes the drawer and edits an item without a reload between gestures. This passed in the full suite and three consecutive isolated repeats.
+
+Inline editing, contextual moves and section appearance share the existing storefront. Inspect the desktop and phone workflows in builder.spec.ts. Trial on a physical phone before release, especially Khmer composition, virtual keyboard scrolling and mobile Safari. Tab recovery stays private to the current tab. Explicit saves on a live site remain immediately public. Before any authorized rollout, check older readers and full-content writers against synthetic appearance overrides.
+
+### Gallery release
+
+The latest 17 December pilot images are `14e80e9` on `codex/gallery-release`, based on the 17-design premium release. Previous images are `e4ef8f7`. Local main has the same gallery fix at `4bb5d88` but lacks the premium designs. Keep V6 and use a compatible release branch for future deployments. GitHub main remained at `83bed3b`.
+
+The 17-design isolation run passed four frontend checks, type checking, production build and 46 browser tests, including café gallery alignment at 390 and 1470 pixels. A verified backup preceded deployment. Site digests matched, membership checks passed and the homepage, 17 offers and signed-out dashboard loaded. On the deployed UI a synthetic café preview had matching menu and gallery edges with a 32px gap at 390px and 48px at 1280px. No pilot content writes or physical phone tests.
+
+### Premium release
+
 On 17 December the private pilot API and UI moved to `e4ef8f7` on codex/premium-release, based on local main `960ed9d` with Builder V2. GitHub main stayed at `83bed3b`. No push or merge occurred. The compatible fallback is `cbaa986`. Keep V6 installed. Older images including `18bdf33` cannot read the new IDs.
 
 The release combined Crumb, Lake, premium search and badges and compact pricing with movable builder sections. The shared footer remains independently movable. Both new offers use $59 setup and $5 monthly from month two. Isolated checks passed 22 Java tests on PostgreSQL 16, four frontend checks, Nuxt type checking and build, and 46 Chromium tests. The synthetic upgrade and fallback read 15, 17 and 17 listings respectively.

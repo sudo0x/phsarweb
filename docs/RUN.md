@@ -106,6 +106,8 @@ Run the isolated write suite with Chromium and CDP support for touch emulation. 
 
 ### Visual editor checks
 
+Use an isolated browser profile with its own clipboard. Exercise caret placement, Khmer IME composition, copy and paste, cancel, grouped undo, responsive widths, product movement and mobile editing. Verify focus after saving and compare appearance on the actual approved synthetic storefront. After dragging the hero on a touch screen, immediately use the move arrows, close the drawer and tap a product name. Keep the same page throughout this sequence so a missed tap is visible. Check the heading on each editable design and keep Amour on its staff path. Test physical keyboards, phone keyboards and mobile Safari separately before release.
+
 Run builder.spec.ts alongside the collection and pilot suites. Use an isolated café to exercise the desktop canvas, section library, outline and mobile touch drawer. Confirm a reload recovers an unsaved layout, an explicit save survives reload, a different owner cannot read or replace it, and approval followed by staff publication shows the chosen order without hidden sections. Check narrow Khmer navigation, then run the existing order and template scenarios. No Flyway change is needed. Before a release, test the prior reader against layouts in isolation. An older full-content writer can drop layout data. Keep the latest database backup and compatible images.
 
 ### V6 catalog rollout

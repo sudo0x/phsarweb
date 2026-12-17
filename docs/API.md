@@ -53,6 +53,8 @@ The server rejects a cart containing a hidden ID and refuses acceptance while th
 
 ### Page layout
 
+Each block can carry a nullable `appearance` object. Omitted or null options inherit the template. Accepted keys are `face` (SERIF or SANS), `size` (SMALL or LARGE), `alignment` (LEFT, CENTER or RIGHT), `spacing` (COMPACT or RELAXED), `ink` (# followed by six hex digits), `border` (boolean) and `columns` (one to three, only MENU, STORIES and GALLERY). Send the full content and current version as before. Inline edits write plain text to existing fields. No new endpoint or migration is required.
+
 The existing edit payload accepts optional `content.layout`, an ordered array of at most 24 blocks. Each block has a unique UUID `id` within the page and an uppercase `kind`. Include exactly one visible HERO and one visible MENU for catalog designs or STORIES for showcase designs. These use existing site data and accept no custom title, text or photos. WEDDING requires an absent or null layout. The same null default preserves the original order for older sites.
 
 ABOUT, GALLERY, REVIEW, CONTACT, MAP and FOOTER accept a required title of up to 90 characters, optional text up to 800 and an optional hidden flag. Only GALLERY accepts a nonempty photos array, with up to eight URLs following existing photo rules. Contact, map and footer read shared site fields. No custom scripts, HTML or embed URLs are accepted as executable content. A content save replaces the entire document. Clients must preserve layout when editing an existing customized site.
