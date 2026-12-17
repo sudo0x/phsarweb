@@ -98,7 +98,7 @@ for (const locale of ["en", "km"]) {
       await expect(page.locator(".top .btn")).toHaveCSS("transform", "none");
       await expect(page.locator(".signin")).toBeVisible();
       release();
-      await expect(page.locator(".signin button")).toBeEnabled();
+      await expect(page.locator(".signin button[type=submit]")).toBeEnabled();
       await expect(page.locator(".workspace-title")).toHaveCount(0);
       for (const width of [320, 375]) {
         await page.setViewportSize({ width, height: 800 });

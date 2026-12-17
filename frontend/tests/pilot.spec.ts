@@ -8,7 +8,7 @@ async function login(page: Page, username: string, secret: string) {
   await page.goto("/dashboard");
   await page.locator("[name=username]").fill(username);
   await page.locator("[name=password]").fill(secret);
-  await page.locator("form button").click();
+  await page.locator("form button[type=submit]").click();
   await expect(page.getByText("Sign out")).toBeVisible();
 }
 
