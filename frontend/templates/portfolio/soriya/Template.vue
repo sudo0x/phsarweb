@@ -20,15 +20,17 @@ function slide(delta: number) {
       loading="lazy"
     />
     <div class="viewfinder">
-      <h1>{{ c.name }}</h1>
+      <h1 data-field="name">{{ c.name }}</h1>
       <StageAction :compact="compact" target="stories">{{
         t("មើលស្នាដៃ", "Selected work")
       }}</StageAction>
     </div>
     <div class="caption">
       <div aria-live="polite">
-        <span class="micro">{{ selected?.title || c.location }}</span>
-        <p>{{ selected?.text || c.description }}</p>
+        <span class="micro" data-field="location">{{
+          selected?.title || c.location
+        }}</span>
+        <p data-field="description">{{ selected?.text || c.description }}</p>
       </div>
       <div v-if="!compact && c.sections.length" class="slides">
         <button type="button" aria-label="Previous photo" @click="slide(-1)">

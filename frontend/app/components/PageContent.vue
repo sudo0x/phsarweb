@@ -5,19 +5,21 @@ const { t } = useMarket();
 </script>
 <template>
   <section class="extra" :class="block.kind">
-    <h2>{{ block.title }}</h2>
-    <p v-if="block.text">{{ block.text }}</p>
+    <h2 data-field="title">{{ block.title }}</h2>
+    <p data-field="text" v-if="block.text">{{ block.text }}</p>
     <div v-if="block.kind === 'GALLERY'" class="photos">
       <img
         v-for="(url, i) in block.photos"
         :key="i"
+        :data-entry="i"
+        data-field="photo"
         :src="url"
         :alt="(block.title || '') + ' ' + (i + 1)"
         loading="lazy"
       />
     </div>
     <template v-if="block.kind === 'CONTACT'">
-      <p>{{ c.hours }}</p>
+      <p data-field="hours">{{ c.hours }}</p>
       <a
         v-if="c.telegram"
         :href="'https://t.me/' + c.telegram"
@@ -27,6 +29,7 @@ const { t } = useMarket();
       >
     </template>
     <a
+      data-field="location"
       v-if="(block.kind === 'MAP' || block.kind === 'CONTACT') && c.location"
       :href="
         'https://www.google.com/maps/search/?api=1&query=' +

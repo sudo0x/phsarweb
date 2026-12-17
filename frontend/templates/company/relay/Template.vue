@@ -7,18 +7,23 @@ defineProps<TemplateProps>();
   <StageFrame design="PULSE" :compact="compact" :c="c">
     <div class="signal">
       <span class="signal-icon">✳</span
-      ><span class="micro">{{ c.location }}</span>
+      ><span class="micro" data-field="location">{{ c.location }}</span>
     </div>
     <div class="pitch">
       <div>
-        <h1>{{ c.name }}</h1>
-        <p>{{ c.description }}</p>
+        <h1 data-field="name">{{ c.name }}</h1>
+        <p data-field="description">{{ c.description }}</p>
         <StageAction :compact="compact" target="stories">{{
           t("សេវាកម្ម", "Our services")
         }}</StageAction>
       </div>
       <div class="mosaic">
-        <img :src="c.cover" :alt="c.name" loading="lazy" /><span>↗</span>
+        <img
+          data-field="cover"
+          :src="c.cover"
+          :alt="c.name"
+          loading="lazy"
+        /><span>↗</span>
         <div></div>
         <img
           v-if="c.sections[0]"

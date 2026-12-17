@@ -1,0 +1,82 @@
+/* Rules only apply to explicit section overrides, including the demo and buyer review. */
+.store [data-align="LEFT"] [data-field] {
+  text-align: left !important;
+}
+.store [data-align="CENTER"] [data-field] {
+  text-align: center !important;
+}
+.store [data-align="RIGHT"] [data-field] {
+  text-align: right !important;
+}
+.store [data-ink] [data-field]:not(img) {
+  color: var(--section-ink) !important;
+}
+.store [data-face="SERIF"] [data-field]:not(img) {
+  font-family: Georgia, "Kantumruy Pro Variable", serif !important;
+}
+.store [data-face="SANS"] [data-field]:not(img) {
+  font-family:
+    "Plus Jakarta Sans Variable", "Kantumruy Pro Variable", sans-serif !important;
+}
+.store [data-size="SMALL"] :is(h1, h2, h3, p, b)[data-field] {
+  font-size: clamp(15px, 1.35vw, 20px) !important;
+}
+.store [data-size="SMALL"] :is(h1, h2)[data-field] {
+  font-size: clamp(24px, 3.2vw, 50px) !important;
+}
+.store [data-size="LARGE"] :is(h1, h2, h3, p, b)[data-field] {
+  font-size: clamp(21px, 2.1vw, 32px) !important;
+}
+.store [data-size="LARGE"] :is(h1, h2)[data-field] {
+  font-size: clamp(44px, 8vw, 116px) !important;
+}
+.store
+  [data-border]
+  > .plain
+  > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+  outline: 2px solid var(--brand);
+  outline-offset: -2px;
+}
+.store
+  [data-spacing="COMPACT"]
+  > .plain
+  > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+  padding-block: 12px !important;
+}
+.store
+  [data-spacing="RELAXED"]
+  > .plain
+  > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+  padding-block: clamp(48px, 7vw, 108px) !important;
+}
+.store [data-columns] :is(.cards, .story-grid, .photos) {
+  grid-template-columns: repeat(
+    var(--section-columns),
+    minmax(0, 1fr)
+  ) !important;
+}
+@media (max-width: 900px) {
+  .store [data-columns="3"] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 620px) {
+  .store [data-columns] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+.store .canvas-block [data-field] {
+  cursor: text;
+}
+.store .canvas-block :is(img, [data-field="price"]) {
+  cursor: pointer;
+}
+.store .canvas-block [data-field]:hover,
+.store .canvas-block [data-picked] {
+  outline: 2px solid #7251ee;
+  outline-offset: 3px;
+}
+.store .canvas-block [data-entry].drop-here {
+  outline: 3px dashed #008666;
+  outline-offset: 2px;
+}

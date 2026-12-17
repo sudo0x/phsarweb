@@ -6,11 +6,11 @@ defineProps<TemplateProps>();
 <template>
   <StageFrame design="NOIR" :compact="compact" :c="c">
     <div class="atelier">
-      <h1>{{ c.name }}</h1>
-      <span class="micro">{{ c.location }}</span>
+      <h1 data-field="name">{{ c.name }}</h1>
+      <span class="micro" data-field="location">{{ c.location }}</span>
     </div>
     <div class="lookbook">
-      <img :src="c.cover" :alt="c.name" loading="lazy" />
+      <img data-field="cover" :src="c.cover" :alt="c.name" loading="lazy" />
       <div>
         <img
           v-if="c.products[1]"
@@ -18,7 +18,7 @@ defineProps<TemplateProps>();
           :alt="c.products[1].name"
           loading="lazy"
         />
-        <p>{{ c.description }}</p>
+        <p data-field="description">{{ c.description }}</p>
         <StageAction :compact="compact">{{
           t("មើលទំនិញ", "Shop collection")
         }}</StageAction>

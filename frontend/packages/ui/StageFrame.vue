@@ -10,7 +10,13 @@ defineProps<{ design: string; c: Content; compact?: boolean }>();
     :style="{ '--tone': c.color }"
   >
     <div class="scene" :class="design">
-      <img v-if="c.logo" class="stage-logo" :src="c.logo" alt="Logo" />
+      <img
+        v-if="c.logo"
+        class="stage-logo"
+        data-field="logo"
+        :src="c.logo"
+        alt="Logo"
+      />
       <slot />
     </div>
   </div>

@@ -1,5 +1,10 @@
 import type { Content, RecordView } from "~/types";
 
+export const inlineHistoryKey: InjectionKey<{
+  begin: () => void;
+  finish: (cancel: boolean) => void;
+}> = Symbol("inline-history");
+
 export function useBuilder(record: RecordView) {
   const session = useSessionStore();
   const key = "phsar:builder:" + session.username + ":" + record.id;
@@ -11,6 +16,31 @@ export function useBuilder(record: RecordView) {
   const recovered = ref(false);
   const stale = ref(false);
   let current = original;
+
+  let sessionEdit:
+    | { base: string; past: string[]; future: string[]; started: boolean }
+    | undefined;
+  provide(inlineHistoryKey, {
+    begin() {
+      sessionEdit = {
+        started: false,
+        base: current,
+        past: past.value.slice(),
+        future: future.value.slice(),
+      };
+    },
+    finish(cancel) {
+      const session = sessionEdit;
+      sessionEdit = undefined;
+      if (!session) return;
+      if (cancel || current === session.base) {
+        past.value = session.past;
+        future.value = session.future;
+        current = session.base;
+        if (cancel) c.value = JSON.parse(current);
+      }
+    },
+  });
 
   function clearDraft() {
     try {
@@ -50,7 +80,8 @@ export function useBuilder(record: RecordView) {
     () => JSON.stringify(c.value),
     (next) => {
       if (next !== current) {
-        past.value.push(current);
+        if (!sessionEdit?.started) past.value.push(current);
+        if (sessionEdit) sessionEdit.started = true;
         if (past.value.length > 50) past.value.shift();
         future.value = [];
         current = next;

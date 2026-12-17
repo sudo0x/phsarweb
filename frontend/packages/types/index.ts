@@ -26,7 +26,17 @@ export type BlockKind =
   | "CONTACT"
   | "MAP"
   | "FOOTER";
+export interface Appearance {
+  face?: "SERIF" | "SANS" | null;
+  alignment?: "LEFT" | "CENTER" | "RIGHT" | null;
+  spacing?: "COMPACT" | "RELAXED" | null;
+  size?: "SMALL" | "LARGE" | null;
+  ink?: string | null;
+  border?: boolean | null;
+  columns?: 1 | 2 | 3 | null;
+}
 export interface PageBlock {
+  appearance?: Appearance | null;
   id: string;
   kind: BlockKind;
   title?: string | null;

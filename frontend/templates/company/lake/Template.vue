@@ -16,6 +16,7 @@ defineProps<TemplateProps>();
   <StageFrame design="LAKE" :compact="compact" :c="c">
     <img
       class="backdrop"
+      data-field="cover"
       :src="c.cover"
       :alt="c.name"
       :loading="compact ? 'lazy' : 'eager'"
@@ -33,15 +34,15 @@ defineProps<TemplateProps>();
       {{ c.location }}
     </div>
     <div class="landing">
-      <h1>{{ c.name }}</h1>
-      <p>{{ c.description.trim().split("\n")[0] }}</p>
+      <h1 data-field="name">{{ c.name }}</h1>
+      <p data-field="description">{{ c.description.trim().split("\n")[0] }}</p>
       <StageAction :compact="compact" target="stories">{{
         c.sections.length
           ? t("ស្វែងយល់ពីការស្នាក់នៅ", "Explore your stay")
           : t("ទាក់ទងយើង", "Contact us")
       }}</StageAction>
     </div>
-    <span v-if="c.hours" class="arrival">{{ c.hours }}</span>
+    <span v-if="c.hours" class="arrival" data-field="hours">{{ c.hours }}</span>
   </StageFrame>
 </template>
 <style src="./theme.css"></style>

@@ -9,7 +9,11 @@ defineProps<TemplateProps>();
     <a v-if="c.description.trim().includes('\n')" href="#baker">{{
       t("រឿងរ៉ាវយើង", "Our story")
     }}</a>
-    <a v-if="!c.layout || c.layout.some(b=>b.kind==='FOOTER' && !b.hidden)" href="#visit">{{ t("មកហាង", "Visit us") }} ↘</a>
+    <a
+      v-if="!c.layout || c.layout.some((b) => b.kind === 'FOOTER' && !b.hidden)"
+      href="#visit"
+      >{{ t("មកហាង", "Visit us") }} ↘</a
+    >
   </nav>
   <StageFrame design="CRUMB" :compact="compact" :c="c">
     <div class="bread-card">
@@ -25,9 +29,9 @@ defineProps<TemplateProps>();
           d="M29 17q-9 8-7 15m24-19q-10 9-9 17m25-16q-10 7-9 16m24-12q-9 6-8 14"
         />
       </svg>
-      <span>{{ c.location }}</span>
-      <h1>{{ c.name }}</h1>
-      <p>{{ c.description.trim().split("\n")[0] }}</p>
+      <span data-field="location">{{ c.location }}</span>
+      <h1 data-field="name">{{ c.name }}</h1>
+      <p data-field="description">{{ c.description.trim().split("\n")[0] }}</p>
       <StageAction :compact="compact">{{
         c.products.length
           ? t("ជ្រើសរើសនំ", "Choose pastries")
@@ -35,8 +39,13 @@ defineProps<TemplateProps>();
       }}</StageAction>
     </div>
     <div class="oven">
-      <img :src="c.cover" :alt="c.name" :loading="compact ? 'lazy' : 'eager'" />
-      <span v-if="c.hours">{{ c.hours }}</span>
+      <img
+        data-field="cover"
+        :src="c.cover"
+        :alt="c.name"
+        :loading="compact ? 'lazy' : 'eager'"
+      />
+      <span v-if="c.hours" data-field="hours">{{ c.hours }}</span>
     </div>
   </StageFrame>
 </template>

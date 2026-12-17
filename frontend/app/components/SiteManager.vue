@@ -56,6 +56,10 @@ const {
   failed,
   clearDraft,
 } = useBuilder(r);
+const opener = ref<HTMLButtonElement>();
+onMounted(() => {
+  if (saved.value) opener.value?.focus({ preventScroll: true });
+});
 function save() {
   run(async () => {
     saved.value = "";
@@ -172,6 +176,7 @@ function add() {
     </div>
     <button
       v-if="tab === 'edit' && ['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)"
+      ref="opener"
       class="btn open-studio"
       @click="opened = true"
     >
@@ -216,7 +221,14 @@ function add() {
         </button>
       </template>
       <template #status>
-        <p role="status" v-if="dirty || stale || failed">
+        <p role="status" v-if="busy">{{ t("កំពុងរក្សាទុក…", "Saving…") }}</p>
+        <p role="status" v-else-if="!dirty && !stale && !failed">
+          {{ t("បានរក្សាទុក", "Saved") }}
+        </p>
+        <p role="status" v-else>
+          <strong v-if="dirty"
+            >{{ t("មិនទាន់រក្សាទុក", "Unsaved changes") }} ·
+          </strong>
           <template v-if="failed">{{
             t("មិនអាចរក្សាទុកដោយស្វ័យប្រវត្តិ", "Tab autosave unavailable")
           }}</template>

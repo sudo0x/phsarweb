@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Site, BlockKind, PageBlock } from "~/types";
+import type { InspectorTab, Selection } from "~/utils/canvas";
+import type { Appearance, Site, BlockKind, PageBlock } from "~/types";
 import { editor } from "~/designs";
 import { library } from "~/composables/usePageBlocks";
 const props = defineProps<{
@@ -13,11 +14,49 @@ const emit = defineEmits<{ close: []; save: []; loading: [delta: number] }>();
 const { t } = useMarket();
 const { blocks, label } = usePageBlocks();
 const dialog = ref<HTMLDialogElement>();
-const canvas = ref<{ reveal: (id: string) => void }>();
+const canvas = ref<{ clear: () => void; reveal: (id: string) => void }>();
 const properties = ref<HTMLElement>();
 const form = ref<HTMLFormElement>();
 const preview = ref(false);
-const desktop = ref(window.innerWidth >= 940);
+const width = ref(window.innerWidth >= 940 ? 1280 : 390);
+const tab = ref<InspectorTab>("content");
+const tabs = computed(
+  () =>
+    [
+      { key: "content", label: t("មាតិកា", "Content") },
+      { key: "style", label: t("រចនាប័ទ្ម", "Style") },
+      { key: "layout", label: t("ប្លង់", "Layout") },
+    ] as const,
+);
+function focusElement(info: Selection, mode: InspectorTab, open: boolean) {
+  selected.value = info.id;
+  tab.value = mode;
+  adding.value = false;
+  drawer.value = open ? "edit" : "";
+  nextTick(() => {
+    const panel = properties.value;
+    if (!panel) return;
+    panel.querySelector("[data-current]")?.removeAttribute("data-current");
+    const row =
+      info.entry === undefined || mode !== "content"
+        ? undefined
+        : panel.querySelectorAll(
+            '[data-fields="' +
+              current.value.kind +
+              '"] .block-card,.gallery-row',
+          )[info.entry];
+    if (row) {
+      row.setAttribute("data-current", "");
+      row.scrollIntoView({ block: "nearest" });
+    } else panel.scrollTop = 0;
+  });
+}
+function design(appearance: Appearance | null) {
+  if (locked.value || managed.value) return;
+  props.site.content.layout = list.value.map((b) =>
+    b === current.value ? { ...b, appearance } : b,
+  );
+}
 const drawer = ref<"outline" | "edit" | "">("");
 const adding = ref(false);
 const managed = computed(() => editor(props.site.design) === "managed");
@@ -35,6 +74,11 @@ onMounted(() => dialog.value?.showModal());
 onBeforeUnmount(() => dialog.value?.close());
 function select(id: string, reveal = true) {
   if (locked.value) return;
+  canvas.value?.clear();
+  tab.value = "content";
+  properties.value
+    ?.querySelector("[data-current]")
+    ?.removeAttribute("data-current");
   selected.value = id;
   drawer.value = "edit";
   adding.value = false;
@@ -137,10 +181,13 @@ function save() {
         <b class="site-name">{{ site.content.name }}</b>
         <div class="history"><slot name="history" /></div>
         <div class="devices">
-          <button :aria-pressed="desktop" @click="desktop = true">
+          <button :aria-pressed="width === 1280" @click="width = 1280">
             {{ t("កុំព្យូទ័រ", "Desktop") }}
           </button>
-          <button :aria-pressed="!desktop" @click="desktop = false">
+          <button :aria-pressed="width === 768" @click="width = 768">
+            {{ t("ថេប្លេត", "Tablet") }}
+          </button>
+          <button :aria-pressed="width === 390" @click="width = 390">
             {{ t("ទូរសព្ទ", "Mobile") }}
           </button>
         </div>
@@ -251,7 +298,9 @@ function save() {
           :site="site"
           :selected="current.id"
           :editing="!preview && !managed"
-          :desktop="desktop"
+          :width="width"
+          :locked="locked"
+          @focus="focusElement"
           @select="select($event, false)"
           @move="move"
           @add="showLibrary"
@@ -262,13 +311,45 @@ function save() {
           class="properties"
           :class="{ opened: drawer === 'edit' }"
         >
-          <div class="line">
-            <h3>{{ label(current.kind) }}</h3>
-            <button class="studio-mobile" @click="drawer = ''">
-              {{ t("រួចរាល់", "Done") }}
-            </button>
+          <div class="inspector-head">
+            <div class="line">
+              <h3>{{ label(current.kind) }}</h3>
+              <button class="studio-mobile" @click="drawer = ''">
+                {{ t("រួចរាល់", "Done") }}
+              </button>
+            </div>
+            <div v-if="!managed" class="inspector-tabs">
+              <button
+                v-for="item in tabs"
+                :key="item.key"
+                :aria-pressed="tab === item.key"
+                @click="tab = item.key"
+              >
+                {{ item.label }}
+              </button>
+            </div>
           </div>
-          <form ref="form" @submit.prevent @input="warning = ''">
+          <fieldset v-if="tab !== 'content' && !managed" :disabled="locked">
+            <SectionInspector :tab="tab" :block="current" @change="design">
+              <div class="actions">
+                <button :disabled="!index" @click="move(index, index - 1)">
+                  ↑ {{ t("ឡើង", "Move up") }}
+                </button>
+                <button
+                  :disabled="index === list.length - 1"
+                  @click="move(index, index + 1)"
+                >
+                  ↓ {{ t("ចុះ", "Move down") }}
+                </button>
+              </div>
+            </SectionInspector>
+          </fieldset>
+          <form
+            v-show="tab === 'content'"
+            ref="form"
+            @submit.prevent
+            @input="warning = ''"
+          >
             <fieldset :disabled="busy">
               <div v-show="current.kind === 'HERO'" data-fields="HERO">
                 <slot name="hero" />
@@ -329,7 +410,11 @@ function save() {
                   />
                 </label>
                 <template v-if="current.kind === 'GALLERY'">
-                  <div v-for="(url, i) in current.photos" :key="current.id + i">
+                  <div
+                    class="gallery-row"
+                    v-for="(url, i) in current.photos"
+                    :key="current.id + i"
+                  >
                     <PhotoField
                       :model-value="url"
                       :slug="site.slug"
@@ -474,7 +559,61 @@ function save() {
   background: #432bb7;
   color: white;
 }
+.inspector-head {
+  position: sticky;
+  top: -16px;
+  margin: -16px -16px 16px;
+  padding: 16px 16px 12px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+  z-index: 3;
+}
+.inspector-head h3 {
+  font-weight: 750;
+}
+@media (max-width: 939px) {
+  .inspector-head {
+    top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .inspector-head .line {
+    position: static;
+    margin-bottom: 8px;
+    border: 0;
+  }
+}
+.inspector-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: #f3f3f9;
+  border-radius: 12px;
+}
+.inspector-tabs button {
+  flex: 1;
+  padding-inline: 4px;
+}
+.inspector-tabs button[aria-pressed="true"] {
+  color: #5034cc;
+  background: white;
+  box-shadow: 0 1px 4px #1d15551a;
+}
+.properties :deep([data-current]) {
+  outline: 2px solid #7258dc;
+  outline-offset: 2px;
+  scroll-margin: 8px 0;
+}
+.page-outline {
+  border-right: 1px solid var(--line);
+}
+.properties {
+  scroll-padding-top: 124px;
+  border-left: 1px solid var(--line);
+}
 .feedback {
+  background: #f7f7fc;
+  padding-block: 4px;
   font-size: 13px;
   padding-inline: 15px;
   color: #51468a;
@@ -650,6 +789,39 @@ function save() {
   .row button {
     min-width: 40px;
     min-height: 44px;
+  }
+}
+@media (max-width: 600px) {
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px 8px;
+  }
+  .tools > button {
+    grid-column: span 2;
+  }
+  .history {
+    grid-column: span 2;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .devices {
+    grid-column: span 4;
+    justify-content: space-evenly;
+    gap: 0;
+    background: #f6f5fb;
+  }
+  .history :deep(button),
+  .devices button {
+    padding-inline: 2px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .feedback {
+    font-size: 12px;
+    text-align: center;
   }
 }
 </style>

@@ -6,18 +6,21 @@ defineProps<TemplateProps>();
 <template>
   <StageFrame design="KROCH" :compact="compact" :c="c">
     <div class="strip">
-      ✹ <span>{{ c.location }}</span> ✹ <span>{{ c.hours }}</span> ✹
+      ✹ <span data-field="location">{{ c.location }}</span> ✹
+      <span data-field="hours">{{ c.hours }}</span> ✹
     </div>
     <div class="noodle">
       <div>
-        <h1>{{ c.name }}</h1>
-        <p>{{ c.description }}</p>
+        <h1 data-field="name">{{ c.name }}</h1>
+        <p data-field="description">{{ c.description }}</p>
         <StageAction :compact="compact">{{
           t("មើលម៉ឺនុយ", "See menu")
         }}</StageAction>
       </div>
       <div class="dish">
-        <img :src="c.cover" :alt="c.name" loading="lazy" /><b>✹</b>
+        <img data-field="cover" :src="c.cover" :alt="c.name" loading="lazy" /><b
+          >✹</b
+        >
       </div>
     </div>
     <div class="checker"></div>

@@ -32,14 +32,19 @@ function step(d: number) {
         type="button"
         v-for="(entry, i) in sections"
         :key="i"
+        :data-entry="i"
         :class="{ featured: entry.featured }"
         @click="show(i)"
       >
         <span class="issue">{{ String(i + 1).padStart(2, "0") }}</span>
-        <img :src="entry.image" loading="lazy" :alt="entry.title" /><span
-          class="copy"
-          ><b>{{ entry.title }}</b
-          ><span>{{ entry.text }}</span></span
+        <img
+          data-field="image"
+          :src="entry.image"
+          loading="lazy"
+          :alt="entry.title"
+        /><span class="copy"
+          ><b data-field="storyTitle">{{ entry.title }}</b
+          ><span data-field="storyText">{{ entry.text }}</span></span
         ><span class="expand" aria-hidden="true">↗</span>
       </button>
     </div>

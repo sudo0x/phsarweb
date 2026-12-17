@@ -2,7 +2,8 @@
 import { useCart } from "@phsarweb/commerce";
 import type { Manifest } from "@phsarweb/template-core";
 import { designs, family, premium, ordersEnabled } from "~/designs";
-import type { Site } from "~/types";
+import { canvasHit, type CanvasHit } from "~/utils/canvas";
+import type { PageBlock, Site } from "~/types";
 const props = defineProps<{
   site: Site;
   demo?: boolean;
@@ -14,11 +15,31 @@ const emit = defineEmits<{
   select: [id: string];
   move: [from: number, to: number];
   add: [];
+  hit: [hit: CanvasHit];
 }>();
 const { blocks, label } = usePageBlocks();
 const layout = computed(() =>
   blocks(props.site).filter((block) => props.editing || !block.hidden),
 );
+function inspect(event: MouseEvent, block: PageBlock) {
+  if (!props.editing) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const hit = canvasHit(event, props.site, block);
+  if (hit) emit("hit", hit);
+  else emit("select", block.id);
+}
+function blockStyle(block: PageBlock) {
+  const a = block.appearance;
+  if (!a) return;
+  return {
+    "--section-ink": a.ink && /^#[a-f0-9]{6}$/i.test(a.ink) ? a.ink : undefined,
+    "--section-columns":
+      a.columns && [1, 2, 3].includes(a.columns)
+        ? String(a.columns)
+        : undefined,
+  };
+}
 function photo(url: string) {
   return props.review && url.startsWith("/api/public/images/")
     ? url + "?review=" + props.review
@@ -57,6 +78,15 @@ const contact = ref(""),
   done = ref(""),
   filter = ref("");
 const { busy, error, run } = useTask();
+watch(
+  () => props.editing,
+  (on) => {
+    if (on) {
+      filter.value = "";
+      picks.value = false;
+    }
+  },
+);
 function add(id: string, delta: number) {
   adjust(id, delta);
   done.value = "";
@@ -90,6 +120,14 @@ function order() {
       :key="block.id"
       :data-block="block.id"
       :data-kind="block.kind"
+      :style="blockStyle(block)"
+      :data-align="block.appearance?.alignment"
+      :data-face="block.appearance?.face"
+      :data-ink="block.appearance?.ink || undefined"
+      :data-size="block.appearance?.size"
+      :data-spacing="block.appearance?.spacing"
+      :data-columns="block.appearance?.columns"
+      :data-border="block.appearance?.border || undefined"
       :class="
         editing ? ['canvas-block', { chosen: selected === block.id }] : 'plain'
       "
@@ -103,19 +141,16 @@ function order() {
           :label="label(block.kind)"
           @move="emit('move', i, $event)"
         />
-        <button type="button" @click="emit('select', block.id)">
+        <button class="pick" type="button" @click="emit('select', block.id)">
           {{ label(block.kind) }}
           {{ block.hidden ? t(" · លាក់", " · Hidden") : "" }}
         </button>
       </div>
-      <button
-        v-if="editing"
-        class="pick"
-        type="button"
-        :aria-label="t('កែ', 'Edit') + ' ' + label(block.kind)"
-        @click="emit('select', block.id)"
-      ></button>
-      <div class="plain" :inert="editing">
+      <div
+        class="plain"
+        @click.capture="inspect($event, block)"
+        @auxclick.capture="inspect($event, block)"
+      >
         <div v-if="block.hidden" class="empty-block">{{ block.title }}</div>
         <DesignStage
           v-else-if="block.kind === 'HERO'"
@@ -136,7 +171,9 @@ function order() {
           <div class="section-head">
             <h2>
               {{
-                kind === "fashion" ? t("ទំនិញ", "Collection") : t("ម៉ឺនុយ", "Our menu")
+                kind === "fashion"
+                  ? t("ទំនិញ", "Collection")
+                  : t("ម៉ឺនុយ", "Our menu")
               }}
             </h2>
             <div class="filters">
@@ -174,13 +211,17 @@ function order() {
           <div class="cards">
             <article
               v-for="p in c.products.filter((p) =>
-                picks && hasPicks ? p.featured : !filter || p.category === filter,
+                picks && hasPicks
+                  ? p.featured
+                  : !filter || p.category === filter,
               )"
               :key="p.id"
+              :data-entry="c.products.indexOf(p)"
               :class="{ featured: p.featured }"
             >
               <img
                 class="w-full h-60 object-cover"
+                data-field="image"
                 :src="photo(p.image)"
                 :alt="p.name"
               />
@@ -188,9 +229,13 @@ function order() {
                 <strong v-if="hasPicks && p.featured" class="special-tag">{{
                   t("នំពិសេស", "Baker’s pick")
                 }}</strong>
-                <small v-if="isPremium">{{ p.category }}</small>
-                <h3>{{ p.name }}</h3>
-                ${{ Number(p.price).toFixed(2) }}
+                <small v-if="isPremium" data-field="category">{{
+                  p.category
+                }}</small>
+                <h3 data-field="product">{{ p.name }}</h3>
+                <span data-field="price"
+                  >${{ Number(p.price).toFixed(2) }}</span
+                >
                 <div v-if="!p.available || p.stock === 0">
                   {{ t("អស់ស្តុក", "Sold out") }}
                 </div>
@@ -271,11 +316,13 @@ function order() {
           "
           class="design-footer"
         >
-          <b>{{ block.title || c.name }}</b><span v-if="block.text">{{
-            block.text
-          }}</span
-          ><span v-if="c.hours">{{ c.hours }}</span>
+          <b data-field="title">{{ block.title || c.name }}</b><span
+            data-field="text"
+            v-if="block.text"
+            >{{ block.text }}</span
+          ><span data-field="hours" v-if="c.hours">{{ c.hours }}</span>
           <a
+            data-field="location"
             v-if="c.location"
             :href="
               'https://www.google.com/maps/search/?api=1&query=' +
@@ -349,6 +396,10 @@ article .details {
 .chosen {
   border-color: #6848e8;
 }
+.canvas-label,
+.insert {
+  zoom: var(--control-zoom, 1);
+}
 .canvas-label {
   display: flex;
   align-items: center;
@@ -371,13 +422,6 @@ article .details {
 .canvas-block.drop-here {
   border: 3px dashed #138674;
 }
-.pick {
-  position: absolute;
-  inset: 42px 0 0;
-  width: 100%;
-  z-index: 1;
-  cursor: pointer;
-}
 .empty-block,
 .insert {
   display: block;
@@ -393,3 +437,5 @@ article .details {
   font-weight: bold;
 }
 </style>
+
+<style src="../assets/section-design.css"></style>

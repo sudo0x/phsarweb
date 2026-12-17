@@ -6,16 +6,17 @@ defineProps<TemplateProps>();
 <template>
   <StageFrame design="GARDEN" :compact="compact" :c="c">
     <div class="botanical">
-      <span class="micro">{{ c.hours }}</span><img
+      <span class="micro" data-field="hours">{{ c.hours }}</span><img
+        data-field="cover"
         :src="c.cover"
         :alt="c.name"
         loading="lazy"
       /><i>❧</i>
     </div>
     <div class="leaf">
-      <span class="micro">{{ c.location }}</span>
-      <h1>{{ c.name }}</h1>
-      <p>{{ c.description }}</p>
+      <span class="micro" data-field="location">{{ c.location }}</span>
+      <h1 data-field="name">{{ c.name }}</h1>
+      <p data-field="description">{{ c.description }}</p>
       <StageAction :compact="compact">{{
         t("មើលម៉ឺនុយ", "See menu")
       }}</StageAction>

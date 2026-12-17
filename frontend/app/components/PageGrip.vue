@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{ label: string }>();
+const props = defineProps<{ label: string; entry?: HTMLElement }>();
 const emit = defineEmits<{ move: [index: number] }>();
 const { t } = useMarket();
 let cancel: (() => void) | undefined;
@@ -7,16 +7,22 @@ onBeforeUnmount(() => cancel?.());
 function start(e: PointerEvent) {
   if (e.button !== 0 || !e.isPrimary || cancel) return;
   const handle = e.currentTarget as HTMLElement;
-  const group = handle.closest<HTMLElement>("[data-blocks]")!;
-  const rows = Array.from(group.querySelectorAll<HTMLElement>("[data-block]"));
+  const group =
+    props.entry?.parentElement ?? handle.closest<HTMLElement>("[data-blocks]")!;
+  const rows = Array.from(
+    group.querySelectorAll<HTMLElement>(
+      props.entry ? ":scope > [data-entry]" : "[data-block]",
+    ),
+  );
   const scroll = group.closest<HTMLElement>("[data-outline],.properties");
   const view = handle.ownerDocument.defaultView!;
-  let y = e.clientY,
+  let x = e.clientX,
+    y = e.clientY,
     frame = 0,
     over: HTMLElement | undefined;
   handle.setPointerCapture(e.pointerId);
   function track() {
-    if (Math.abs(y - e.clientY) < 5 && !over) return;
+    if (Math.hypot(x - e.clientX, y - e.clientY) < 5 && !over) return;
     const bounds = scroll?.getBoundingClientRect();
     const dy =
       y < (bounds?.top ?? 0) + 48
@@ -25,8 +31,15 @@ function start(e: PointerEvent) {
           ? 10
           : 0;
     if (dy) (scroll ?? view).scrollBy({ top: dy, behavior: "instant" });
-    const next =
-      rows.find((row) => row.getBoundingClientRect().bottom > y) ?? rows.at(-1);
+    const next = props.entry
+      ? rows.find((row) => {
+          const box = row.getBoundingClientRect();
+          return (
+            box.left <= x && x <= box.right && box.top <= y && y <= box.bottom
+          );
+        })
+      : (rows.find((row) => row.getBoundingClientRect().bottom > y) ??
+        rows.at(-1));
     if (next !== over) {
       over?.classList.remove("drop-here");
       over = next;
@@ -38,7 +51,10 @@ function start(e: PointerEvent) {
     frame = view.requestAnimationFrame(tick);
   }
   function move(ev: PointerEvent) {
-    if (ev.pointerId === e.pointerId) y = ev.clientY;
+    if (ev.pointerId === e.pointerId) {
+      x = ev.clientX;
+      y = ev.clientY;
+    }
   }
   function end(ev: PointerEvent) {
     if (ev.pointerId !== e.pointerId) return;
