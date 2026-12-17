@@ -6,9 +6,9 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-On 17 December both private pilot images were deployed from local application commit `901fbbb` (P1-01, P1-02 and P1-10). GitHub main remained at `83bed3b`, also the previous image pair. The deployment record is a separate local documentation change. No push occurred.
+On 17 December both private pilot images moved to `18bdf33` (P1-11). The previous image pair is `901fbbb`. GitHub main remained at `83bed3b`. No push occurred. The handoff update is a separate local documentation change.
 
-The pre-upgrade database archive passed checksum and archive reads. Flyway reached V5, the site row digest matched the pre-upgrade digest and all eligible original accounts had site access. Both apps and the database were healthy. The homepage, 15 catalog entries and signed-out dashboard at 390 and 1280 pixels passed. No pilot edits or orders were submitted. Review hidden content compatibility before rolling back.
+The pre-release archive passed checksum and archive checks. Site row digests matched before and after deployment. V5 and original account membership checks passed. The API, web app and database were healthy. The homepage, 15 catalog entries and signed-out dashboard passed. Chromium exercised the deployed editor with mocked café data at 390 and 1280 pixels, including menu selection and adding a section. No pilot edits or orders were submitted. Older readers and writers may lose custom layouts, so check compatibility before rollback.
 
 Check from the repository root on an authorized checkout. The last command requires the owner's configured pilot access.
 
@@ -37,15 +37,15 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 
 ## P1-11 visual builder handoff
 
-Builder V2 is a local change based on `f1bac31`. The pilot still runs the P1-10 workflow. Open Edit website on a verified site to launch the new full-screen editor. The hero and menu or showcase are movable and required. Optional sections include About us, Gallery, Review, Contact, Map and Footer. A map links to the shared location and reviews are supplied by the editor. Amour's layout remains fixed. See FRONTEND.md for the canvas and API.md for the ordered layout.
+Builder V2 is deployed on the private pilot. Open Edit website on a verified site to launch the new full-screen editor. The hero and menu or showcase are movable and required. Optional sections include About us, Gallery, Review, Contact, Map and Footer. A map links to the shared location and reviews are supplied by the editor. Amour's layout remains fixed. See FRONTEND.md for the canvas and API.md for the ordered layout.
 
 This checkout uses the 15-design baseline. Concurrent premium templates and their V6 migration remain on a separate branch. P1-11 adds no migration. Retest the combined registry after integration. Older writers do not preserve customized layouts, so rehearse a rollback before releasing.
 
 Isolated P1-11 checks passed with 22 Java tests on disposable PostgreSQL 16, four package checks, Nuxt type checking, a production build and 38 Chromium scenarios. No tests were skipped in those runs. The café scenario dragged the hero in the actual canvas and gallery in the outline, reordered by emulated touch and buttons, checked Khmer at 320px, restored tab edits, saved, reloaded, tested another owner's denied read and write, and verified the reviewed sequence on a synthetic live page. Staff editor entry, order handling, scoped gallery uploads and stock updates are also covered. Physical devices, real payments, external notifications, prior-image rollback and pilot deployment were excluded.
 
-## P1-10 pilot builder handoff
+## P1-10 historical builder handoff
 
-The deployed editor arranges existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
+The previous editor arranged existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
 
 Verification used a separate project QA directory, cached offline build dependencies, disposable PostgreSQL 16 and a synthetic Chromium pilot with integrations disabled. No physical phone review, independent Khmer usability review, or legacy image rollback with hidden entries was performed. See RUN.md before release.
 
