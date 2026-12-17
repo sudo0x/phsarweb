@@ -6,7 +6,9 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-On 17 December GitHub main and both pilot images were at `83bed3b` (V4). Local HEAD `1cdc1e7` includes P1-01 and P1-02. P1-10 is a working-tree change on that baseline. The database restart policy is active on the pilot. P1-01, P1-02 and P1-10 application changes have only run in isolation. No push or application deployment was requested.
+On 17 December both private pilot images were deployed from local application commit `901fbbb` (P1-01, P1-02 and P1-10). GitHub main remained at `83bed3b`, also the previous image pair. The deployment record is a separate local documentation change. No push occurred.
+
+The pre-upgrade database archive passed checksum and archive reads. Flyway reached V5, the site row digest matched the pre-upgrade digest and all eligible original accounts had site access. Both apps and the database were healthy. The homepage, 15 catalog entries and signed-out dashboard at 390 and 1280 pixels passed. No pilot edits or orders were submitted. Review hidden content compatibility before rolling back.
 
 Check from the repository root on an authorized checkout. The last command requires the owner's configured pilot access.
 
@@ -37,7 +39,7 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 
 The editor arranges existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
 
-Verification used a separate project QA directory, cached offline build dependencies, disposable PostgreSQL 16 and a synthetic Chromium pilot with integrations disabled. No physical phone review, independent Khmer usability review, legacy image rollback with hidden entries or deployment smoke test was performed. See RUN.md before release.
+Verification used a separate project QA directory, cached offline build dependencies, disposable PostgreSQL 16 and a synthetic Chromium pilot with integrations disabled. No physical phone review, independent Khmer usability review, or legacy image rollback with hidden entries was performed. See RUN.md before release.
 
 ## Evidence from the isolated review
 
