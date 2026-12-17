@@ -7,17 +7,12 @@ const kind = computed(() => family(r.site.design));
 const menu = computed(() => hasMenu(r.site.design));
 const emit = defineEmits<{ refresh: [] }>();
 const session = useSessionStore();
-const { t, title } = useMarket();
+const { t } = useMarket();
 const { busy, error, run } = useTask();
 const uploading = ref(0);
 const saved = useState("saved-" + r.id, () => "");
 const tab = useState("section-" + r.id, () => "edit");
-const stats = ref({ week: 0, total: 0 });
 const opened = ref(false);
-onMounted(async () => {
-  if (!session.staff)
-    stats.value = await $fetch("/api/manage/" + r.site.slug + "/stats");
-});
 const refCode = ref(r.paymentRef || ""),
   chat = ref(r.chat || "");
 const next = {
@@ -86,53 +81,23 @@ function add() {
 }
 </script>
 <template>
-  <div v-if="!session.staff" class="metrics">
-    <div>
-      <span>{{ t("ចំនួនមើល ៧ ថ្ងៃ", "Page views · 7 days") }}</span><b>{{
-        stats.week
-      }}</b>
-    </div>
-    <div>
-      <span>{{ t("ចំនួនមើលសរុប", "Total page views") }}</span><b>{{
-        stats.total
-      }}</b>
-    </div>
-    <div>
-      <span>{{ menu ? t("ផលិតផល", "Items") : t("ផ្នែក", "Sections") }}</span><b>{{
-        menu ? c.products.length : c.sections.length
-      }}</b>
-    </div>
-    <div v-if="menu">
-      <span>{{ t("អស់ស្តុក", "Unavailable") }}</span><b>{{
-        c.products.filter((p) => !p.available || p.stock === 0).length
-      }}</b>
-    </div>
-  </div>
-  <section class="panel editor">
+  <section class="panel editor" :class="{ 'owner-site': !session.staff }">
     <p v-if="saved && !dirty" role="status" class="text-green-700">
       {{ saved }}
     </p>
-    <div>
-      <h3>{{ r.site.content.name }} · {{ r.status }}</h3>
-      <p>
-        {{ title(r.site.design) }} · /sites/{{ r.site.slug }} · ${{ r.setup }} +
-        ${{ r.monthly }}/{{ t("ខែ", "mo") }}
-      </p>
-      <p>
-        {{ r.contact }}
-        {{ r.renewal ? " · " + t("បន្តសេវា", "Renewal") + " " + r.renewal : "" }}
-      </p>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <NuxtLink class="btn small secondary" :to="'/preview/' + r.id">{{
-        t("ពិនិត្យឯកជន", "Private review")
-      }}</NuxtLink><NuxtLink
-        v-if="r.status === 'LIVE'"
-        class="btn small"
-        :to="'/sites/' + r.site.slug"
-        >{{ t("មើលគេហទំព័រ", "View website") }}</NuxtLink
+
+    <SiteOverview :record="r">
+      <button
+        v-if="
+          tab === 'edit' && ['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)
+        "
+        ref="opener"
+        class="btn small open-studio"
+        @click="opened = true"
       >
-    </div>
+        <UIcon name="i-lucide-pencil" />{{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
+      </button>
+    </SiteOverview>
     <form
       v-if="session.staff && (r.status !== 'DRAFT' || orders)"
       class="grid gap-3"
@@ -174,14 +139,6 @@ function add() {
         {{ t("ការបញ្ជាទិញ", "Orders") }}
       </button>
     </div>
-    <button
-      v-if="tab === 'edit' && ['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)"
-      ref="opener"
-      class="btn open-studio"
-      @click="opened = true"
-    >
-      {{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
-    </button>
     <VisualBuilder
       v-if="opened"
       :site="{ ...r.site, content: c }"
@@ -383,3 +340,19 @@ function add() {
     />
   </section>
 </template>
+
+<style scoped>
+.workspace .editor.owner-site {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(16px, 2vw, 28px);
+  gap: 24px;
+  margin: 0 0 24px;
+  box-shadow: 0 4px 16px #19144206;
+}
+@media (max-width: 760px) {
+  .workspace .editor.owner-site {
+    gap: 12px;
+  }
+}
+</style>

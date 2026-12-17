@@ -73,11 +73,13 @@ function login() {
       </form>
       <StaffDesk v-else-if="session.staff" />
       <template v-else>
-        <div class="workspace-title">
-          <h2>{{ t("គេហទំព័ររបស់ខ្ញុំ", "My websites") }}</h2>
-          <RefreshButton :busy="busy" @click="run(refresh)" />
+        <div class="owner-heading">
+          <div class="workspace-title">
+            <h2>{{ t("គេហទំព័ររបស់ខ្ញុំ", "My websites") }}</h2>
+            <RefreshButton :busy="busy" @click="run(refresh)" />
+          </div>
+          <LinkWebsite @linked="run(refresh)" />
         </div>
-        <LinkWebsite @linked="run(refresh)" />
         <p v-if="!busy && !sites.length">
           {{ t("មិនមានសំណើទេ", "No requests yet.") }}
         </p>
@@ -91,3 +93,18 @@ function login() {
     </div>
   </main>
 </template>
+
+<style scoped>
+.owner-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 4px 0 22px;
+}
+.owner-heading h2 {
+  font-size: clamp(22px, 2vw, 30px);
+  letter-spacing: -0.02em;
+}
+</style>
