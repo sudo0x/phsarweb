@@ -11,8 +11,9 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 - [x] Setup and monthly price snapshots, manual payment verification, private approval, publication, suspension, restoration and staff activity history.
 - [x] Staff dashboard with listings, customers, payments, manual renewal dates, requested domains, inbox and activity. Owners can preview and edit supported designs. Amour is staff-managed.
 - [x] Logo, cover and product uploads, menu categories, ordered sections, optional stock, merchant order states and basic view counts.
-- [x] Feature-based Spring Boot API, handwritten mappers, transaction tests, typed errors, paged API queries and V4 notification queue. Dashboard pagination is still open.
+- [x] Feature-based Spring Boot API, handwritten mappers, transaction tests, typed errors, paged API queries and V4 notification queue.
 - [x] P1-01 customer accounts and multi-site ownership. V5 preserves original logins and adds explicit one-way linking. Isolated PostgreSQL and browser checks covered the migration, rollback, private photos, edits and order handling with an unrelated merchant excluded.
+- [x] P1-02 staff directory and order paging. Synthetic browser tests cover second-page navigation, search, status filters, global metrics and returning from the editor. PostgreSQL tests cover due dates, filtered order pages and authorized detail access.
 - [x] Three independent merchants used one Lotus design in an isolated test. Screens, prices, order histories and inventory stayed separate.
 - [x] One pre-V4 PostgreSQL backup restored to a disposable PostgreSQL 16 instance. Verified checksum, schema version, key table counts and aggregate image bytes. Ongoing recovery operations remain open.
 
@@ -36,7 +37,6 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 | ID | Remaining work | Next deliverable |
 | --- | --- | --- |
 | P1-01 | Account follow-up before wider use | Keep linking limited to sites controlled by the same customer. Decide verified recovery and membership revocation with P0-06. Separate-user invitations remain deferred until consent, expiry and removal are defined. |
-| P1-02 | Finish dashboard paging | Connect staff summaries and totals, filters and merchant order pages. Provide a scoped single-site detail read for editing. Preserve global metrics and search across pages before retiring array endpoints. |
 | P1-03 | Billing and renewals | Define plans, invoices, payment history, due reminders, grace periods and restoration. Keep historical prices and distinguish expected fees from collected payments. |
 | P1-04 | Domain provisioning | Choose platform subdomain conventions and custom-domain support. Verify ownership, uniqueness, routing, DNS, TLS renewal and removal on transfer. Requested domains currently store text only. |
 | P1-05 | Media management | Evaluate private object storage, quotas, deletion and retention. Add a reusable library and migration plan for existing database images with backup and access tests. |

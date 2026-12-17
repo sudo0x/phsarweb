@@ -32,6 +32,10 @@ class SiteQueries {
     return SiteMapper.preview(sites.findById(id).orElseThrow(SiteAccess::missing));
   }
 
+  Management detail(String slug, Principal user) {
+    return SiteMapper.management(owned(sites, slug, user));
+  }
+
   List<Management> list(Principal user) {
     if ("staff".equals(user.getName()))
       return sites.findAll(Sort.by("created", "id").descending()).stream()

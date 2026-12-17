@@ -1,5 +1,8 @@
 <script setup lang="ts">
+import type { ListFilters } from "~/composables/usePagedList";
 import type { RecordView } from "~/types";
+const orderFilters = new Map<string, ListFilters>();
+provide(orderFiltersKey, orderFilters);
 const session = useSessionStore();
 const { t } = useMarket();
 const { busy, error, run } = useTask();
@@ -9,13 +12,14 @@ const username = ref(""),
 const sites = ref<RecordView[]>([]);
 async function refresh() {
   const owner = session.username;
-  if (!owner) return;
+  if (!owner || session.staff) return;
   const records = await $fetch<RecordView[]>("/api/manage/sites");
   if (session.username === owner) sites.value = records;
 }
 watch(
   () => session.username,
   () => {
+    orderFilters.clear();
     sites.value = [];
     error.value = "";
   },
@@ -67,12 +71,7 @@ function login() {
           {{ t("ចូលគណនី", "Sign in") }}
         </button>
       </form>
-      <StaffDesk
-        v-else-if="session.staff"
-        :sites="sites"
-        :refreshing="busy"
-        @refresh="run(refresh)"
-      />
+      <StaffDesk v-else-if="session.staff" />
       <template v-else>
         <div class="workspace-title">
           <h2>{{ t("គេហទំព័ររបស់ខ្ញុំ", "My websites") }}</h2>

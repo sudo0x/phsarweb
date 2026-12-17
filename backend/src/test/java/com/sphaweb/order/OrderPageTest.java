@@ -19,9 +19,9 @@ class OrderPageTest {
       var site = UUID.randomUUID();
       db.update(
           """
-          insert into site(id,slug,design,contact,status,content,setup,monthly,created,version,secret)
-          values(?,?,'SHOP','test','LIVE','{}',59,5,now(),0,'fixture')
-          """,
+insert into site(id,slug,design,contact,status,content,setup,monthly,created,version,secret)
+values(?,?,'SHOP','test','LIVE','{}',59,5,now(),0,'fixture')
+""",
           site,
           slug);
       for (String status : new String[] {"NEW", "NEW", "ACCEPTED"}) {
@@ -36,13 +36,22 @@ class OrderPageTest {
             status);
       }
     }
-    var page = service.page("lotus", () -> "lotus", ShopOrder.Status.NEW, 0, 1);
+    var page = service.page("lotus", () -> "lotus", ShopOrder.Status.NEW, "", 0, 1);
     assertTrue(page.hasNext());
+    assertTrue(service.page("lotus", () -> "lotus", null, "banyan", 0, 1).items().isEmpty());
+    assertEquals(
+        1,
+        service
+            .page("lotus", () -> "lotus", null, page.items().getFirst().id().toString(), 0, 2)
+            .items()
+            .size());
+    assertEquals(
+        2, service.page("lotus", () -> "lotus", ShopOrder.Status.NEW, "LOT", 0, 5).items().size());
     assertEquals("lotus", page.items().getFirst().contact());
     assertEquals(ShopOrder.Status.NEW, page.items().getFirst().status());
-    var last = service.page("lotus", () -> "lotus", ShopOrder.Status.NEW, 1, 1);
+    var last = service.page("lotus", () -> "lotus", ShopOrder.Status.NEW, "", 1, 1);
     assertFalse(last.hasNext());
     assertNotEquals(page.items().getFirst().id(), last.items().getFirst().id());
-    assertEquals(3, service.page("lotus", () -> "lotus", null, 0, 25).items().size());
+    assertEquals(3, service.page("lotus", () -> "lotus", null, "", 0, 25).items().size());
   }
 }

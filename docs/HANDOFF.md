@@ -6,7 +6,7 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-On 17 December the local base, GitHub main and both private pilot image tags matched `83bed3b` (V4 baseline). The P1-01 changes described below are local and tested in isolation only. No publication or deployment was requested.
+On 17 December GitHub main and both pilot images were at `83bed3b` (V4). P1-02 builds on local `9ebbeb6`, which includes the P1-01 account changes from `6fcc656`. The database restart policy is active on the pilot. P1-01 and P1-02 application changes have only run in isolation. No push or application deployment was requested.
 
 Check from the repository root on an authorized checkout. The last command requires the owner's configured pilot access.
 
@@ -30,7 +30,7 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 
 - **Operations and business** — Start with P0 in the roadmap. Arrange a controlled merchant trial, confirm the commercial offer, and assign owners for payments, support, recovery and service monitoring.
 - **Backend and product** — P1-01 now supports direct owner memberships. Editable purchases register an account and business. Customers who control two original logins can link one site to the other account. Staff-managed Amour remains separate. Do not infer ownership from contacts. Before wider use address P0-06, especially request limits, recovery, access review and removal. No invitations or self-service unlinking yet.
-- **Frontend** — P1-02 can proceed independently. StaffDesk and OrderList still use full lists. Plan a scoped detail read for SiteManager, server-side search across pages, whole-catalog totals and translated loading and empty states.
+- **Frontend** — P1-02 connects the staff directory and merchant orders to paged queries. Preserve independent totals, server filters and membership checks on detail reads. P1-07 covers broader staff localization and accessibility.
 - **Template team** — Follow the [template guide](FRONTEND.md#adding-a-template). Reuse shared commerce and editor contracts. Check backward compatibility before updating a design used by existing merchants.
 
 ## Evidence from the isolated review
@@ -40,7 +40,7 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 | Java and PostgreSQL | 18 passed | Includes V5, direct membership, private image and isolation tests on disposable PostgreSQL |
 | Frontend package checks | 4 passed | Registry, isolated carts, request helper and locale switching |
 | Production UI | Type checking and build passed | One Nuxt runtime, 15 template packages and six shared packages |
-| Browser suite | 36 passed | Synthetic writes including linked Lotus edits and order acceptance, with 375px and 1280px dashboard layout checks |
+| Browser suite | 37 passed | Synthetic site and order paging, search, totals, linked-site edits, access denial and order acceptance, with 375px and 1280px dashboard layout checks |
 | Earlier V4 visual review | 15 designs and marketplace at 1280px and 375px | Matching page heights, with some pixel differences. Header checks also cover 320px. |
 | Earlier recovery exercise | Pre-V4 backup restored in isolation | Sample checks on restored data. A scheduled off-host backup system remains open. |
 

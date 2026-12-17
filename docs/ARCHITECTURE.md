@@ -61,6 +61,10 @@ V5 registers editable purchases in an insert trigger so the original API can sti
 | `inquiry` | Marketplace contact requests and handled state |
 | `notification_queue` | V4 pending Telegram deliveries and retry state |
 
+## Dashboard reads
+
+StaffDirectory projects site summaries and computes totals independently of search and page. SiteQueries loads the full management view for a selected slug through SiteAccess. OrderService resolves the authorized site before querying a page of matching orders. Both lists use creation time and UUID for deterministic ordering. Concurrent writes can shift offset-based pages. Refresh to see new records.
+
 ## State transitions
 
 ```mermaid

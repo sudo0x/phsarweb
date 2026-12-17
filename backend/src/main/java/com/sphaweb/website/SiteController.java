@@ -58,6 +58,11 @@ class SiteController {
     return queries.list(user);
   }
 
+  @GetMapping("/manage/sites/{slug}/detail")
+  Management detail(@PathVariable String slug, Principal user) {
+    return queries.detail(slug, user);
+  }
+
   @PutMapping("/manage/sites/{slug}")
   void edit(@PathVariable String slug, Principal user, @Valid @RequestBody Edit edit) {
     service.edit(slug, user, edit);

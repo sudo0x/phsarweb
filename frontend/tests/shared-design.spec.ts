@@ -186,7 +186,11 @@ test("three restaurants share Lotus but keep independent storefronts, stock and 
     await write(first, "/api/manage/sites/" + slugs[1], {
       content: linked.site.content, version: linked.version,
     }, "PUT");
+    const detailPath = "/api/manage/sites/" + slugs[1] + "/detail";
+    expect((await first.get(detailPath)).status()).toBe(200);
+    expect((await owners[2]!.get(detailPath)).status()).toBe(404);
     const orderPath = "/api/manage/" + slugs[1] + "/orders";
+    expect((await owners[2]!.get(orderPath + "/page")).status()).toBe(404);
     const [order] = await (await first.get(orderPath)).json();
     await write(first, orderPath + "/" + order.id + "?action=ACCEPTED", {});
     expect((await (await owners[1]!.get(orderPath)).json())[0].status).toBe("ACCEPTED");

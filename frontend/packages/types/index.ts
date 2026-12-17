@@ -76,3 +76,24 @@ export interface Activity {
   status: string;
   created: string;
 }
+
+export interface Results<T> {
+  items: T[];
+  page: number;
+  size: number;
+  hasNext: boolean;
+}
+export interface DirectoryEntry<Design extends string> extends Omit<
+  RecordView<Design>,
+  "site" | "chat"
+> {
+  name: string;
+  slug: string;
+  design: Design;
+}
+export interface SiteTotals {
+  verifiedSetup: number;
+  liveMonthly: number;
+  liveSites: number;
+  pendingSites: number;
+}

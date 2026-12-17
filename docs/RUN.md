@@ -28,7 +28,7 @@ The UI image builds from the entire frontend workspace. Include packages, templa
 
 For the PostgreSQL tests provide TEST_POSTGRES_URL ending in /phsarweb_test and TEST_POSTGRES_PASSWORD to Maven. Use a fresh, disposable PostgreSQL 16 database named phsarweb_test with user sphaweb. Flyway creates the schema. Never point these checks at the pilot database. Database tests skip without the opt-in URL. Run the complete suite before release.
 
-Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. Purchase, publication, shared-design and other write scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. Purchase, publication, shared-design and other write scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private. The dashboard scenarios create eleven matching requests and eleven orders to exercise a second page. Check that search finds older entries, totals stay global and an unrelated owner cannot read the site detail or order page.
 
 ## Database recovery checklist
 
@@ -89,10 +89,11 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | /api/public/purchases | Create site request |
 | /api/public/preview/{id} | Private review, with POST to /approve?version=... |
 | /api/public/sites/{slug} | Published content, with POST to /orders for shops |
-| /api/staff/sites | Paged summaries with optional query and status |
+| /api/staff/sites | Paged summaries with query, status, scope and design matches |
 | /api/staff/sites/totals | Setup, monthly and site totals across all pages |
-| /api/manage/{slug}/orders/page | Paged orders with optional status |
+| /api/manage/{slug}/orders/page | Paged orders with optional status and contact or ID search |
 | /api/manage/memberships | POST to link another editable website |
+| /api/manage/sites/{slug}/detail | Single site for staff or authorized owner |
 | /api/manage/sites | Authenticated listing, PUT to /{slug} to edit |
 | /api/manage/{slug}/orders | Site orders and POST actions by order ID |
 | /api/staff/{slug} | Manual verification, publication, suspension and restoration |

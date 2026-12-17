@@ -40,6 +40,10 @@ To build a schedule, service list or portfolio, open Edit website and choose Add
 
 Use the account pill to return to the dashboard and Sign out beside it to end the session. On phones the pill shows only the user icon. Use the refresh icon next to the page heading to reload the current view. Owners land on My websites.
 
+Staff can search and filter websites across pages of ten. Overview lists pending requests, drafts, approvals and renewals due by today in Cambodia. Its totals always cover the entire directory. Use Websites to search all sites. Open a result to edit it and choose All results to return to the same page.
+
+In a shop’s Orders tab, search by contact or order ID and filter by status. Previous and Next move through ten orders at a time. Each shop keeps its own filters while you stay on the dashboard.
+
 To manage two editable websites together, sign in with the account you want to use for both. Choose **Link another website** and enter the other website’s original username and password. Only link websites you own. The signed-in account gets ongoing management access, including orders and private drafts. Both original logins still work. The other login gains no access to your first site. There is no self-service unlink or recovery yet.
 
 Staff use the dashboard sidebar to find customers and sites, check outstanding payments, record upcoming renewals, track domain requests, manage listings, review activity and respond to inquiries outside the app. Setup totals count verified requests. Monthly fees are the sum of active plans, not cash collected. The activity view shows the latest 100 site events. The inbox prioritizes open requests.
@@ -52,4 +56,4 @@ Owners can preview unsaved changes, edit their catalog and see total and seven-d
 
 The pilot uses customer accounts with explicit business memberships, path-based websites, staff-managed listings, a shared application database and manual payment confirmation. KHQR displays a configured image only. Without one, the receipt promises staff follow-up. Telegram is optional. With no bot configured, alerts stay unsent and orders remain in the dashboard.
 
-Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring, dashboard pagination and HTTPS. Paged API queries exist and the dashboard still uses the original lists. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and further catalog expansion are future work.
+Before public sales, confirm pricing and support terms, replace sample photos with cleared assets, configure merchant details and test real integrations. Plan backups and restore tests, private file storage, approval link expiry, access policies in PostgreSQL, account recovery, abuse prevention, monitoring and HTTPS. Renewal dates are informational. Custom domains, R2 uploads, multiple staff roles, automatic payments and further catalog expansion are future work.

@@ -313,9 +313,11 @@ function add() {
     </div>
     <p v-if="error" class="error">{{ error }}</p>
     <OrderList
-      v-show="tab === 'orders' || r.status === 'SUSPENDED'"
       @stock="emit('refresh')"
-      v-if="orders && ['LIVE', 'SUSPENDED'].includes(r.status)"
+      v-if="
+        orders &&
+        (r.status === 'SUSPENDED' || (r.status === 'LIVE' && tab === 'orders'))
+      "
       :slug="r.site.slug"
     />
   </section>

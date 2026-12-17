@@ -3,6 +3,7 @@ package com.sphaweb.website;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.sphaweb.catalog.Catalog;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -49,22 +50,42 @@ class PostgresTest {
 
   @Autowired StaffDirectory directory;
 
+  private com.sphaweb.common.Results<StaffDirectory.Entry> search(
+      String query, Site.Status status, int page, int size) {
+    return directory.search(query, status, StaffDirectory.Scope.ALL, List.of(), page, size);
+  }
+
   @Test
   void directoryPaginatesWithStableOrderingAndCountsAcrossPages() {
     for (int i = 0; i < 3; i++) {
       controller.buy(
           new SiteDtos.Purchase("demo-" + i, Catalog.WEDDING, "Lotus " + i, "test", null, 19, 0));
     }
-    var first = directory.search("lotus", Site.Status.PENDING, 0, 2);
-    var last = directory.search("Lotus", Site.Status.PENDING, 1, 2);
+    var first = search("lotus", Site.Status.PENDING, 0, 2);
+    var last = search("Lotus", Site.Status.PENDING, 1, 2);
     assertEquals(2, first.items().size());
     assertTrue(first.hasNext());
     assertEquals(1, last.items().size());
     assertFalse(last.hasNext());
     assertFalse(first.items().contains(last.items().getFirst()));
     assertEquals(3, directory.totals().pendingSites());
-    assertTrue(directory.search("lotus", Site.Status.LIVE, 0, 2).items().isEmpty());
-    assertThrows(ResponseStatusException.class, () -> directory.search("", null, 0, 101));
+    assertTrue(search("lotus", Site.Status.LIVE, 0, 2).items().isEmpty());
+    assertThrows(ResponseStatusException.class, () -> search("", null, 0, 101));
+    db.update(
+        "update site set status='LIVE', renewal=case when slug='demo-0' then date '2020-01-01' when"
+            + " slug='demo-1' then date '2099-01-01' end where slug like 'demo-%'");
+    var attention =
+        directory.search(
+            "amour", null, StaffDirectory.Scope.ATTENTION, List.of(Catalog.WEDDING), 0, 1);
+    assertEquals("demo-0", attention.items().getFirst().slug());
+    assertFalse(attention.hasNext());
+    assertEquals(
+        2,
+        directory
+            .search("", null, StaffDirectory.Scope.SUBSCRIPTIONS, List.of(), 0, 10)
+            .items()
+            .size());
+    assertEquals(3, directory.totals().liveSites());
   }
 
   @Test

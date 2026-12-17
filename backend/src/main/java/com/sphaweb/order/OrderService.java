@@ -77,14 +77,12 @@ class OrderService {
     } else throw new ResponseStatusException(CONFLICT, "INVALID_ORDER_STATE");
   }
 
-  Results<View> page(String slug, Principal user, ShopOrder.Status status, int page, int size) {
+  Results<View> page(
+      String slug, Principal user, ShopOrder.Status status, String query, int page, int size) {
     Results.validate(page, size);
     var site = SiteAccess.owned(sites, slug, user);
     var request = PageRequest.of(page, size, Sort.by("created", "id").descending());
-    var slice =
-        status == null
-            ? orders.findBySiteId(site.id(), request)
-            : orders.findBySiteIdAndStatus(site.id(), status, request);
+    var slice = orders.search(site.id(), status, query.strip(), request);
     return new Results<>(slice.map(OrderMapper::view).getContent(), page, size, slice.hasNext());
   }
 }

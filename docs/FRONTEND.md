@@ -41,3 +41,9 @@ A second Vue application can consume a workspace template by importing its manif
 ## Linking websites
 
 The owner dashboard renders LinkWebsite above the site editors. It reads the account from the session store, uses mutate for proof of ownership and clears the other password after submission. Refresh the authorized list after linking. Each editor continues to use its own site ID, version and slug. The shared-design test exercises linking after checking three independent storefronts.
+
+## Dashboard paging
+
+StaffDesk fetches ten directory summaries per page and loads the full management record when staff select a result. The staff totals request is independent of search. Design names come from the frontend registry, which passes matching IDs to the directory. The owner website list still returns all directly authorized records.
+
+OrderList loads when a live shop opens Orders or when displaying a suspended shop. The dashboard keeps per-shop filters in memory across editor remounts and clears them on account changes. StaffDesk and OrderList share usePagedList and PageControls. Search waits 250 ms after typing, cancels outdated requests and resets to page one. A now-empty final page falls back to the preceding page.

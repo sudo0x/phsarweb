@@ -48,8 +48,9 @@ class OrderController {
       @PathVariable String slug,
       Principal user,
       @RequestParam(required = false) ShopOrder.Status status,
+      @RequestParam(defaultValue = "") String query,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "25") int size) {
-    return service.page(slug, user, status, page, size);
+    return service.page(slug, user, status, query, page, size);
   }
 }

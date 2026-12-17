@@ -22,11 +22,12 @@ Site edits and upload cleanup acquire the same site row lock before reading refe
 
 ## Paging
 
-The original list endpoints still return arrays for existing clients. The current dashboard still requests these arrays. New clients can request a zero-based page with size 1–100, default 25. Paged responses contain items, page, size and hasNext, ordered by creation time and then ID descending.
+The original list endpoints still return arrays for existing clients. The owner website list uses the original array. Staff directory and shop orders use a zero-based page with size 1–100, default 25. Paged responses contain items, page, size and hasNext, ordered by creation time and then ID descending.
 
-- `GET /api/staff/sites?query=lotus&status=LIVE&page=0&size=25` returns site summaries without the product catalog. The query matches names, slugs, design IDs, contacts, domains and payment references.
+- `GET /api/staff/sites?query=lotus&status=LIVE&page=0&size=25` returns site summaries without the product catalog. The query matches names, slugs, design IDs, contacts, domains and payment references. Optional designs is a comma-separated list of catalog IDs whose display names also match the search. Scope defaults to ALL. Use scope=ATTENTION for pending, draft, approved or due sites, and scope=SUBSCRIPTIONS for sites with a renewal date. All filters run before paging.
+- `GET /api/manage/sites/{slug}/detail` returns the management record for a single site. Staff and authorized owners can open it. Missing sites and unrelated customers receive 404.
 - `GET /api/staff/sites/totals` returns verifiedSetup, liveMonthly, liveSites and pendingSites across all sites.
-- `GET /api/manage/{slug}/orders/page?status=NEW&page=0&size=25` returns merchant orders for the selected site.
+- `GET /api/manage/{slug}/orders/page?status=NEW&page=0&size=25` returns merchant orders for the selected site. Optional query matches a substring of the contact or order UUID, ignoring case. Status and search apply together.
 
 Handled validation and conflict responses use Spring ProblemDetail with a stable code field. Clients should handle the HTTP status even when a code is absent. Common codes include INVALID_REQUEST, INVALID_PAGE, STALE_VERSION, PRICE_CHANGED, CART_CHANGED, INVALID_SITE_STATE and INVALID_ORDER_STATE.
 

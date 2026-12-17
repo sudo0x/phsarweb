@@ -29,6 +29,8 @@ class MembershipTest {
     service.link(() -> "second", "second", "third", "third-password");
     for (int i = 0; i < 2; i++) service.link(owner, "first", "second", "second-password");
     assertEquals(2, controller.list(owner).size());
+    assertEquals("second", controller.detail("second", owner).site().slug());
+    assertThrows(ResponseStatusException.class, () -> controller.detail("third", owner));
     assertEquals(1, controller.list(() -> "third").size());
     assertFalse(sites.manages("second", "first"));
     assertEquals("second", SiteAccess.locked(sites, "second", owner).slug());

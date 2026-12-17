@@ -3,6 +3,7 @@ package com.sphaweb.website;
 import com.sphaweb.catalog.Catalog;
 import com.sphaweb.common.Results;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -42,7 +43,14 @@ class StaffDirectory {
         (r, i) -> new Totals(r.getLong(1), r.getLong(2), r.getLong(3), r.getLong(4)));
   }
 
-  Results<Entry> search(String query, Site.Status status, int page, int size) {
+  enum Scope {
+    ALL,
+    ATTENTION,
+    SUBSCRIPTIONS
+  }
+
+  Results<Entry> search(
+      String query, Site.Status status, Scope scope, List<Catalog> designs, int page, int size) {
     Results.validate(page, size);
     String filter = status == null ? "" : status.name();
     var entries =
@@ -50,8 +58,14 @@ class StaffDirectory {
             """
           select id,content->>'name' as name,slug,design,contact,status,domain,renewal,setup,monthly,payment_ref,version
           from site
-          where (?='' or status=?) and
-strpos(lower(concat_ws(' ',content->>'name',slug,design,contact,domain,payment_ref)),lower(?))>0
+          where (?='' or status=?)
+            and case ?
+              when 'ATTENTION' then status in ('PENDING','DRAFT','APPROVED')
+                   or renewal <= (now() at time zone 'Asia/Phnom_Penh')::date
+              when 'SUBSCRIPTIONS' then renewal is not null
+              else true end
+            and (strpos(lower(concat_ws(' ',content->>'name',slug,design,contact,domain,payment_ref)),lower(?))>0
+                 or design = any(string_to_array(?, ',')))
           order by created desc,id desc limit ? offset ?
 """,
             (r, i) ->
@@ -70,7 +84,9 @@ strpos(lower(concat_ws(' ',content->>'name',slug,design,contact,domain,payment_r
                     r.getLong("version")),
             filter,
             filter,
+            scope.name(),
             query.strip(),
+            String.join(",", designs.stream().map(Catalog::name).toList()),
             size + 1,
             page * size);
     return new Results<>(entries.stream().limit(size).toList(), page, size, entries.size() > size);
