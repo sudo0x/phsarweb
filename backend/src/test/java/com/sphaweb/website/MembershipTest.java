@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.sphaweb.DatabaseTest;
 import com.sphaweb.catalog.Catalog;
 import java.security.Principal;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +20,36 @@ class MembershipTest {
   @Autowired ImageService images;
   @Autowired JdbcTemplate db;
   final Principal owner = () -> "first";
+
+  @Test
+  void hiddenSectionsAndTheirUploadsStayPrivateDuringReviewAndAfterLaunch() {
+    var receipt =
+        controller.buy(
+            new SiteDtos.Purchase(
+                "first", Catalog.STONE, "Demo", "same", "first-password", null, null));
+    controller.update("first", new SiteDtos.Change(0L, Site.Status.DRAFT, "example", null));
+    sites.flush();
+    var photo = new ImageCodec.Photo("image/png", new byte[] {1, 2});
+    var path = images.store("first", owner, photo);
+    var image = UUID.fromString(path.substring(ImageRepository.PREFIX.length()));
+    var hidden = new Catalog.Section("Private", "", path, true, true);
+    var content =
+        new Catalog.Content(
+            "Demo", "", "", "", "", "#123456", "/images/coffee.jpg", null, List.of(),
+            List.of(hidden));
+    controller.edit("first", owner, new SiteDtos.Edit(1L, content));
+    sites.flush();
+    assertEquals(content, controller.detail("first", owner).site().content());
+    assertTrue(controller.preview(receipt.id()).site().content().sections().isEmpty());
+    assertThrows(ResponseStatusException.class, () -> images.read(image, receipt.id(), null));
+    controller.approve(receipt.id(), 2L);
+    sites.flush();
+    controller.update("first", new SiteDtos.Change(3L, Site.Status.LIVE, null, null));
+    sites.flush();
+    assertTrue(controller.live("first").content().sections().isEmpty());
+    assertThrows(ResponseStatusException.class, () -> images.read(image, null, null));
+    assertArrayEquals(photo.body(), images.read(image, null, owner).body());
+  }
 
   @Test
   void linksAreDirectionalIdempotentAndNonTransitive() {

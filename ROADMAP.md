@@ -6,6 +6,8 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 ## Verified in this checkout
 
+- [x] P1-10 section builder. Template-specific cards, ordering, visibility, highlights, device previews, undo and tab recovery. See the handoff for isolated verification. Cross-device draft storage and physical-device merchant feedback remain open.
+
 - [x] Khmer-first marketplace, English switch, search, budget and category filters, package comparison, personalized demos, FAQs and inquiry form.
 - [x] 15 designs in six categories, each in its own Vue package. One Nuxt runtime serves the marketplace, dashboard and storefronts. See the [design matrix](README.md#design-collection).
 - [x] Setup and monthly price snapshots, manual payment verification, private approval, publication, suspension, restoration and staff activity history.
@@ -49,7 +51,7 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 - [ ] Automated KHQR or Bakong reconciliation and publication with explicit approval rules.
 - [ ] Booking, wedding RSVP, restaurant QR menus, Telegram Mini Apps and property listings.
-- [ ] More templates, drag-and-drop editing, branded demos and configurable plan capabilities.
+- [ ] More templates, branded demos and configurable plan capabilities.
 - [ ] Independent source exports, exclusive custom projects or separate application deployments if demand and support costs justify them.
 
 ## Maintaining this list

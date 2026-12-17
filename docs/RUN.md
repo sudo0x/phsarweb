@@ -99,3 +99,7 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | /api/staff/{slug} | Manual verification, publication, suspension and restoration |
 
 Springdoc is disabled by default. Site and order data persist in PostgreSQL. Spring resolves owner permissions through V5 business memberships. There is no database row-level isolation yet.
+
+### Builder checks
+
+Run the isolated write suite with Chromium and CDP support for touch emulation. Collection tests switch preview widths, save, review and publish synthetic sites. LOTUS and STONE also exercise pointer movement, tab recovery, visibility and undo. Check that live autosave leaves the public version unchanged and hidden item requests fail. Manually verify touch scrolling, Khmer labels and keyboard focus on target devices before rollout. Confirm hidden images remain private and test legacy JSON and rollback behavior with synthetic data before deploying.

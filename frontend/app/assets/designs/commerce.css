@@ -126,3 +126,9 @@
     min-width: 0;
   }
 }
+.store .story-grid button.featured,
+.store .cards article.featured {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+  border-radius: 12px;
+}

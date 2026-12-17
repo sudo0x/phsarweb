@@ -126,15 +126,102 @@ for (const design of collection) {
             .getByLabel("Details", { exact: true })
             .fill("My custom caption");
         }
+        if (design === "STONE" || design === "LOTUS") {
+          const cards = page.locator(".block-card");
+          await cards.first().getByText("Duplicate").click();
+          await cards
+            .last()
+            .getByLabel(catalog ? "Item name" : "Title", { exact: true })
+            .fill("Private entry");
+          await cards.last().getByText("Hide", { exact: true }).click();
+          await cards.first().getByText("Highlight").click();
+          await cards.first().getByLabel("Move down").click();
+          await expect(cards.first()).toContainText("Private entry");
+          await page.getByText("Undo", { exact: false }).click();
+          await expect(cards.last()).toContainText("Private entry");
+          await page.getByText("Redo", { exact: false }).click();
+          await expect(cards.first()).toContainText("Private entry");
+          await page.reload();
+          await expect(
+            page.getByText("Draft restored in this tab"),
+          ).toBeVisible();
+          await expect(cards.first()).toContainText("Private entry");
+          const before = await (
+            await buyer.get("/api/public/preview/" + id)
+          ).json();
+          expect(before.site.content.description).toBe("");
+          await page.setViewportSize({ width: 1280, height: 1100 });
+          await page.getByText("Arrange cards").click();
+          const grip = cards.first().locator(".grip");
+          await grip.evaluate((e) =>
+            e.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
+          const start = (await grip.boundingBox())!;
+          const end = (await cards.last().boundingBox())!;
+          await page.mouse.move(start.x + 10, start.y + 10);
+          await page.mouse.down();
+          await page.mouse.move(start.x + 10, end.y + 20, { steps: 8 });
+          await page.mouse.up();
+          await expect(cards.last()).toContainText("Private entry");
+          await page.setViewportSize({ width: 390, height: 844 });
+          await grip.evaluate((e) =>
+            e.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
+          const a = (await grip.boundingBox())!;
+          const b = (await cards.last().locator(".grip").boundingBox())!;
+          const touch = await context.newCDPSession(page);
+          await touch.send("Emulation.setTouchEmulationEnabled", {
+            enabled: true,
+          });
+          await touch.send("Input.dispatchTouchEvent", {
+            type: "touchStart",
+            touchPoints: [{ x: b.x + 18, y: b.y + 18 }],
+          });
+          await touch.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: a.x + 18, y: a.y + 18 }],
+          });
+          await touch.send("Input.dispatchTouchEvent", {
+            type: "touchEnd",
+            touchPoints: [],
+          });
+          await touch.detach();
+          await expect(cards.first()).toContainText("Private entry");
+          await cards.first().getByLabel("Move down").click();
+          await page.getByText("Edit details").click();
+          await cards.last().getByText("Remove", { exact: true }).click();
+          await expect(cards).toHaveCount(1);
+          await page.getByText("Undo").click();
+          await expect(cards).toHaveCount(2);
+        }
         await page.getByText("Preview unsaved changes").click();
-        await expect(page.locator(".preview-frame")).toContainText(
-          "Edited from my phone",
-        );
+        await expect(
+          page.frameLocator(".preview-frame iframe").locator(".store"),
+        ).toContainText("Edited from my phone");
+        const frame = page.frameLocator(".preview-frame iframe");
+        await expect(frame.locator("body")).not.toContainText("Private entry");
+        await expect
+          .poll(() =>
+            page.evaluate(() => document.body.scrollWidth <= innerWidth),
+          )
+          .toBeTruthy();
+        await page.locator(".preview-frame").getByText("Desktop").click();
+        await expect(frame.locator("html")).toHaveCSS("width", "1280px");
+        await page.getByText("Close preview").click();
         await page.getByText("Save draft").click();
         await expect(page.getByText("Website saved")).toBeVisible();
         const state = await (
           await buyer.get("/api/public/preview/" + id)
         ).json();
+        expect(JSON.stringify(state.site.content)).not.toContain(
+          "Private entry",
+        );
+        if (design === "STONE" || design === "LOTUS") {
+          await page.reload();
+          await expect(page.locator(".block-card").last()).toContainText(
+            "Private entry",
+          );
+        }
         await submit(
           buyer,
           "/api/public/preview/" + id + "/approve?version=" + state.version,
@@ -156,6 +243,37 @@ for (const design of collection) {
           const live = await (
             await buyer.get("/api/public/sites/" + slug)
           ).json();
+          if (design === "LOTUS") {
+            await page.goto("/dashboard");
+            await page.getByLabel("Description").fill("Private live edit");
+            await page.reload();
+            await expect(page.getByLabel("Description")).toHaveValue(
+              "Private live edit",
+            );
+            const unchanged = await (
+              await buyer.get("/api/public/sites/" + slug)
+            ).json();
+            expect(unchanged).toEqual(live);
+            const owned = await (
+              await page.request.get("/api/manage/sites/" + slug + "/detail")
+            ).json();
+            const hidden = owned.site.content.products[1];
+            expect(hidden.hidden).toBe(true);
+            expect(hidden.id).not.toBe(live.content.products[0].id);
+            const { csrf } = await (await buyer.get("/api/session")).json();
+            const rejected = await buyer.post(
+              "/api/public/sites/" + slug + "/orders",
+              {
+                headers: { "X-CSRF-TOKEN": csrf },
+                data: {
+                  version: live.version,
+                  items: { [hidden.id]: 1 },
+                  contact: "synthetic-collection",
+                },
+              },
+            );
+            expect(rejected.status()).toBe(409);
+          }
           await submit(buyer, "/api/public/sites/" + slug + "/orders", {
             version: live.version,
             items: { [live.content.products[0].id]: 1 },

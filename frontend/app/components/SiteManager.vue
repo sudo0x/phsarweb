@@ -45,9 +45,25 @@ function change(status: string) {
     emit("refresh");
   });
 }
-const c = ref(
-  JSON.parse(JSON.stringify(r.site.content)) as typeof r.site.content,
-);
+const {
+  c,
+  history,
+  past,
+  future,
+  dirty,
+  recovered,
+  stale,
+  failed,
+  clearDraft,
+} = useBuilder(r);
+function preventImplicitSave(event: KeyboardEvent) {
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.type !== "file" &&
+    !event.isComposing
+  )
+    event.preventDefault();
+}
 function save() {
   run(async () => {
     saved.value = "";
@@ -56,6 +72,7 @@ function save() {
       { content: c.value, version: r.version },
       "PUT",
     );
+    clearDraft();
     saved.value = t("បានរក្សាទុក", "Website saved");
     emit("refresh");
   });
@@ -112,7 +129,9 @@ function add() {
     </div>
   </div>
   <section class="panel editor">
-    <p v-if="saved" role="status" class="text-green-700">{{ saved }}</p>
+    <p v-if="saved && !dirty" role="status" class="text-green-700">
+      {{ saved }}
+    </p>
     <div>
       <h3>{{ r.site.content.name }} · {{ r.status }}</h3>
       <p>
@@ -183,115 +202,32 @@ function add() {
       <summary class="cursor-pointer font-bold">
         {{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
       </summary>
-      <form class="grid gap-4 mt-4" @input="saved = ''" @submit.prevent="save">
-        <PhotoField
-          v-model="c.logo"
-          :slug="r.site.slug"
-          :label="t('ឡូហ្គោ', 'Logo')"
-          optional
-          @loading="uploading += $event"
-        />
-        <PhotoField
-          v-model="c.cover"
-          :slug="r.site.slug"
-          :label="t('រូបភាពគម្រប', 'Cover')"
-          @loading="uploading += $event"
-        />
-        <label
-          >{{ t("ឈ្មោះ", "Name")
-          }}<input v-model.trim="c.name" required maxlength="90"
-        /></label>
-        <label
-          >{{ t("ការពិពណ៌នា", "Description")
-          }}<textarea v-model="c.description" maxlength="500" />
-        </label>
-        <label
-          >{{ t("ទីតាំង", "Location")
-          }}<input v-model="c.location" maxlength="100"
-        /></label>
-        <label
-          >{{ t("ម៉ោង ឬកាលបរិច្ឆេទ", "Hours or event date")
-          }}<input v-model="c.hours" maxlength="80"
-        /></label>
-        <label
-          >Telegram ({{ t("គ្មាន", "without") }} @)<input
-            v-model="c.telegram"
-            pattern="[A-Za-z0-9_]{0,32}"
-        /></label>
-        <label
-          >{{ t("ពណ៌", "Brand color") }}<input v-model="c.color" type="color"
-        /></label>
-        <template v-if="menu">
-          <div
-            v-for="(p, i) in c.products"
-            :key="p.id"
-            class="grid gap-3 rounded-xl bg-gray-50 p-4"
-          >
-            <label
-              >{{ t("ឈ្មោះផលិតផល", "Item name")
-              }}<input v-model.trim="p.name" required maxlength="80"
-            /></label>
-            <label
-              >{{ t("ប្រភេទ", "Category")
-              }}<input v-model.trim="p.category" required maxlength="40"
-            /></label>
-            <label
-              >{{ t("តម្លៃ", "Price") }} ($)<input
-                v-model.number="p.price"
-                type="number"
-                step=".01"
-                min=".01"
-                required
-            /></label>
-            <PhotoField
-              v-model="p.image"
-              :slug="r.site.slug"
-              :label="t('រូបផលិតផល', 'Product photo')"
-              @loading="uploading += $event"
-            />
-            <label v-if="orders"
-              >{{
-                t(
-                  "ចំនួនស្តុក (ទុកទទេសម្រាប់គ្មានកំណត់)",
-                  "On hand (blank for unlimited)",
-                )
-              }}<input
-                type="number"
-                min="0"
-                max="1000000"
-                :value="p.stock"
-                @input="
-                  p.stock =
-                    ($event.target as HTMLInputElement).value === ''
-                      ? null
-                      : Number(($event.target as HTMLInputElement).value)
-                "
-            /></label>
-            <label
-              ><input v-model="p.available" type="checkbox" />
-              {{ t("មានក្នុងស្តុក", "Available") }}</label
-            >
-            <button
-              type="button"
-              class="error"
-              :disabled="uploading > 0"
-              @click="c.products.splice(i, 1)"
-            >
-              {{ t("ដកចេញ", "Remove") }}
-            </button>
-          </div>
-          <button type="button" class="btn secondary" @click="add">
-            + {{ t("បន្ថែមផលិតផល", "Add item") }}
-          </button></template
+      <div class="flex flex-wrap gap-2 my-3">
+        <button
+          type="button"
+          class="btn secondary small"
+          :disabled="busy || uploading > 0 || !past.length"
+          @click="history(false)"
         >
-        <SectionEditor
-          v-if="!menu && editor(r.site.design) !== 'managed'"
-          v-model="c.sections"
-          :cover="c.cover"
-          :slug="r.site.slug"
-          :design="r.site.design"
-          @loading="uploading += $event"
-        />
+          ↶ {{ t("មិនធ្វើវិញ", "Undo") }}
+        </button>
+        <button
+          type="button"
+          class="btn secondary small"
+          :disabled="busy || uploading > 0 || !future.length"
+          @click="history(true)"
+        >
+          ↷ {{ t("ធ្វើឡើងវិញ", "Redo") }}
+        </button>
+        <button
+          type="button"
+          v-if="dirty"
+          class="btn secondary small"
+          :disabled="busy || uploading > 0"
+          @click="c = JSON.parse(JSON.stringify(r.site.content))"
+        >
+          {{ t("បោះបង់ការកែប្រែ", "Discard changes") }}
+        </button>
         <button type="button" class="btn secondary" @click="preview = !preview">
           {{
             preview
@@ -299,18 +235,148 @@ function add() {
               : t("មើលមុនរក្សាទុក", "Preview unsaved changes")
           }}
         </button>
-        <button class="btn" :disabled="busy || uploading > 0">
-          {{
-            r.status === "LIVE"
-              ? t("រក្សាទុក និងបង្ហាញ", "Save live changes")
-              : t("រក្សាទុកគំរូ", "Save draft")
-          }}
-        </button>
+      </div>
+      <p role="status" class="text-sm mb-2">
+        <template v-if="failed">{{
+          t("មិនអាចរក្សាទុកដោយស្វ័យប្រវត្តិ", "Tab autosave unavailable")
+        }}</template>
+        <template v-else-if="stale">{{
+          t(
+            "គេហទំព័របានផ្លាស់ប្តូរ។ មិនបានស្ដារគំរូចាស់ទេ។",
+            "Site changed. Older tab draft was not restored.",
+          )
+        }}</template>
+        <template v-else-if="dirty">{{
+          recovered
+            ? t("បានស្ដារគំរូក្នុងផ្ទាំងនេះ", "Draft restored in this tab")
+            : t("រក្សាទុកតែក្នុងផ្ទាំងនេះ", "Autosaved in this tab only")
+        }}</template>
+      </p>
+      <BuilderPreview v-if="preview" :site="{ ...r.site, content: c }" />
+      <form
+        @keydown.enter="preventImplicitSave"
+        @input="saved = ''"
+        @submit.prevent="save"
+      >
+        <fieldset :disabled="busy" class="grid gap-4 mt-4">
+          <PhotoField
+            v-model="c.logo"
+            :slug="r.site.slug"
+            :label="t('ឡូហ្គោ', 'Logo')"
+            optional
+            @loading="uploading += $event"
+          />
+          <PhotoField
+            v-model="c.cover"
+            :slug="r.site.slug"
+            :label="t('រូបភាពគម្រប', 'Cover')"
+            @loading="uploading += $event"
+          />
+          <label
+            >{{ t("ឈ្មោះ", "Name")
+            }}<input v-model.trim="c.name" required maxlength="90"
+          /></label>
+          <label
+            >{{ t("ការពិពណ៌នា", "Description")
+            }}<textarea v-model="c.description" maxlength="500" />
+          </label>
+          <label
+            >{{ t("ទីតាំង", "Location")
+            }}<input v-model="c.location" maxlength="100"
+          /></label>
+          <label
+            >{{ t("ម៉ោង ឬកាលបរិច្ឆេទ", "Hours or event date")
+            }}<input v-model="c.hours" maxlength="80"
+          /></label>
+          <label
+            >Telegram ({{ t("គ្មាន", "without") }} @)<input
+              v-model="c.telegram"
+              pattern="[A-Za-z0-9_]{0,32}"
+          /></label>
+          <label
+            >{{ t("ពណ៌", "Brand color") }}<input v-model="c.color" type="color"
+          /></label>
+          <template v-if="menu">
+            <BuilderList
+              :items="c.products"
+              :limit="100"
+              :copy="(item) => ({ ...item, id: productId() })"
+              :locked="uploading > 0"
+              v-slot="{ entry: p }"
+            >
+              <label
+                >{{ t("ឈ្មោះផលិតផល", "Item name")
+                }}<input v-model.trim="p.name" required maxlength="80"
+              /></label>
+              <label
+                >{{ t("ប្រភេទ", "Category")
+                }}<input v-model.trim="p.category" required maxlength="40"
+              /></label>
+              <label
+                >{{ t("តម្លៃ", "Price") }} ($)<input
+                  v-model.number="p.price"
+                  type="number"
+                  step=".01"
+                  min=".01"
+                  required
+              /></label>
+              <PhotoField
+                v-model="p.image"
+                :slug="r.site.slug"
+                :label="t('រូបផលិតផល', 'Product photo')"
+                @loading="uploading += $event"
+              />
+              <label v-if="orders"
+                >{{
+                  t(
+                    "ចំនួនស្តុក (ទុកទទេសម្រាប់គ្មានកំណត់)",
+                    "On hand (blank for unlimited)",
+                  )
+                }}<input
+                  type="number"
+                  min="0"
+                  max="1000000"
+                  :value="p.stock"
+                  @input="
+                    p.stock =
+                      ($event.target as HTMLInputElement).value === ''
+                        ? null
+                        : Number(($event.target as HTMLInputElement).value)
+                  "
+              /></label>
+              <label
+                ><input v-model="p.available" type="checkbox" />
+                {{ t("មានក្នុងស្តុក", "Available") }}</label
+              >
+            </BuilderList>
+            <button
+              v-if="c.products.length < 100"
+              type="button"
+              class="btn secondary"
+              @click="add"
+            >
+              + {{ t("បន្ថែមផលិតផល", "Add item") }}
+            </button></template
+          >
+          <SectionEditor
+            v-if="!menu && editor(r.site.design) !== 'managed'"
+            v-model="c.sections"
+            :locked="uploading > 0"
+            :cover="c.cover"
+            :slug="r.site.slug"
+            :design="r.site.design"
+            @loading="uploading += $event"
+          />
+          <button class="btn" :disabled="busy || uploading > 0">
+            {{
+              r.status === "LIVE"
+                ? t("រក្សាទុក និងបង្ហាញ", "Save live changes")
+                : t("រក្សាទុកគំរូ", "Save draft")
+            }}
+          </button>
+        </fieldset>
       </form>
     </details>
-    <div v-if="preview && tab === 'edit'" class="preview-frame">
-      <Storefront :site="{ ...r.site, content: c }" demo />
-    </div>
     <p v-if="error" class="error">{{ error }}</p>
     <OrderList
       @stock="emit('refresh')"

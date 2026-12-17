@@ -34,7 +34,11 @@ The 15 listings use six categories. Try each at `/demo/<ID>`. New purchases star
 | Company | Atelier 38 (STONE), Relay (PULSE) | Project or service sections, captions, contact details |
 | Portfolio | Soriya (LENS), Vann Studio (INK) | Reorderable work, photo viewer and descriptions |
 
-To build a schedule, service list or portfolio, open Edit website and choose Add section. Supply the heading, details and photo. Use the arrows to reorder, preview and save. Each site supports 32 sections. For invitations enter the time in the section heading.
+Open **Edit website** to change the cover, logo, brand color and business details. Choose **Add section** for a schedule, service list or portfolio (up to 32), or **Add item** for a menu or shop (up to 100). For invitations include the time in the heading. Amour stays staff-managed.
+
+Use **Arrange cards** for a shorter list. Drag the dotted handle with a finger or mouse, use its arrow keys, or tap the up and down buttons. **Edit details** returns to the full cards. Duplicate, remove, hide or highlight entries. Hiding a product prevents orders and acceptance of pending orders for that item. Use **Preview unsaved changes** to switch between phone and desktop layouts. Preview checkout is simulated.
+
+Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
 
 ## Dashboard guide
 

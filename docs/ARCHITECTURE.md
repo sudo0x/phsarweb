@@ -92,3 +92,9 @@ Merchant orders follow `NEW → ACCEPTED → COMPLETED`. Both NEW and ACCEPTED c
 | Dashboard | [Dashboard](../frontend/app/pages/dashboard.vue), [StaffDesk](../frontend/app/components/StaffDesk.vue), [OrderList](../frontend/app/components/OrderList.vue) | Desktop, 320px and 375px, Khmer and English, sign-out |
 | Notifications | [Worker](../backend/src/main/java/com/sphaweb/notification/NotificationWorker.java), [V4 migration](../backend/src/main/resources/db/migration/V4__notification_queue.sql) | Claims, retries, duplicate prevention and manual fallback |
 | Infrastructure | [Compose](../compose.yaml), [Caddy](../Caddyfile), [pilot script](../scripts/pilot), [release script](../scripts/release) | Authorized private release and recovery checks in the runbook |
+
+## Section builder
+
+The ordered product and section lists remain in site content JSON. No backfill or schema change is required. SiteMapper projects visible content for buyer and public reads. Image access uses the same projection while storage retention checks all entries. Order submission and acceptance use the full catalog and check orderability. Preserve both flags when rebuilding products. Older application images cannot enforce these flags. Rehearse rollback with hidden data before release and avoid serving flagged content through older readers.
+
+Tab recovery is separate from the server lifecycle. Only an explicit save uses the existing site edit transaction, version check, event and approval rules. Unsaved uploads still use the existing one-day cleanup window.

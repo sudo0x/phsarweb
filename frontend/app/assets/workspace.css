@@ -277,3 +277,10 @@
     height: 64px;
   }
 }
+/* Keep the device preview in view as the editor scrolls. */
+.workspace .editor {
+  overflow: clip;
+}
+.editor fieldset {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -6,7 +6,7 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-On 17 December GitHub main and both pilot images were at `83bed3b` (V4). P1-02 builds on local `9ebbeb6`, which includes the P1-01 account changes from `6fcc656`. The database restart policy is active on the pilot. P1-01 and P1-02 application changes have only run in isolation. No push or application deployment was requested.
+On 17 December GitHub main and both pilot images were at `83bed3b` (V4). Local HEAD `1cdc1e7` includes P1-01 and P1-02. P1-10 is a working-tree change on that baseline. The database restart policy is active on the pilot. P1-01, P1-02 and P1-10 application changes have only run in isolation. No push or application deployment was requested.
 
 Check from the repository root on an authorized checkout. The last command requires the owner's configured pilot access.
 
@@ -33,14 +33,20 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 - **Frontend** — P1-02 connects the staff directory and merchant orders to paged queries. Preserve independent totals, server filters and membership checks on detail reads. P1-07 covers broader staff localization and accessibility.
 - **Template team** — Follow the [template guide](FRONTEND.md#adding-a-template). Reuse shared commerce and editor contracts. Check backward compatibility before updating a design used by existing merchants.
 
+## P1-10 builder handoff
+
+The editor arranges existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
+
+Verification used a separate project QA directory, cached offline build dependencies, disposable PostgreSQL 16 and a synthetic Chromium pilot with integrations disabled. No physical phone review, independent Khmer usability review, legacy image rollback with hidden entries or deployment smoke test was performed. See RUN.md before release.
+
 ## Evidence from the isolated review
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Java and PostgreSQL | 18 passed | Includes V5, direct membership, private image and isolation tests on disposable PostgreSQL |
+| Java and PostgreSQL | 20 passed | Includes V5, membership, approval, hidden section images, inventory and isolation on disposable PostgreSQL |
 | Frontend package checks | 4 passed | Registry, isolated carts, request helper and locale switching |
 | Production UI | Type checking and build passed | One Nuxt runtime, 15 template packages and six shared packages |
-| Browser suite | 37 passed | Synthetic site and order paging, search, totals, linked-site edits, access denial and order acceptance, with 375px and 1280px dashboard layout checks |
+| Browser suite | 37 passed | All 15 designs across the suite, phone and desktop previews, LOTUS and STONE mouse and emulated touch drags, undo, recovery, hidden cart rejection, linked-site access, paging and order acceptance |
 | Earlier V4 visual review | 15 designs and marketplace at 1280px and 375px | Matching page heights, with some pixel differences. Header checks also cover 320px. |
 | Earlier recovery exercise | Pre-V4 backup restored in isolation | Sample checks on restored data. A scheduled off-host backup system remains open. |
 

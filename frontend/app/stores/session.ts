@@ -16,6 +16,12 @@ export const useSessionStore = defineStore("session", () => {
   async function logout() {
     await mutate("/api/logout");
     username.value = "";
+    try {
+      for (const key of Object.keys(sessionStorage))
+        if (key.startsWith("phsar:builder:")) sessionStorage.removeItem(key);
+    } catch {
+      // Storage may be disabled.
+    }
   }
   return { username, staff, load, login, logout };
 });

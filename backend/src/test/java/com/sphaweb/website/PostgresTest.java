@@ -91,6 +91,7 @@ class PostgresTest {
   @Test
   void previewExcludesStaffFields() {
     var site = new Site();
+    site.content = com.sphaweb.catalog.Catalog.SILK.offer().sample();
     site.contact = "test";
     site.chat = "chat";
     site.domain = "example.test";

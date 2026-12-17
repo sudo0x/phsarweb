@@ -52,7 +52,13 @@ public enum Catalog {
       @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+[.]jpg|/api/public/images/[a-f0-9-]{36})")
           @NotNull
           @Size(max = 500)
-          String image) {}
+          String image,
+      Boolean hidden,
+      Boolean featured) {
+    public Section(String title, String text, String image) {
+      this(title, text, image, null, null);
+    }
+  }
 
   public record Product(
       @NotNull UUID id,
@@ -64,7 +70,18 @@ public enum Catalog {
           @Size(max = 500)
           String image,
       boolean available,
-      @Min(0) @Max(1000000) Integer stock) {}
+      @Min(0) @Max(1000000) Integer stock,
+      Boolean hidden,
+      Boolean featured) {
+    public Product(UUID id, String name, String category, BigDecimal price, String image,
+        boolean available, Integer stock) {
+      this(id, name, category, price, image, available, stock, null, null);
+    }
+
+    public boolean orderable() {
+      return available && !Boolean.TRUE.equals(hidden);
+    }
+  }
 
   public record Content(
       @NotBlank @Size(max = 90) String name,
@@ -80,6 +97,13 @@ public enum Catalog {
       @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
       @NotNull @Size(max = 100) List<@NotNull @Valid Product> products,
       @Size(max = 32) List<@NotNull @Valid Section> sections) {
+    public Content visible() {
+      return new Content(
+          name, description, location, hours, telegram, color, cover, logo,
+          products.stream().filter(p -> !Boolean.TRUE.equals(p.hidden())).toList(),
+          sections.stream().filter(s -> !Boolean.TRUE.equals(s.hidden())).toList());
+    }
+
     public Content {
       // V1 and V2 site JSON predate editable sections.
       if (sections == null) sections = List.of();

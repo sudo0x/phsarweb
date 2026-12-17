@@ -9,7 +9,11 @@ function photo(url: string) {
     : url;
 }
 const { t } = useMarket();
-const c = computed(() => props.site.content);
+const c = computed(() => ({
+  ...props.site.content,
+  products: props.site.content.products.filter((p) => !p.hidden),
+  sections: (props.site.content.sections || []).filter((s) => !s.hidden),
+}));
 const shop = computed(() => ordersEnabled(props.site.design));
 const isPremium = computed(() => premium(props.site.design));
 const kind = computed(() => family(props.site.design));
@@ -87,6 +91,7 @@ function order() {
             (p) => !filter || p.category === filter,
           )"
           :key="p.id"
+          :class="{ featured: p.featured }"
         >
           <img
             class="w-full h-60 object-cover"

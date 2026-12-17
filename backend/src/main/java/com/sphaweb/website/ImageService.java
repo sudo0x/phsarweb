@@ -36,7 +36,7 @@ class ImageService {
             && (site.status == Site.Status.DRAFT || site.status == Site.Status.APPROVED);
     if (!editor
         && (!(preview || site.status == Site.Status.LIVE)
-            || !references(site.content).contains(PREFIX + id))) throw SiteAccess.missing();
+            || !references(site.content.visible()).contains(PREFIX + id))) throw SiteAccess.missing();
 
     return images.load(id);
   }

@@ -42,7 +42,7 @@ class OrderService {
         s.content().products().stream()
             .filter(
                 p ->
-                    p.available()
+                    p.orderable()
                         && cart.items().containsKey(p.id())
                         && (p.stock() == null || p.stock() >= cart.items().get(p.id())))
             .map(p -> OrderMapper.line(p, cart.items().get(p.id())))

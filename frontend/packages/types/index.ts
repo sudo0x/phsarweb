@@ -1,9 +1,13 @@
-export interface Section {
+interface BlockStyle {
+  hidden?: boolean | null;
+  featured?: boolean | null;
+}
+export interface Section extends BlockStyle {
   title: string;
   text: string;
   image: string;
 }
-export interface Product {
+export interface Product extends BlockStyle {
   id: string;
   name: string;
   category: string;

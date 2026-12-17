@@ -47,3 +47,9 @@ The owner dashboard renders LinkWebsite above the site editors. It reads the acc
 StaffDesk fetches ten directory summaries per page and loads the full management record when staff select a result. The staff totals request is independent of search. Design names come from the frontend registry, which passes matching IDs to the directory. The owner website list still returns all directly authorized records.
 
 OrderList loads when a live shop opens Orders or when displaying a suspended shop. The dashboard keeps per-shop filters in memory across editor remounts and clears them on account changes. StaffDesk and OrderList share usePagedList and PageControls. Search waits 250 ms after typing, cancels outdated requests and resets to page one. A now-empty final page falls back to the preceding page.
+
+## Editing a website
+
+SiteManager keeps the template hero and business fields fixed. BuilderList arranges the design's existing product or photo cards with pointer capture, keyboard controls and compact thumbnails. SectionEditor selects the appropriate labels. Duplicate products receive fresh IDs. Highlight uses the validated brand color. BuilderPreview renders Storefront in demo mode inside a scaled 390 or 1280 CSS pixel frame. Keep the preview and public visibility filters aligned.
+
+useBuilder keeps 50 undo snapshots in memory and saves content in sessionStorage scoped by signed-in username and site ID. Restoration requires matching design and site version. Never store session tokens, order records or staff settings there. Treat tab storage as private device data. It is readable by scripts on the same origin. A successful save clears the tab copy. Sign-out clears all builder copies in that tab. Quota or storage errors surface in the editor. Reload clears undo history.

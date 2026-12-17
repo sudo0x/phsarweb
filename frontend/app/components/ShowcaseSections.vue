@@ -30,6 +30,7 @@ function step(d: number) {
         type="button"
         v-for="(entry, i) in sections"
         :key="i"
+        :class="{ featured: entry.featured }"
         @click="show(i)"
       >
         <span class="issue">{{ String(i + 1).padStart(2, "0") }}</span>

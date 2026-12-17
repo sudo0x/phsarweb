@@ -44,3 +44,9 @@ An editable purchase registers an account under the site slug. Existing form log
 POST /api/manage/memberships requires CSRF and a signed-in customer. Send expectedLogin (the displayed account), slug and password (the other site's original login). Only the principal receives access. The expected login guards against account switches between tabs. Successful requests return 200 with an empty body. Repeats are idempotent. The first grant records OWNER_LINKED in site history. Invalid proof, a mismatched session, staff and managed sites receive 404 after input validation. No password, hash or membership entity is returned.
 
 This flow is for one person who controls both accounts. Do not ask independent merchants to share credentials. Invitations, revocation and recovery require separate verified workflows before broader rollout.
+
+## Builder content
+
+Product and Section accept optional Boolean fields `hidden` and `featured`. Missing or null flags retain the original visible, standard appearance. The existing versioned site PUT validates the whole content including hidden entries, image ownership, product IDs, list limits and template capabilities. Management reads include all entries. Public and buyer reads omit hidden entries. An image used exclusively in hidden content is restricted to editors. Shared image URLs remain visible when also referenced by visible content.
+
+The server rejects a cart containing a hidden ID and refuses acceptance while the item is hidden. Cancelling an accepted order still restores tracked quantities and preserves both flags. Availability remains an independent control. No separate autosave endpoint exists.
