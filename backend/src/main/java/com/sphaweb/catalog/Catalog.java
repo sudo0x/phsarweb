@@ -96,12 +96,20 @@ public enum Catalog {
           String cover,
       @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
       @NotNull @Size(max = 100) List<@NotNull @Valid Product> products,
-      @Size(max = 32) List<@NotNull @Valid Section> sections) {
+      @Size(max = 32) List<@NotNull @Valid Section> sections,
+      @Size(max = 24) List<@NotNull @Valid PageBlock> layout) {
+    public Content(String name, String description, String location, String hours,
+        String telegram, String color, String cover, String logo, List<Product> products,
+        List<Section> sections) {
+      this(name, description, location, hours, telegram, color, cover, logo, products, sections, null);
+    }
+
     public Content visible() {
       return new Content(
           name, description, location, hours, telegram, color, cover, logo,
           products.stream().filter(p -> !Boolean.TRUE.equals(p.hidden())).toList(),
-          sections.stream().filter(s -> !Boolean.TRUE.equals(s.hidden())).toList());
+          sections.stream().filter(s -> !Boolean.TRUE.equals(s.hidden())).toList(),
+          layout == null ? null : layout.stream().filter(b -> !Boolean.TRUE.equals(b.hidden())).toList());
     }
 
     public Content {
@@ -179,6 +187,7 @@ public enum Catalog {
   }
 
   public void validate(Content content) {
+    PageBlock.validate(this, content.layout());
     var products = content.products();
     if (((this == WEDDING || hasSections()) && !products.isEmpty())
         || (!hasSections() && !content.sections().isEmpty())

@@ -109,14 +109,34 @@ for (const design of collection) {
         await page.setViewportSize({ width: 390, height: 844 });
         await submit(page.request, "/api/login", { username: slug, password });
         await page.goto("/dashboard");
+        const openEditor = async () => {
+          await page.locator(".open-studio").click();
+          await page
+            .locator("nav.studio-mobile")
+            .getByText("Edit · Hero banner")
+            .click();
+        };
+        const selectCards = async () => {
+          await page.locator(".properties").getByText("Done").click();
+          await page
+            .frameLocator(".studio iframe")
+            .locator(
+              catalog
+                ? '[data-kind="MENU"] .pick'
+                : '[data-kind="STORIES"] .pick',
+            )
+            .click();
+        };
+        await openEditor();
         await page.getByLabel("Description").fill("Edited from my phone");
+        await selectCards();
         if (catalog) {
           await page.getByText("Add item").click();
           await page.getByLabel("Item name").fill("Owner item");
           await page.getByLabel("Price").fill("12");
           if (shop) await page.getByLabel("On hand").fill("4");
         } else {
-          await page.getByText("Add section").click();
+          await page.locator(".properties").getByText("Add section").click();
           await page
             .getByLabel(design === "SILK" ? "Time and event" : "Title", {
               exact: true,
@@ -142,6 +162,8 @@ for (const design of collection) {
           await page.getByText("Redo", { exact: false }).click();
           await expect(cards.first()).toContainText("Private entry");
           await page.reload();
+          await openEditor();
+          await selectCards();
           await expect(
             page.getByText("Draft restored in this tab"),
           ).toBeVisible();
@@ -194,7 +216,11 @@ for (const design of collection) {
           await page.getByText("Undo").click();
           await expect(cards).toHaveCount(2);
         }
-        await page.getByText("Preview unsaved changes").click();
+        await page.locator(".properties").getByText("Done").click();
+        await page
+          .locator(".tools")
+          .getByText("Preview", { exact: true })
+          .click();
         await expect(
           page.frameLocator(".preview-frame iframe").locator(".store"),
         ).toContainText("Edited from my phone");
@@ -205,7 +231,7 @@ for (const design of collection) {
             page.evaluate(() => document.body.scrollWidth <= innerWidth),
           )
           .toBeTruthy();
-        await page.locator(".preview-frame").getByText("Desktop").click();
+        await page.locator(".devices").getByText("Desktop").click();
         await expect(frame.locator("html")).toHaveCSS("width", "1280px");
         await page.getByText("Close preview").click();
         await page.getByText("Save draft").click();
@@ -218,6 +244,8 @@ for (const design of collection) {
         );
         if (design === "STONE" || design === "LOTUS") {
           await page.reload();
+          await openEditor();
+          await selectCards();
           await expect(page.locator(".block-card").last()).toContainText(
             "Private entry",
           );
@@ -245,8 +273,10 @@ for (const design of collection) {
           ).json();
           if (design === "LOTUS") {
             await page.goto("/dashboard");
+            await openEditor();
             await page.getByLabel("Description").fill("Private live edit");
             await page.reload();
+            await openEditor();
             await expect(page.getByLabel("Description")).toHaveValue(
               "Private live edit",
             );

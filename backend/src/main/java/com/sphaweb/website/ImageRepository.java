@@ -50,6 +50,7 @@ class ImageRepository {
   static Set<String> references(Catalog.Content content) {
     Set<String> refs = new HashSet<>();
     refs.add(content.cover());
+    if (content.layout() != null) content.layout().forEach(block -> refs.addAll(block.photos()));
     content.sections().forEach(section -> refs.add(section.image()));
     if (content.logo() != null) refs.add(content.logo());
     content.products().forEach(p -> refs.add(p.image()));

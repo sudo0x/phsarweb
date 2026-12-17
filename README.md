@@ -34,11 +34,13 @@ The 15 listings use six categories. Try each at `/demo/<ID>`. New purchases star
 | Company | Atelier 38 (STONE), Relay (PULSE) | Project or service sections, captions, contact details |
 | Portfolio | Soriya (LENS), Vann Studio (INK) | Reorderable work, photo viewer and descriptions |
 
-Open **Edit website** to change the cover, logo, brand color and business details. Choose **Add section** for a schedule, service list or portfolio (up to 32), or **Add item** for a menu or shop (up to 100). For invitations include the time in the heading. Amour stays staff-managed.
+Open **Edit website** on a verified draft, approved or live site. Select a section in the center of the page or in the outline on the left. Edit its fields on the right. On a phone, tap the page or use **Sections** and **Edit** at the bottom. Tap **Done** to close the drawer.
 
-Use **Arrange cards** for a shorter list. Drag the dotted handle with a finger or mouse, use its arrow keys, or tap the up and down buttons. **Edit details** returns to the full cards. Duplicate, remove, hide or highlight entries. Hiding a product prevents orders and acceptance of pending orders for that item. Use **Preview unsaved changes** to switch between phone and desktop layouts. Preview checkout is simulated.
+Drag the dotted handle on the page or in the outline to move a whole section, including the hero and menu. You can also use the outline arrows. Choose **Add section** for About us, Gallery, Review, Contact, Map or Footer. Optional sections can be duplicated, hidden and removed. The map opens the shared address in Google Maps. Each gallery can contain eight photos and a page can have 24 sections in total.
 
-Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
+Select **Products / Menu** to add up to 100 items, or **Showcase** to edit up to 32 schedule, service or portfolio cards. **Arrange cards** shortens the list for reordering within that section. Duplicate, remove, hide or highlight cards. Hiding a product prevents new orders and acceptance of pending orders for that item. Amour stays staff-managed with its fixed invitation layout.
+
+Switch between **Mobile** and **Desktop** while editing. **Preview** hides the editing controls and enables simulated storefront interactions. Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
 
 ## Dashboard guide
 

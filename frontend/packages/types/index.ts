@@ -16,7 +16,26 @@ export interface Product extends BlockStyle {
   available: boolean;
   stock?: number | null;
 }
+export type BlockKind =
+  | "HERO"
+  | "MENU"
+  | "STORIES"
+  | "ABOUT"
+  | "GALLERY"
+  | "REVIEW"
+  | "CONTACT"
+  | "MAP"
+  | "FOOTER";
+export interface PageBlock {
+  id: string;
+  kind: BlockKind;
+  title?: string | null;
+  text?: string | null;
+  photos?: string[];
+  hidden?: boolean | null;
+}
 export interface Content {
+  layout?: PageBlock[] | null;
   name: string;
   description: string;
   location: string;

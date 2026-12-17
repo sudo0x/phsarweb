@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.sphaweb.DatabaseTest;
 import com.sphaweb.catalog.Catalog;
+import com.sphaweb.catalog.PageBlock;
 import java.security.Principal;
 import java.util.List;
 import java.util.UUID;
@@ -20,6 +21,35 @@ class MembershipTest {
   @Autowired ImageService images;
   @Autowired JdbcTemplate db;
   final Principal owner = () -> "first";
+
+  @Test
+  void galleryPhotosAreScopedAndLayoutSurvivesInventoryChanges() {
+    for (var slug : List.of("first", "second")) {
+      controller.buy(new SiteDtos.Purchase(
+          slug, Catalog.LOTUS, "Demo", "same", slug + "-password", null, null));
+      controller.update(slug, new SiteDtos.Change(0L, Site.Status.DRAFT, slug, null));
+    }
+    sites.flush();
+    var photo = new ImageCodec.Photo("image/png", new byte[] {1, 2});
+    var path = images.store("first", owner, photo);
+    var image = UUID.fromString(path.substring(ImageRepository.PREFIX.length()));
+    var menu = new PageBlock(UUID.randomUUID(), PageBlock.Kind.MENU, null, null, null, null);
+    var gallery = new PageBlock(
+        UUID.randomUUID(), PageBlock.Kind.GALLERY, "Photos", "", List.of(path), null);
+    var hero = new PageBlock(UUID.randomUUID(), PageBlock.Kind.HERO, null, null, null, null);
+    var layout = List.of(menu, gallery, hero);
+    var content = new Catalog.Content(
+        "Demo", "", "", "", "", "#123456", "/images/coffee.jpg", null, List.of(), List.of(), layout);
+    controller.edit("first", owner, new SiteDtos.Edit(1L, content));
+    sites.flush();
+    var site = sites.findBySlug("first").orElseThrow();
+    site.replaceProducts(Catalog.LOTUS.offer().sample().products());
+    sites.flush();
+    assertEquals(layout, controller.preview(site.id()).site().content().layout());
+    assertArrayEquals(photo.body(), images.read(image, site.id(), null).body());
+    assertThrows(ResponseStatusException.class, () ->
+        controller.edit("second", () -> "second", new SiteDtos.Edit(1L, content)));
+  }
 
   @Test
   void hiddenSectionsAndTheirUploadsStayPrivateDuringReviewAndAfterLaunch() {

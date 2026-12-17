@@ -62,9 +62,15 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await panel.getByLabel("Verified bank transaction reference").fill(id);
   await panel.getByText("Verify payment").click();
   await expect(panel).toContainText("DRAFT");
+  await page.locator(".open-studio").click();
+  await expect(
+    page.frameLocator(".studio iframe").locator(".store"),
+  ).toContainText("Pilot " + id);
+  await page.locator(".tools").getByText("Dashboard").click();
   await page.getByText("Sign out").click();
   await expect(page.locator("[name=username]")).toBeVisible();
   await login(page, id, password);
+  await page.locator(".open-studio").click();
   const upload = page.waitForResponse(
     (r) => r.url().endsWith("/images") && r.request().method() === "POST",
   );
@@ -78,6 +84,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
       buffer: await image.body(),
     });
   expect((await upload).ok()).toBeTruthy();
+  await page.locator(".page-outline [data-kind=MENU] .name").click();
   await page.getByText("Add item").click();
   await page.getByLabel("On hand").fill("3");
   await page.getByLabel("Item name").fill("Linen shirt");
@@ -87,7 +94,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   );
   await page.getByText("Save draft").click();
   await saving;
-  await expect(page.locator("section.panel form")).toBeVisible();
+  await expect(page.locator(".open-studio")).toBeVisible();
   await page.getByText("Sign out").click();
   await expect(page.locator("[name=username]")).toBeVisible();
   await page.goto(preview!);

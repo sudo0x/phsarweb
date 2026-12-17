@@ -1,11 +1,21 @@
 <script setup lang="ts">
 import type { Site } from "~/types";
-defineProps<{ site: Site }>();
+const props = defineProps<{
+  site: Site;
+  desktop: boolean;
+  editing: boolean;
+  selected: string;
+}>();
+const emit = defineEmits<{
+  select: [id: string];
+  move: [from: number, to: number];
+  add: [];
+}>();
 const { t } = useMarket();
-const desktop = ref(false);
+
 const viewport = ref<HTMLElement>();
 const space = ref(0);
-const width = computed(() => (desktop.value ? 1280 : 390));
+const width = computed(() => (props.desktop ? 1280 : 390));
 const scale = computed(() =>
   Math.min(1, (space.value || width.value) / width.value),
 );
@@ -41,6 +51,14 @@ function connect() {
   doc.documentElement.lang = document.documentElement.lang;
   target.value = doc.body;
 }
+function reveal(id: string) {
+  nextTick(() =>
+    target.value
+      ?.querySelector('[data-block="' + CSS.escape(id) + '"]')
+      ?.scrollIntoView({ behavior: "instant", block: "start" }),
+  );
+}
+defineExpose({ reveal });
 onBeforeUnmount(() => {
   observer?.disconnect();
   resize.disconnect();
@@ -48,24 +66,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <div class="preview-frame">
-    <div class="filters justify-center">
-      <button
-        type="button"
-        :aria-pressed="!desktop"
-        :class="{ active: !desktop }"
-        @click="desktop = false"
-      >
-        {{ t("ទូរសព្ទ", "Mobile") }}
-      </button>
-      <button
-        type="button"
-        :aria-pressed="desktop"
-        :class="{ active: desktop }"
-        @click="desktop = true"
-      >
-        {{ t("កុំព្យូទ័រ", "Desktop") }}
-      </button>
-    </div>
     <div ref="viewport" class="device">
       <iframe
         ref="frame"
@@ -80,21 +80,31 @@ onBeforeUnmount(() => {
       />
     </div>
     <Teleport v-if="target" :to="target">
-      <Storefront :site="site" demo />
+      <Storefront
+        :site="site"
+        demo
+        :editing="editing"
+        :selected="selected"
+        @select="emit('select', $event)"
+        @move="(from, to) => emit('move', from, to)"
+        @add="emit('add')"
+      />
     </Teleport>
   </div>
 </template>
 <style scoped>
 .preview-frame {
   background: #eeeef5;
-  padding: 6px;
-  position: sticky;
-  top: 0;
-  z-index: 4;
+  padding: 0;
+  height: 100%;
+  max-height: none;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
 }
 .device {
   position: relative;
-  height: min(40dvh, 500px);
+  height: 100%;
   overflow: hidden;
 }
 iframe {
@@ -105,8 +115,5 @@ iframe {
   max-width: none;
   background: white;
   border: 0;
-}
-.filters {
-  margin: 0 0 6px;
 }
 </style>

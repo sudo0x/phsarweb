@@ -76,6 +76,7 @@ public class Site {
             content.cover(),
             content.logo(),
             products,
-            content.sections());
+            content.sections(),
+            content.layout());
   }
 }

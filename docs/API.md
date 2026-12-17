@@ -50,3 +50,9 @@ This flow is for one person who controls both accounts. Do not ask independent m
 Product and Section accept optional Boolean fields `hidden` and `featured`. Missing or null flags retain the original visible, standard appearance. The existing versioned site PUT validates the whole content including hidden entries, image ownership, product IDs, list limits and template capabilities. Management reads include all entries. Public and buyer reads omit hidden entries. An image used exclusively in hidden content is restricted to editors. Shared image URLs remain visible when also referenced by visible content.
 
 The server rejects a cart containing a hidden ID and refuses acceptance while the item is hidden. Cancelling an accepted order still restores tracked quantities and preserves both flags. Availability remains an independent control. No separate autosave endpoint exists.
+
+### Page layout
+
+The existing edit payload accepts optional `content.layout`, an ordered array of at most 24 blocks. Each block has a unique UUID `id` within the page and an uppercase `kind`. Include exactly one visible HERO and one visible MENU for catalog designs or STORIES for showcase designs. These use existing site data and accept no custom title, text or photos. WEDDING requires an absent or null layout. The same null default preserves the original order for older sites.
+
+ABOUT, GALLERY, REVIEW, CONTACT, MAP and FOOTER accept a required title of up to 90 characters, optional text up to 800 and an optional hidden flag. Only GALLERY accepts a nonempty photos array, with up to eight URLs following existing photo rules. Contact, map and footer read shared site fields. No custom scripts, HTML or embed URLs are accepted as executable content. A content save replaces the entire document. Clients must preserve layout when editing an existing customized site.

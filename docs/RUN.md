@@ -103,3 +103,7 @@ Springdoc is disabled by default. Site and order data persist in PostgreSQL. Spr
 ### Builder checks
 
 Run the isolated write suite with Chromium and CDP support for touch emulation. Collection tests switch preview widths, save, review and publish synthetic sites. LOTUS and STONE also exercise pointer movement, tab recovery, visibility and undo. Check that live autosave leaves the public version unchanged and hidden item requests fail. Manually verify touch scrolling, Khmer labels and keyboard focus on target devices before rollout. Confirm hidden images remain private and test legacy JSON and rollback behavior with synthetic data before deploying.
+
+### Visual editor checks
+
+Run builder.spec.ts alongside the collection and pilot suites. Use an isolated café to exercise the desktop canvas, section library, outline and mobile touch drawer. Confirm a reload recovers an unsaved layout, an explicit save survives reload, a different owner cannot read or replace it, and approval followed by staff publication shows the chosen order without hidden sections. Check narrow Khmer navigation, then run the existing order and template scenarios. No Flyway change is needed. Before a release, test the prior reader against layouts in isolation. An older full-content writer can drop layout data. Keep the latest database backup and compatible images.

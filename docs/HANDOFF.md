@@ -35,13 +35,21 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 - **Frontend** — P1-02 connects the staff directory and merchant orders to paged queries. Preserve independent totals, server filters and membership checks on detail reads. P1-07 covers broader staff localization and accessibility.
 - **Template team** — Follow the [template guide](FRONTEND.md#adding-a-template). Reuse shared commerce and editor contracts. Check backward compatibility before updating a design used by existing merchants.
 
-## P1-10 builder handoff
+## P1-11 visual builder handoff
 
-The editor arranges existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
+Builder V2 is a local change based on `f1bac31`. The pilot still runs the P1-10 workflow. Open Edit website on a verified site to launch the new full-screen editor. The hero and menu or showcase are movable and required. Optional sections include About us, Gallery, Review, Contact, Map and Footer. A map links to the shared location and reviews are supplied by the editor. Amour's layout remains fixed. See FRONTEND.md for the canvas and API.md for the ordered layout.
+
+This checkout uses the 15-design baseline. Concurrent premium templates and their V6 migration remain on a separate branch. P1-11 adds no migration. Retest the combined registry after integration. Older writers do not preserve customized layouts, so rehearse a rollback before releasing.
+
+Isolated P1-11 checks passed with 22 Java tests on disposable PostgreSQL 16, four package checks, Nuxt type checking, a production build and 38 Chromium scenarios. No tests were skipped in those runs. The café scenario dragged the hero in the actual canvas and gallery in the outline, reordered by emulated touch and buttons, checked Khmer at 320px, restored tab edits, saved, reloaded, tested another owner's denied read and write, and verified the reviewed sequence on a synthetic live page. Staff editor entry, order handling, scoped gallery uploads and stock updates are also covered. Physical devices, real payments, external notifications, prior-image rollback and pilot deployment were excluded.
+
+## P1-10 pilot builder handoff
+
+The deployed editor arranges existing section and catalog cards within template limits. The hero, contact and commerce areas keep their template positions. Amour remains staff-managed. The existing site PUT is the sole content save. Tab recovery requires the same signed-in account, site, design and server version. A changed version blocks recovery, including after inventory changes. Unsaved image uploads can expire after a day. Decide whether to fund durable cross-device drafts after phone trials.
 
 Verification used a separate project QA directory, cached offline build dependencies, disposable PostgreSQL 16 and a synthetic Chromium pilot with integrations disabled. No physical phone review, independent Khmer usability review, or legacy image rollback with hidden entries was performed. See RUN.md before release.
 
-## Evidence from the isolated review
+## Evidence from the P1-10 isolated review
 
 | Check | Observed result | Scope |
 | --- | --- | --- |

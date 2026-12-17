@@ -33,57 +33,6 @@ function move(from: number, to: number) {
     }),
   );
 }
-const drag = ref<{
-  from: number;
-  to: number;
-  id: number;
-  y: number;
-  start: number;
-}>();
-let frame = 0;
-function cancel() {
-  cancelAnimationFrame(frame);
-  drag.value = undefined;
-}
-onBeforeUnmount(cancel);
-function track() {
-  const d = drag.value;
-  if (!d || !list.value) return;
-  if (Math.abs(d.y - d.start) < 5 && d.to === d.from) {
-    frame = requestAnimationFrame(track);
-    return;
-  }
-  if (d.y < 80) window.scrollBy({ top: -12, behavior: "instant" });
-  else if (d.y > innerHeight - 80)
-    window.scrollBy({ top: 12, behavior: "instant" });
-  const rows = Array.from(list.value.children);
-  const index = rows.findIndex(
-    (row) => row.getBoundingClientRect().bottom > d.y,
-  );
-  d.to = index < 0 ? rows.length - 1 : index;
-  frame = requestAnimationFrame(track);
-}
-function begin(e: PointerEvent, from: number) {
-  if (e.button !== 0 || !e.isPrimary || drag.value) return;
-  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-  drag.value = {
-    from,
-    to: from,
-    id: e.pointerId,
-    y: e.clientY,
-    start: e.clientY,
-  };
-  track();
-}
-function drop(e: PointerEvent) {
-  const d = drag.value;
-  if (d?.id !== e.pointerId) return;
-  d.y = e.clientY;
-  cancelAnimationFrame(frame);
-  track();
-  cancel();
-  move(d.from, d.to);
-}
 </script>
 <template>
   <p role="status" class="sr-only">{{ announcement }}</p>
@@ -96,31 +45,22 @@ function drop(e: PointerEvent) {
   >
     {{ compact ? t("កែព័ត៌មាន", "Edit details") : t("រៀបលំដាប់", "Arrange cards") }}
   </button>
-  <div ref="list" class="grid gap-4">
+  <div ref="list" data-blocks class="grid gap-4">
     <div
       v-for="(entry, i) in items"
       :key="key(entry)"
       class="block-card grid gap-3 rounded-xl p-3"
-      :class="{ source: drag?.from === i, target: drag?.to === i }"
+      data-block
     >
       <div class="flex items-center gap-1">
-        <button
-          type="button"
+        <PageGrip
           class="grip"
+          :label="'title' in entry ? entry.title : entry.name"
           :disabled="locked || items.length < 2"
-          :aria-label="t('អូសដើម្បីរៀបលំដាប់', 'Drag to reorder')"
-          @pointerdown="begin($event, i)"
-          @pointermove="
-            drag && drag.id === $event.pointerId && (drag.y = $event.clientY)
-          "
-          @pointerup="drop"
-          @lostpointercapture="cancel"
-          @pointercancel="cancel"
+          @move="move(i, $event)"
           @keydown.up.prevent="move(i, i - 1)"
           @keydown.down.prevent="move(i, i + 1)"
-        >
-          ⠿
-        </button>
+        />
         <img class="size-9 rounded-lg object-cover" :src="entry.image" alt="" />
         <b class="flex-1 truncate"
           >{{ i + 1 }} · {{ "title" in entry ? entry.title : entry.name }}</b
@@ -188,10 +128,7 @@ function drop(e: PointerEvent) {
   min-width: 0;
   border: 2px solid transparent;
 }
-.source {
-  opacity: 0.6;
-}
-.target {
+.drop-here {
   border-color: #6754ce;
 }
 .block-card button {

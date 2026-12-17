@@ -19,6 +19,8 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 - [x] Three independent merchants used one Lotus design in an isolated test. Screens, prices, order histories and inventory stayed separate.
 - [x] One pre-V4 PostgreSQL backup restored to a disposable PostgreSQL 16 instance. Verified checksum, schema version, key table counts and aggregate image bytes. Ongoing recovery operations remain open.
 
+- [x] P1-11 visual section builder. The isolated café journey covers full-section drag in the page and outline, phone touch ordering, undo, reload, owner isolation, buyer review and the published sequence. Existing sites keep their original order until edited. See HANDOFF.md for verification and release status. Physical phone trials remain with P0-09.
+
 ## P0 · Before public sales
 
 | ID | Remaining work | Completion evidence |
