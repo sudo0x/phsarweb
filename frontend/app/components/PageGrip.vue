@@ -78,10 +78,12 @@ function start(e: PointerEvent) {
 }
 </script>
 <template>
+  <!-- Only the grip owns the touch gesture. A native fling can swallow the next tap. -->
   <button
     type="button"
     class="section-grip"
     :aria-label="t('អូស', 'Drag') + ' ' + label"
+    @touchstart.prevent
     @pointerdown.stop="start"
     @click.stop
   >

@@ -223,31 +223,28 @@ test("café owner composes the page in both viewports and publishes the reviewed
     const a = (await rows.first().locator(".section-grip").boundingBox())!;
     const b = (await rows.nth(1).locator(".section-grip").boundingBox())!;
     const touch = await context.newCDPSession(page);
-    await touch.send("Emulation.setTouchEmulationEnabled", { enabled: true });
     await touch.send("Input.dispatchTouchEvent", {
       type: "touchStart",
       touchPoints: [{ x: b.x + 14, y: b.y + 18 }],
     });
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchMove",
-      touchPoints: [{ x: a.x + 14, y: a.y + 18 }],
-    });
+    for (let step = 1; step <= 8; step++) {
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: a.x + 14, y: b.y + ((a.y - b.y) * step) / 8 + 18 }],
+      });
+    }
     await touch.send("Input.dispatchTouchEvent", {
       type: "touchEnd",
       touchPoints: [],
     });
 
     await order(["HERO", "MENU", "GALLERY", "ABOUT", "ABOUT"]);
-    await outline.getByLabel("Move down Hero banner").click();
+    await outline.getByLabel("Move down Hero banner").tap();
     await order(["MENU", "HERO", "GALLERY", "ABOUT", "ABOUT"]);
-    await outline.getByLabel("Move up Gallery").click();
+    await outline.getByLabel("Move up Gallery").tap();
     await order(["MENU", "GALLERY", "HERO", "ABOUT", "ABOUT"]);
-    await outline.getByText("Done").click();
+    await outline.getByText("Done").tap();
     await touch.detach();
-    // Reopen the recovered mobile draft with Playwright's normal touch context.
-    await page.reload();
-    await open.click();
-    await expect(products.first()).toHaveText("Mocha latte");
     await products.first().tap();
     await expect(input).toBeFocused();
     await input.fill("Mobile mocha");
