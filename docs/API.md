@@ -76,3 +76,16 @@ For example, a gallery can use three columns on desktop, two on tablet and one o
   }
 }
 ```
+
+### Section layouts
+
+The existing content JSON accepts three additional optional fields on a block’s `appearance`. Use null or omit a field to inherit the template setting. PageBlock validates the combination against the section and design.
+
+| Block | Allowed `variant` | Other options |
+| --- | --- | --- |
+| HERO on CAFE and SHOP | `IMAGE_FIRST`, `OVERLAY` | `buttonLabel` is 1–40 characters of nonblank plain text for the existing Telegram link. The destination still comes from the site’s Telegram username. |
+| MENU | `SIDE_CARD` | `imageRatio` accepts `LANDSCAPE` (3:2), `SQUARE` (1:1) or `PORTRAIT` (4:5). |
+| GALLERY | `MASONRY`, `CAROUSEL` | A carousel shows one photo at a time. Grid column settings remain available when switching back. |
+| FOOTER | `COLUMNS` | The existing title and text fields still hold the copy. |
+
+No database migration or new endpoint is required. Keep these fields during full-document writes. Older clients may discard them on save.

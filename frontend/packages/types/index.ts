@@ -34,6 +34,16 @@ export interface Breakpoint {
   columns?: 1 | 2 | null;
 }
 export interface Appearance extends Omit<Breakpoint, "columns"> {
+  variant?:
+    | "IMAGE_FIRST"
+    | "OVERLAY"
+    | "SIDE_CARD"
+    | "MASONRY"
+    | "CAROUSEL"
+    | "COLUMNS"
+    | null;
+  imageRatio?: "SQUARE" | "LANDSCAPE" | "PORTRAIT" | null;
+  buttonLabel?: string | null;
   tablet?: Breakpoint | null;
   mobile?: Breakpoint | null;
   face?: "SERIF" | "SANS" | null;

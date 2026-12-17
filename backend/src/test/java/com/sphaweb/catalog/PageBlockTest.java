@@ -46,6 +46,30 @@ class PageBlockTest {
   }
 
   @Test
+  void layoutOptionsRespectSectionAndTemplateCapabilities() {
+    var banner = new PageBlock.Appearance(null, null, null, null, null, null, null, null, null,
+        PageBlock.Variant.OVERLAY, null, "Message us");
+    var cards = new PageBlock.Appearance(null, null, null, null, null, null, null, null, null,
+        PageBlock.Variant.SIDE_CARD, PageBlock.ImageRatio.SQUARE, null);
+    var hero = new PageBlock(UUID.randomUUID(), HERO, null, null, null, false, banner);
+    var menu = new PageBlock(UUID.randomUUID(), MENU, null, null, null, false, cards);
+    PageBlock.validate(Catalog.CAFE, List.of(hero, menu));
+    PageBlock.validate(Catalog.SHOP, List.of(hero, menu));
+    assertThrows(ResponseStatusException.class,
+        () -> PageBlock.validate(Catalog.CRUMB, List.of(hero, menu)));
+    for (var style : List.of(banner, cards)) {
+      var gallery = new PageBlock(UUID.randomUUID(), GALLERY, "Photos", null, null, false, style);
+      assertThrows(ResponseStatusException.class,
+          () -> PageBlock.validate(Catalog.CAFE, List.of(hero, menu, gallery)));
+    }
+    var longLabel = new PageBlock.Appearance(null, null, null, null, null, null, null, null, null,
+        null, null, "x".repeat(41));
+    try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+      assertEquals(1, factory.getValidator().validate(longLabel).size());
+    }
+  }
+
+  @Test
   void managedWeddingCannotOverrideTheme() {
     var sample = Catalog.WEDDING.offer().sample();
     var changed = new Catalog.Content("Test", "", "", "", "", sample.color(), sample.cover(), null,
