@@ -8,7 +8,7 @@ async function login(page: Page, username: string, secret: string) {
   await page.goto("/dashboard");
   await page.locator("[name=username]").fill(username);
   await page.locator("[name=password]").fill(secret);
-  await page.locator("form button").click();
+  await page.locator("form button[type=submit]").click();
   await expect(page.getByText("Sign out")).toBeVisible();
 }
 
@@ -62,9 +62,20 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await panel.getByLabel("Verified bank transaction reference").fill(id);
   await panel.getByText("Verify payment").click();
   await expect(panel).toContainText("DRAFT");
+  await page.locator(".open-studio").click();
+  await expect(
+    page.frameLocator(".studio iframe").locator(".store"),
+  ).toContainText("Pilot " + id);
+  await page.locator(".tools").getByText("Dashboard").click();
   await page.getByText("Sign out").click();
   await expect(page.locator("[name=username]")).toBeVisible();
   await login(page, id, password);
+  await page.locator(".open-studio").click();
+  const shopFrame = page.frameLocator(".studio iframe");
+  await shopFrame.locator('h1[data-field="name"]').click();
+  await shopFrame.locator(".inline-text").fill("Temporary");
+  await shopFrame.locator(".inline-text").press("Escape");
+  await expect(shopFrame.locator("h1")).toHaveText("Pilot " + id);
   const upload = page.waitForResponse(
     (r) => r.url().endsWith("/images") && r.request().method() === "POST",
   );
@@ -78,6 +89,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
       buffer: await image.body(),
     });
   expect((await upload).ok()).toBeTruthy();
+  await page.locator(".page-outline [data-kind=MENU] .name").click();
   await page.getByText("Add item").click();
   await page.getByLabel("On hand").fill("3");
   await page.getByLabel("Item name").fill("Linen shirt");
@@ -87,7 +99,7 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   );
   await page.getByText("Save draft").click();
   await saving;
-  await expect(page.locator("section.panel form")).toBeVisible();
+  await expect(page.locator(".open-studio")).toBeVisible();
   await page.getByText("Sign out").click();
   await expect(page.locator("[name=username]")).toBeVisible();
   await page.goto(preview!);
@@ -112,12 +124,36 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await page.getByLabel("Phone or Telegram").fill("synthetic-customer");
   await page.getByText("Send order request").click();
   await expect(page.getByText(/Order received/)).toBeVisible();
+  const live = await (await page.request.get("/api/public/sites/" + id)).json();
+  const { csrf } = await (await page.request.get("/api/session")).json();
+  for (let i = 0; i < 10; i++) {
+    const response = await page.request.post(
+      "/api/public/sites/" + id + "/orders",
+      {
+        headers: { "X-CSRF-TOKEN": csrf },
+        data: {
+          contact: "newer-" + i,
+          version: live.version,
+          items: { [live.content.products[0].id]: 1 },
+        },
+      },
+    );
+    expect(response.ok()).toBeTruthy();
+  }
   await login(page, id, password);
   await page.getByRole("button", { name: "Orders", exact: true }).click();
+  await expect(page.locator("fieldset.panel")).toHaveCount(10);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(page.getByText(/synthetic-customer/)).toBeVisible();
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await page.getByLabel("Order status").selectOption("ACCEPTED");
+  await expect(page.getByText("No matching orders")).toBeVisible();
+  await page.getByLabel("Search orders").fill("synthetic-customer");
+  await page.getByLabel("Order status").selectOption("");
   await expect(page.getByText(/synthetic-customer/)).toBeVisible();
   await page.getByText("Accept", { exact: true }).click();
   await page.getByText("Complete", { exact: true }).click();
-  await expect(page.getByText(/COMPLETED/)).toBeVisible();
+  await expect(page.getByText(/synthetic-customer · COMPLETED/)).toBeVisible();
   const shop = await (await page.request.get("/api/public/sites/" + id)).json();
   expect(shop.content.products[0].stock).toBe(2);
 });
@@ -216,4 +252,71 @@ test("two cafés edit separate menus and a managed invitation launches without a
   expect(await menu(names[0]!)).toBe(7);
   expect(await menu(names[1]!)).toBe(2.5);
   for (const client of [staff, owner, buyer]) await client.ctx.close();
+});
+
+test("staff can find older requests and return to the same page", async ({
+  page,
+  context,
+}) => {
+  test.skip(
+    !staffPassword || process.env.PILOT_WRITE_TESTS !== "yes",
+    "Isolated pilot only",
+  );
+  await context.addCookies([
+    { name: "locale", value: "en", url: process.env.SPHA_BASE_URL! },
+  ]);
+  const prefix = "pilot-" + randomUUID().slice(0, 8);
+  const { csrf } = await (await page.request.get("/api/session")).json();
+  for (let i = 0; i < 11; i++) {
+    const receipt = await page.request.post("/api/public/purchases", {
+      headers: { "X-CSRF-TOKEN": csrf },
+      data: {
+        slug: prefix + "-" + i,
+        contact: "test",
+        name: "Wedding " + i,
+        design: "WEDDING",
+      },
+    });
+    expect(receipt.ok()).toBeTruthy();
+  }
+  const fullLists: string[] = [];
+  page.on("request", (request) => {
+    const path = new URL(request.url()).pathname;
+    if (path === "/api/manage/sites") fullLists.push(path);
+  });
+  await login(page, "staff", staffPassword!);
+  const totals = await (
+    await page.request.get("/api/staff/sites/totals")
+  ).json();
+  const pending = page
+    .locator(".metrics button")
+    .filter({ hasText: "Awaiting payment" })
+    .locator("b");
+  await expect(pending).toHaveText(String(totals.pendingSites));
+  const search = page.getByLabel("Search sites");
+  await search.fill(prefix);
+  await expect(page.locator(".entry")).toHaveCount(10);
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  const oldest = page.locator(".entry").filter({ hasText: prefix + "-0" });
+  await expect(oldest).toBeVisible();
+  await oldest.click();
+  await expect(page.locator(".editor")).toContainText(prefix + "-0");
+  await page.getByText("All results", { exact: false }).click();
+  await expect(page.getByText("Page 2", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Previous", exact: true }).click();
+  await expect(page.locator(".entry")).toHaveCount(10);
+  await search.fill(prefix + "-0");
+  await expect(oldest).toBeVisible();
+  await page.getByLabel("Filter by status").selectOption("LIVE");
+  await expect(page.getByText("No matching sites")).toBeVisible();
+  await page.getByLabel("Filter by status").selectOption("PENDING");
+  await expect(oldest).toBeVisible();
+  await expect(pending).toHaveText(String(totals.pendingSites));
+  expect(fullLists).toEqual([]);
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
 });

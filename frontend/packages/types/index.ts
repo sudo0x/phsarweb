@@ -1,9 +1,13 @@
-export interface Section {
+interface BlockStyle {
+  hidden?: boolean | null;
+  featured?: boolean | null;
+}
+export interface Section extends BlockStyle {
   title: string;
   text: string;
   image: string;
 }
-export interface Product {
+export interface Product extends BlockStyle {
   id: string;
   name: string;
   category: string;
@@ -12,7 +16,53 @@ export interface Product {
   available: boolean;
   stock?: number | null;
 }
+export type BlockKind =
+  | "HERO"
+  | "MENU"
+  | "STORIES"
+  | "ABOUT"
+  | "GALLERY"
+  | "REVIEW"
+  | "CONTACT"
+  | "MAP"
+  | "FOOTER";
+export type SiteTheme = "FOREST" | "CLAY" | "INDIGO";
+export interface Breakpoint {
+  alignment?: "LEFT" | "CENTER" | "RIGHT" | null;
+  spacing?: "COMPACT" | "RELAXED" | null;
+  size?: "SMALL" | "LARGE" | null;
+  columns?: 1 | 2 | null;
+}
+export interface Appearance extends Omit<Breakpoint, "columns"> {
+  variant?:
+    | "IMAGE_FIRST"
+    | "OVERLAY"
+    | "SIDE_CARD"
+    | "MASONRY"
+    | "CAROUSEL"
+    | "COLUMNS"
+    | null;
+  imageRatio?: "SQUARE" | "LANDSCAPE" | "PORTRAIT" | null;
+  buttonLabel?: string | null;
+  tablet?: Breakpoint | null;
+  mobile?: Breakpoint | null;
+  face?: "SERIF" | "SANS" | null;
+  ink?: string | null;
+  border?: boolean | null;
+  columns?: 1 | 2 | 3 | null;
+}
+export interface PageBlock {
+  appearance?: Appearance | null;
+  id: string;
+  kind: BlockKind;
+  title?: string | null;
+  text?: string | null;
+  photos?: string[];
+  hidden?: boolean | null;
+}
 export interface Content {
+  theme?: SiteTheme | null;
+  layout?: PageBlock[] | null;
   name: string;
   description: string;
   location: string;
@@ -75,4 +125,25 @@ export interface Activity {
   actor: string;
   status: string;
   created: string;
+}
+
+export interface Results<T> {
+  items: T[];
+  page: number;
+  size: number;
+  hasNext: boolean;
+}
+export interface DirectoryEntry<Design extends string> extends Omit<
+  RecordView<Design>,
+  "site" | "chat"
+> {
+  name: string;
+  slug: string;
+  design: Design;
+}
+export interface SiteTotals {
+  verifiedSetup: number;
+  liveMonthly: number;
+  liveSites: number;
+  pendingSites: number;
 }

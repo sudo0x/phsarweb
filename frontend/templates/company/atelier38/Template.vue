@@ -6,16 +6,17 @@ defineProps<TemplateProps>();
 <template>
   <StageFrame design="STONE" :compact="compact" :c="c">
     <div class="mast">
-      <b class="arch">◧</b><span class="micro">{{ c.location }}</span
+      <b class="arch">◧</b
+      ><span class="micro" data-field="location">{{ c.location }}</span
       ><StageAction target="visit" :compact="compact">{{
         t("ទំនាក់ទំនង", "Contact")
       }}</StageAction>
     </div>
     <div class="facade">
-      <img :src="c.cover" :alt="c.name" loading="lazy" />
+      <img data-field="cover" :src="c.cover" :alt="c.name" loading="lazy" />
       <div>
-        <h1>{{ c.name }}</h1>
-        <p>{{ c.description }}</p>
+        <h1 data-field="name">{{ c.name }}</h1>
+        <p data-field="description">{{ c.description }}</p>
       </div>
     </div>
     <StageAction class="square" :compact="compact" target="stories">{{

@@ -6,14 +6,15 @@ defineProps<TemplateProps>();
 <template>
   <StageFrame design="DROP" :compact="compact" :c="c">
     <div class="track">
-      <span>◢ ◢ ◢</span> <span class="micro">{{ c.hours }}</span>
+      <span>◢ ◢ ◢</span>
+      <span class="micro" data-field="hours">{{ c.hours }}</span>
     </div>
     <div class="poster">
-      <img :src="c.cover" :alt="c.name" loading="lazy" />
-      <h1>{{ c.name }}</h1>
+      <img data-field="cover" :src="c.cover" :alt="c.name" loading="lazy" />
+      <h1 data-field="name">{{ c.name }}</h1>
     </div>
     <div class="launch">
-      <p>{{ c.description }}</p>
+      <p data-field="description">{{ c.description }}</p>
       <StageAction :compact="compact">{{
         t("មើលទំនិញ", "Shop collection")
       }}</StageAction>

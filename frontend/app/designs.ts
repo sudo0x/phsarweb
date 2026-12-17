@@ -13,6 +13,8 @@ import STONE from "@phsarweb/template-atelier38";
 import PULSE from "@phsarweb/template-relay";
 import LENS from "@phsarweb/template-soriya";
 import INK from "@phsarweb/template-vann";
+import CRUMB from "@phsarweb/template-crumb";
+import LAKE from "@phsarweb/template-lake";
 export type { Category } from "@phsarweb/template-core";
 
 export const designs = {
@@ -20,6 +22,7 @@ export const designs = {
   DRIP,
   CLOUD,
   LOTUS,
+  CRUMB,
   KROCH,
   GARDEN,
   SHOP,
@@ -29,6 +32,7 @@ export const designs = {
   SILK,
   STONE,
   PULSE,
+  LAKE,
   LENS,
   INK,
 };

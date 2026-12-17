@@ -5,6 +5,7 @@
 The Mac is a source checkout and SSH client. Docker belongs exclusively on the server. The ignored .pilot-host contains the SSH destination. An exported SPHA_HOST overrides it. The script always addresses ~/sphaweb-pilot and Compose project sphaweb-pilot.
 
 - `scripts/pilot status` checks only PhsarWeb containers.
+- All four services use `restart: unless-stopped`. After a reboot check that the database, API and web services are healthy and the gateway is running. A manually stopped service stays stopped. If you roll back to an older release manifest, verify that the database still has this restart policy.
 - Open `http://<server-tailscale-ip>:18761/` directly. Set GATEWAY_IP in the server .env to its private Tailscale IPv4 address. No PhsarWeb process or forwarding session runs on the Mac.
 - The server .env is authoritative. The initial generated credentials are also stored in the ignored local .env. Keep these files private and update both if rotating. DB_PASSWORD initializes an empty volume only. Do not change it on an existing installation without coordinating a database password change.
 - KHQR_URL can point to the merchant's public HTTPS QR image. Configure TELEGRAM_BOT_TOKEN and TELEGRAM_STAFF_CHAT for staff requests. Enter the merchant's numeric Telegram chat ID in their shop settings for order alerts. Test with consenting recipients. No outbound integration is configured by default.
@@ -27,7 +28,9 @@ The UI image builds from the entire frontend workspace. Include packages, templa
 
 For the PostgreSQL tests provide TEST_POSTGRES_URL ending in /phsarweb_test and TEST_POSTGRES_PASSWORD to Maven. Use a fresh, disposable PostgreSQL 16 database named phsarweb_test with user sphaweb. Flyway creates the schema. Never point these checks at the pilot database. Database tests skip without the opt-in URL. Run the complete suite before release.
 
-Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. Purchase, publication, shared-design and other write scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private.
+The login.spec.ts scenarios use the isolated session endpoint and intercept login responses for loading, rejection and retry checks in Khmer and English. Review the signed-out dashboard at 320px, 999px, 1000px and 1440px in both languages. Check that preview requests start only on desktop and catalog failure leaves the form usable. Use pilot.spec.ts for successful staff and owner sign-in with synthetic accounts.
+
+Run Playwright on a dedicated test machine with Chrome and SPHA_BASE_URL set to the private gateway URL. By default the desktop/mobile demo checks and simulated order test run. Purchase, publication, shared-design and other write scenarios require STAFF_PASSWORD and PILOT_WRITE_TESTS=yes in the environment. Run them only against an isolated test pilot with no payment or bot integrations. They create synthetic pilot-* and collection-* sites and orders, including published pages. They assume test prices. Keep test-results private. The dashboard scenarios create eleven matching requests and eleven orders to exercise a second page. Check that search finds older entries, totals stay global and an unrelated owner cannot read the site detail or order page.
 
 ## Database recovery checklist
 
@@ -66,6 +69,12 @@ Flyway V2 adds the listing, inquiry, site_image and site_views tables plus the r
 
 The dashboard distinguishes manual renewal dates and requested domain records from billing and DNS. View counts track public site data loads in Cambodia time and do not identify visitors. Staff pricing and administrative controls are in English.
 
+### V5 upgrade and rollback
+
+Before release, rehearse with synthetic V4 rows including two editable sites with the same contact and a managed wedding. Compare all site rows before and after migration. Check that each editable site with a secret has exactly one original login and matching hash, and Amour has none. Include customer_account, business, business_site and owner_membership in backup and restore checks. Keep hashes private.
+
+Keep V5 in place for an image rollback. V4 uses the preserved site secret and can only show each original site. Customers must sign in separately while on V4. The insert trigger registers purchases during rollback. Returning to V5 restores linked access. Test the exact rollback pair in isolation before release. Any future password reset must keep rollback credentials synchronized or retire V4 compatibility first.
+
 ## API map
 
 Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server uses NUXT_API_BASE for SSR. The browser uses same-origin cookies. GET /api/session supplies the token for the X-CSRF-TOKEN header. Login uses form fields username and password. Refresh the token after authentication changes.
@@ -82,11 +91,37 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | /api/public/purchases | Create site request |
 | /api/public/preview/{id} | Private review, with POST to /approve?version=... |
 | /api/public/sites/{slug} | Published content, with POST to /orders for shops |
-| /api/staff/sites | Paged summaries with optional query and status |
+| /api/staff/sites | Paged summaries with query, status, scope and design matches |
 | /api/staff/sites/totals | Setup, monthly and site totals across all pages |
-| /api/manage/{slug}/orders/page | Paged orders with optional status |
+| /api/manage/{slug}/orders/page | Paged orders with optional status and contact or ID search |
+| /api/manage/memberships | POST to link another editable website |
+| /api/manage/sites/{slug}/detail | Single site for staff or authorized owner |
 | /api/manage/sites | Authenticated listing, PUT to /{slug} to edit |
 | /api/manage/{slug}/orders | Site orders and POST actions by order ID |
 | /api/staff/{slug} | Manual verification, publication, suspension and restoration |
 
-Springdoc is disabled by default. Site and order data persist in PostgreSQL. The current owner model links login to slug, with access checks in Spring. There is no database row-level isolation yet.
+Springdoc is disabled by default. Site and order data persist in PostgreSQL. Spring resolves owner permissions through V5 business memberships. There is no database row-level isolation yet.
+
+### Builder checks
+
+Run the isolated write suite with Chromium and CDP support for touch emulation. Collection tests switch preview widths, save, review and publish synthetic sites. LOTUS and STONE also exercise pointer movement, tab recovery, visibility and undo. Check that live autosave leaves the public version unchanged and hidden item requests fail. Manually verify touch scrolling, Khmer labels and keyboard focus on target devices before rollout. Confirm hidden images remain private and test legacy JSON and rollback behavior with synthetic data before deploying.
+
+### Visual editor checks
+
+Use an isolated browser profile with its own clipboard. Exercise caret placement, Khmer IME composition, copy and paste, cancel, grouped undo, responsive widths, product movement and mobile editing. Verify focus after saving and compare appearance on the actual approved synthetic storefront. After dragging the hero on a touch screen, immediately use the move arrows, close the drawer and tap a product name. Keep the same page throughout this sequence so a missed tap is visible. Check the heading on each editable design and keep Amour on its staff path. Test physical keyboards, phone keyboards and mobile Safari separately before release.
+
+Run builder.spec.ts alongside the collection and pilot suites. Use an isolated café to exercise the desktop canvas, section library, outline and mobile touch drawer. Confirm a reload recovers an unsaved layout, an explicit save survives reload, a different owner cannot read or replace it, and approval followed by staff publication shows the chosen order without hidden sections. Check narrow Khmer navigation, then run the existing order and template scenarios. No Flyway change is needed. Before a release, test the prior reader against layouts in isolation. An older full-content writer can drop layout data. Keep the latest database backup and compatible images.
+
+### Theme and responsive checks
+
+Run the isolated builder and collection suites. Check the three palettes, return to the original, undo and change the selected section. Confirm overrides persist after approval and publication. Check 620, 621, 900 and 901 CSS pixels on the storefront. Exercise the Khmer section library at 320px and the phone theme drawer on the premium designs. Before rollout, test custom color contrast, keyboards and touch on physical phones. Rehearse downgrade with synthetic non-null theme and screen settings because older clients can discard those fields.
+
+### Owner cards and section layouts
+
+In the isolated café scenario check that a draft has no public link, that the approved live card opens its own site and that Khmer fits at 320px. Check both side panels, 75% zoom, image-first and overlay banners, the Telegram caption, side-by-side cards, photo ratio, gallery variants, footer title and columns. Check the live carousel controls and edge-to-edge backgrounds at 390px and 1470px. Run the linked-site, staff paging and order scenarios too. Before rollback verify older readers and writers with a synthetic document containing the new appearance fields.
+
+### V6 catalog rollout
+
+Recheck the migration number against all pending changes before integration. Verify the two listing prices with the owner. Rehearse the upgrade from V5 on a disposable database and check 17 listings, including CRUMB and LAKE, with matching API and UI revisions. Verify the buyer preview and owner editor before accepting purchases.
+
+Use the tested compatibility release `cbaa986` for rollback from `e4ef8f7` and leave V6 installed. The V5 API at `18bdf33` maps every listing through `Catalog.valueOf`, including inactive listings. It cannot read either new ID. An image-only rollback to that API after V6 can break catalog reads. Before release, prepare and test a fallback that understands both IDs and preserves any purchases. Keep a verified pre-upgrade backup and reconcile later writes before considering any restore.

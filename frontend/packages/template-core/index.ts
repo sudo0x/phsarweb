@@ -19,5 +19,9 @@ export interface Manifest {
     editor: "managed" | "menu" | "schedule" | "services" | "projects";
     orders: boolean;
   };
+  ending?: () => Promise<{
+    default: Component<TemplateProps & { preview: boolean }>;
+  }>;
+  basketShortcut?: boolean;
   load: () => Promise<{ default: Component<TemplateProps> }>;
 }

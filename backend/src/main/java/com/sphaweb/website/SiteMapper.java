@@ -25,13 +25,13 @@ final class SiteMapper {
   }
 
   static PublicView view(Site s) {
-    return new PublicView(s.slug, s.design, s.content, s.version);
+    return new PublicView(s.slug, s.design, s.content.visible(), s.version);
   }
 
   static Management management(Site s) {
     return new Management(
         s.id,
-        view(s),
+        new PublicView(s.slug, s.design, s.content, s.version),
         s.contact,
         s.status,
         s.setup,

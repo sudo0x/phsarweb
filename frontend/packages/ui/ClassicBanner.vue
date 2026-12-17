@@ -6,13 +6,20 @@ defineProps<{ c: Content }>();
   <div class="banner">
     <div>
       <slot />
-      <img v-if="c.logo" class="store-logo" :src="c.logo" alt="Logo" />
-      <h1>{{ c.name }}</h1>
-      <p>{{ c.description }}</p>
-      <div class="mt-5">{{ c.hours }}</div>
+      <img
+        v-if="c.logo"
+        class="store-logo"
+        data-field="logo"
+        :src="c.logo"
+        alt="Logo"
+      />
+      <h1 data-field="name">{{ c.name }}</h1>
+      <p data-field="description">{{ c.description }}</p>
+      <div class="mt-5" data-field="hours">{{ c.hours }}</div>
       <a
         v-if="c.location"
         class="underline"
+        data-field="location"
         :href="
           'https://www.google.com/maps/search/?api=1&query=' +
           encodeURIComponent(c.location)
@@ -22,10 +29,16 @@ defineProps<{ c: Content }>();
         >{{ c.location }} ↗</a
       >
       <div v-if="c.telegram" class="mt-5">
-        <a :href="'https://t.me/' + c.telegram" class="btn">Telegram ↗</a>
+        <a :href="'https://t.me/' + c.telegram" class="btn"
+          >{{
+            c.layout?.find((b) => b.kind === "HERO")?.appearance?.buttonLabel ||
+            "Telegram"
+          }}
+          ↗</a
+        >
       </div>
     </div>
-    <img :src="c.cover" :alt="c.name" />
+    <img data-field="cover" :src="c.cover" :alt="c.name" />
   </div>
 </template>
 <style scoped>

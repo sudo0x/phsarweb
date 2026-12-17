@@ -30,18 +30,20 @@ public enum Catalog {
   STONE(59, 5),
   PULSE(59, 5),
   LENS(39, 3),
-  INK(39, 3);
+  INK(39, 3),
+  CRUMB(59, 5),
+  LAKE(59, 5);
 
   public boolean acceptsOrders() {
     return switch (this) {
-      case SHOP, LOTUS, KROCH, GARDEN, NOIR, DROP -> true;
+      case SHOP, LOTUS, KROCH, GARDEN, NOIR, DROP, CRUMB -> true;
       default -> false;
     };
   }
 
   boolean hasSections() {
     return switch (this) {
-      case SILK, STONE, PULSE, LENS, INK -> true;
+      case SILK, STONE, PULSE, LENS, INK, LAKE -> true;
       default -> false;
     };
   }
@@ -52,7 +54,13 @@ public enum Catalog {
       @Pattern(regexp = "(https://[^\\s]+|/images/[a-z]+[.]jpg|/api/public/images/[a-f0-9-]{36})")
           @NotNull
           @Size(max = 500)
-          String image) {}
+          String image,
+      Boolean hidden,
+      Boolean featured) {
+    public Section(String title, String text, String image) {
+      this(title, text, image, null, null);
+    }
+  }
 
   public record Product(
       @NotNull UUID id,
@@ -64,7 +72,20 @@ public enum Catalog {
           @Size(max = 500)
           String image,
       boolean available,
-      @Min(0) @Max(1000000) Integer stock) {}
+      @Min(0) @Max(1000000) Integer stock,
+      Boolean hidden,
+      Boolean featured) {
+    public Product(UUID id, String name, String category, BigDecimal price, String image,
+        boolean available, Integer stock) {
+      this(id, name, category, price, image, available, stock, null, null);
+    }
+
+    public boolean orderable() {
+      return available && !Boolean.TRUE.equals(hidden);
+    }
+  }
+
+  public enum Theme { FOREST, CLAY, INDIGO }
 
   public record Content(
       @NotBlank @Size(max = 90) String name,
@@ -79,7 +100,29 @@ public enum Catalog {
           String cover,
       @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
       @NotNull @Size(max = 100) List<@NotNull @Valid Product> products,
-      @Size(max = 32) List<@NotNull @Valid Section> sections) {
+      @Size(max = 32) List<@NotNull @Valid Section> sections,
+      @Size(max = 24) List<@NotNull @Valid PageBlock> layout,
+      Theme theme) {
+    public Content(String name, String description, String location, String hours,
+        String telegram, String color, String cover, String logo, List<Product> products,
+        List<Section> sections, List<PageBlock> layout) {
+      this(name, description, location, hours, telegram, color, cover, logo, products, sections, layout, null);
+    }
+
+    public Content(String name, String description, String location, String hours,
+        String telegram, String color, String cover, String logo, List<Product> products,
+        List<Section> sections) {
+      this(name, description, location, hours, telegram, color, cover, logo, products, sections, null);
+    }
+
+    public Content visible() {
+      return new Content(
+          name, description, location, hours, telegram, color, cover, logo,
+          products.stream().filter(p -> !Boolean.TRUE.equals(p.hidden())).toList(),
+          sections.stream().filter(s -> !Boolean.TRUE.equals(s.hidden())).toList(),
+          layout == null ? null : layout.stream().filter(b -> !Boolean.TRUE.equals(b.hidden())).toList(), theme);
+    }
+
     public Content {
       // V1 and V2 site JSON predate editable sections.
       if (sections == null) sections = List.of();
@@ -155,6 +198,9 @@ public enum Catalog {
   }
 
   public void validate(Content content) {
+    if (this == WEDDING && content.theme() != null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+    PageBlock.validate(this, content.layout());
     var products = content.products();
     if (((this == WEDDING || hasSections()) && !products.isEmpty())
         || (!hasSections() && !content.sections().isEmpty())

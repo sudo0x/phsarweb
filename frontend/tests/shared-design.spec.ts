@@ -40,6 +40,7 @@ test("three restaurants share Lotus but keep independent storefronts, stock and 
   });
   const buyer = visitor.request;
   const owners: APIRequestContext[] = [];
+  const passwords: string[] = [];
   const batch = randomUUID().slice(0, 8);
   const products = ["Fish amok", "Beef lok lak", "Khmer noodles"];
   const names = ["Lotus Kitchen", "Mekong Table", "Kampot Garden"];
@@ -59,6 +60,7 @@ test("three restaurants share Lotus but keep independent storefronts, stock and 
     });
     for (const [i, slug] of slugs.entries()) {
       const password = randomUUID();
+      passwords.push(password);
       const owner = await playwright.request.newContext({ baseURL });
       owners.push(owner);
       const receipt = await write(buyer, "/api/public/purchases", {
@@ -161,6 +163,40 @@ test("three restaurants share Lotus but keep independent storefronts, stock and 
       expect(live.content.products[0].price).toBe(i === 0 ? 12 : i + 3);
       expect(live.content.products[0].stock).toBe(i === 0 ? 4 : i + 5);
     }
+
+    await write(buyer, "/api/login", {
+      username: slugs[0],
+      password: passwords[0],
+    });
+    await page.goto("/dashboard");
+    await page.getByText("Link another website").click();
+    await page.getByLabel("Other website username").fill(slugs[1]!);
+    await page.getByLabel("Other website password").fill(passwords[1]!);
+    await page.getByRole("button", { name: "Link website" }).click();
+    await expect(page.locator(".metrics")).toHaveCount(2);
+    for (const width of [375, 1280]) {
+      await page.setViewportSize({ width, height: 840 });
+      await expect(page.getByText("Linked · " + slugs[1])).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth))
+        .toBeLessThanOrEqual(width);
+    }
+    const linked = (await (await first.get("/api/manage/sites")).json())
+      .find((record: { site: { slug: string } }) => record.site.slug === slugs[1]);
+    linked.site.content.hours = "Weekdays";
+    await write(first, "/api/manage/sites/" + slugs[1], {
+      content: linked.site.content, version: linked.version,
+    }, "PUT");
+    const detailPath = "/api/manage/sites/" + slugs[1] + "/detail";
+    expect((await first.get(detailPath)).status()).toBe(200);
+    expect((await owners[2]!.get(detailPath)).status()).toBe(404);
+    const orderPath = "/api/manage/" + slugs[1] + "/orders";
+    expect((await owners[2]!.get(orderPath + "/page")).status()).toBe(404);
+    const [order] = await (await first.get(orderPath)).json();
+    await write(first, orderPath + "/" + order.id + "?action=ACCEPTED", {});
+    expect((await (await owners[1]!.get(orderPath)).json())[0].status).toBe("ACCEPTED");
+    expect((await owners[2]!.get(orderPath)).status()).toBe(404);
+    expect((await first.get("/api/manage/" + slugs[2] + "/stats")).status()).toBe(404);
+    expect(await (await owners[1]!.get("/api/manage/sites")).json()).toHaveLength(1);
   } finally {
     await Promise.all([...owners, staff].map((api) => api.dispose()));
     await visitor.close();

@@ -7,17 +7,12 @@ const kind = computed(() => family(r.site.design));
 const menu = computed(() => hasMenu(r.site.design));
 const emit = defineEmits<{ refresh: [] }>();
 const session = useSessionStore();
-const { t, title } = useMarket();
+const { t } = useMarket();
 const { busy, error, run } = useTask();
 const uploading = ref(0);
 const saved = useState("saved-" + r.id, () => "");
 const tab = useState("section-" + r.id, () => "edit");
-const stats = ref({ week: 0, total: 0 });
-const preview = ref(false);
-onMounted(async () => {
-  if (!session.staff)
-    stats.value = await $fetch("/api/manage/" + r.site.slug + "/stats");
-});
+const opened = ref(false);
 const refCode = ref(r.paymentRef || ""),
   chat = ref(r.chat || "");
 const next = {
@@ -45,9 +40,21 @@ function change(status: string) {
     emit("refresh");
   });
 }
-const c = ref(
-  JSON.parse(JSON.stringify(r.site.content)) as typeof r.site.content,
-);
+const {
+  c,
+  history,
+  past,
+  future,
+  dirty,
+  recovered,
+  stale,
+  failed,
+  clearDraft,
+} = useBuilder(r);
+const opener = ref<HTMLButtonElement>();
+onMounted(() => {
+  if (saved.value) opener.value?.focus({ preventScroll: true });
+});
 function save() {
   run(async () => {
     saved.value = "";
@@ -56,30 +63,15 @@ function save() {
       { content: c.value, version: r.version },
       "PUT",
     );
+    opened.value = false;
+    clearDraft();
     saved.value = t("បានរក្សាទុក", "Website saved");
     emit("refresh");
   });
 }
-// Private HTTP origins support getRandomValues but may lack randomUUID.
-function productId() {
-  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
-  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join(
-    "",
-  );
-  return [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    hex.slice(12, 16),
-    hex.slice(16, 20),
-    hex.slice(20),
-  ].join("-");
-}
 function add() {
   c.value.products.push({
-    id: productId(),
+    id: builderId(),
     name: "",
     price: 1,
     image: c.value.cover,
@@ -89,51 +81,23 @@ function add() {
 }
 </script>
 <template>
-  <div v-if="!session.staff" class="metrics">
-    <div>
-      <span>{{ t("ចំនួនមើល ៧ ថ្ងៃ", "Page views · 7 days") }}</span><b>{{
-        stats.week
-      }}</b>
-    </div>
-    <div>
-      <span>{{ t("ចំនួនមើលសរុប", "Total page views") }}</span><b>{{
-        stats.total
-      }}</b>
-    </div>
-    <div>
-      <span>{{ menu ? t("ផលិតផល", "Items") : t("ផ្នែក", "Sections") }}</span><b>{{
-        menu ? c.products.length : c.sections.length
-      }}</b>
-    </div>
-    <div v-if="menu">
-      <span>{{ t("អស់ស្តុក", "Unavailable") }}</span><b>{{
-        c.products.filter((p) => !p.available || p.stock === 0).length
-      }}</b>
-    </div>
-  </div>
-  <section class="panel editor">
-    <p v-if="saved" role="status" class="text-green-700">{{ saved }}</p>
-    <div>
-      <h3>{{ r.site.content.name }} · {{ r.status }}</h3>
-      <p>
-        {{ title(r.site.design) }} · /sites/{{ r.site.slug }} · ${{ r.setup }} +
-        ${{ r.monthly }}/{{ t("ខែ", "mo") }}
-      </p>
-      <p>
-        {{ r.contact }}
-        {{ r.renewal ? " · " + t("បន្តសេវា", "Renewal") + " " + r.renewal : "" }}
-      </p>
-    </div>
-    <div class="flex flex-wrap gap-3">
-      <NuxtLink class="btn small secondary" :to="'/preview/' + r.id">{{
-        t("ពិនិត្យឯកជន", "Private review")
-      }}</NuxtLink><NuxtLink
-        v-if="r.status === 'LIVE'"
-        class="btn small"
-        :to="'/sites/' + r.site.slug"
-        >{{ t("មើលគេហទំព័រ", "View website") }}</NuxtLink
+  <section class="panel editor" :class="{ 'owner-site': !session.staff }">
+    <p v-if="saved && !dirty" role="status" class="text-green-700">
+      {{ saved }}
+    </p>
+
+    <SiteOverview :record="r">
+      <button
+        v-if="
+          tab === 'edit' && ['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)
+        "
+        ref="opener"
+        class="btn small open-studio"
+        @click="opened = true"
       >
-    </div>
+        <UIcon name="i-lucide-pencil" />{{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
+      </button>
+    </SiteOverview>
     <form
       v-if="session.staff && (r.status !== 'DRAFT' || orders)"
       class="grid gap-3"
@@ -175,15 +139,70 @@ function add() {
         {{ t("ការបញ្ជាទិញ", "Orders") }}
       </button>
     </div>
-    <details
-      v-show="tab === 'edit'"
-      v-if="['DRAFT', 'APPROVED', 'LIVE'].includes(r.status)"
-      :open="!session.staff"
+    <VisualBuilder
+      v-if="opened"
+      :site="{ ...r.site, content: c }"
+      :busy="busy"
+      :uploading="uploading"
+      :live="r.status === 'LIVE'"
+      :error="error"
+      @loading="uploading += $event"
+      @close="opened = false"
+      @save="save"
     >
-      <summary class="cursor-pointer font-bold">
-        {{ t("កែព័ត៌មានគេហទំព័រ", "Edit website") }}
-      </summary>
-      <form class="grid gap-4 mt-4" @input="saved = ''" @submit.prevent="save">
+      <template #history>
+        <button
+          type="button"
+          :disabled="busy || uploading > 0 || !past.length"
+          @click="history(false)"
+        >
+          ↶ {{ t("មិនធ្វើវិញ", "Undo") }}
+        </button>
+        <button
+          type="button"
+          :disabled="busy || uploading > 0 || !future.length"
+          @click="history(true)"
+        >
+          ↷ {{ t("ធ្វើឡើងវិញ", "Redo") }}
+        </button>
+      </template>
+      <template #discard>
+        <button
+          type="button"
+          v-if="dirty"
+          class="btn secondary small"
+          :disabled="busy || uploading > 0"
+          @click="c = JSON.parse(JSON.stringify(r.site.content))"
+        >
+          {{ t("បោះបង់ការកែប្រែ", "Discard changes") }}
+        </button>
+      </template>
+      <template #status>
+        <p role="status" v-if="busy">{{ t("កំពុងរក្សាទុក…", "Saving…") }}</p>
+        <p role="status" v-else-if="!dirty && !stale && !failed">
+          {{ t("បានរក្សាទុក", "Saved") }}
+        </p>
+        <p role="status" v-else>
+          <strong v-if="dirty"
+            >{{ t("មិនទាន់រក្សាទុក", "Unsaved changes") }} ·
+          </strong>
+          <template v-if="failed">{{
+            t("មិនអាចរក្សាទុកដោយស្វ័យប្រវត្តិ", "Tab autosave unavailable")
+          }}</template>
+          <template v-else-if="stale">{{
+            t(
+              "គេហទំព័របានផ្លាស់ប្តូរ។ មិនបានស្ដារគំរូចាស់ទេ។",
+              "Site changed. Older tab draft was not restored.",
+            )
+          }}</template>
+          <template v-else-if="dirty">{{
+            recovered
+              ? t("បានស្ដារគំរូក្នុងផ្ទាំងនេះ", "Draft restored in this tab")
+              : t("រក្សាទុកតែក្នុងផ្ទាំងនេះ", "Autosaved in this tab only")
+          }}</template>
+        </p>
+      </template>
+      <template #hero>
         <PhotoField
           v-model="c.logo"
           :slug="r.site.slug"
@@ -205,6 +224,18 @@ function add() {
           >{{ t("ការពិពណ៌នា", "Description")
           }}<textarea v-model="c.description" maxlength="500" />
         </label>
+        <small v-if="r.site.design === 'CRUMB'">{{
+          t(
+            "បន្ទាត់ទីមួយសម្រាប់គម្រប។ បន្ទាត់បន្ទាប់សម្រាប់រឿងរ៉ាវហាង។",
+            "Use the first line for the cover and the rest for your bakery story.",
+          )
+        }}</small>
+        <small v-if="r.site.design === 'LAKE'">{{
+          t(
+            "បន្ទាត់ទីមួយសម្រាប់គម្រប។ សរសេរបរិក្ខារមួយក្នុងមួយបន្ទាត់បន្ទាប់។",
+            "Use the first line for the cover, then one amenity per line. Add Telegram for guest inquiries.",
+          )
+        }}</small>
         <label
           >{{ t("ទីតាំង", "Location")
           }}<input v-model="c.location" maxlength="100"
@@ -221,11 +252,15 @@ function add() {
         <label
           >{{ t("ពណ៌", "Brand color") }}<input v-model="c.color" type="color"
         /></label>
+      </template>
+      <template #menu>
         <template v-if="menu">
-          <div
-            v-for="(p, i) in c.products"
-            :key="p.id"
-            class="grid gap-3 rounded-xl bg-gray-50 p-4"
+          <BuilderList
+            :items="c.products"
+            :limit="100"
+            :copy="(item) => ({ ...item, id: builderId() })"
+            :locked="uploading > 0"
+            v-slot="{ entry: p }"
           >
             <label
               >{{ t("ឈ្មោះផលិតផល", "Item name")
@@ -271,52 +306,53 @@ function add() {
               ><input v-model="p.available" type="checkbox" />
               {{ t("មានក្នុងស្តុក", "Available") }}</label
             >
-            <button
-              type="button"
-              class="error"
-              :disabled="uploading > 0"
-              @click="c.products.splice(i, 1)"
-            >
-              {{ t("ដកចេញ", "Remove") }}
-            </button>
-          </div>
-          <button type="button" class="btn secondary" @click="add">
+          </BuilderList>
+          <button
+            v-if="c.products.length < 100"
+            type="button"
+            class="btn secondary"
+            @click="add"
+          >
             + {{ t("បន្ថែមផលិតផល", "Add item") }}
           </button></template
         >
+      </template>
+      <template #stories>
         <SectionEditor
           v-if="!menu && editor(r.site.design) !== 'managed'"
           v-model="c.sections"
+          :locked="uploading > 0"
           :cover="c.cover"
           :slug="r.site.slug"
           :design="r.site.design"
           @loading="uploading += $event"
         />
-        <button type="button" class="btn secondary" @click="preview = !preview">
-          {{
-            preview
-              ? t("បិទ", "Close preview")
-              : t("មើលមុនរក្សាទុក", "Preview unsaved changes")
-          }}
-        </button>
-        <button class="btn" :disabled="busy || uploading > 0">
-          {{
-            r.status === "LIVE"
-              ? t("រក្សាទុក និងបង្ហាញ", "Save live changes")
-              : t("រក្សាទុកគំរូ", "Save draft")
-          }}
-        </button>
-      </form>
-    </details>
-    <div v-if="preview && tab === 'edit'" class="preview-frame">
-      <Storefront :site="{ ...r.site, content: c }" demo />
-    </div>
+      </template>
+    </VisualBuilder>
     <p v-if="error" class="error">{{ error }}</p>
     <OrderList
-      v-show="tab === 'orders' || r.status === 'SUSPENDED'"
       @stock="emit('refresh')"
-      v-if="orders && ['LIVE', 'SUSPENDED'].includes(r.status)"
+      v-if="
+        orders &&
+        (r.status === 'SUSPENDED' || (r.status === 'LIVE' && tab === 'orders'))
+      "
       :slug="r.site.slug"
     />
   </section>
 </template>
+
+<style scoped>
+.workspace .editor.owner-site {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(16px, 2vw, 28px);
+  gap: 24px;
+  margin: 0 0 24px;
+  box-shadow: 0 4px 16px #19144206;
+}
+@media (max-width: 760px) {
+  .workspace .editor.owner-site {
+    gap: 12px;
+  }
+}
+</style>

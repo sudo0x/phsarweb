@@ -30,14 +30,13 @@ class ImageService {
 
   Photo read(UUID id, UUID review, Principal user) {
     var site = sites.findById(images.owner(id)).orElseThrow(SiteAccess::missing);
-    boolean editor =
-        user != null && (site.slug.equals(user.getName()) || "staff".equals(user.getName()));
+    boolean editor = SiteAccess.manages(sites, site.slug, user);
     boolean preview =
         site.id.equals(review)
             && (site.status == Site.Status.DRAFT || site.status == Site.Status.APPROVED);
     if (!editor
         && (!(preview || site.status == Site.Status.LIVE)
-            || !references(site.content).contains(PREFIX + id))) throw SiteAccess.missing();
+            || !references(site.content.visible()).contains(PREFIX + id))) throw SiteAccess.missing();
 
     return images.load(id);
   }

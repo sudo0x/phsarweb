@@ -42,7 +42,21 @@ for (const locale of ["en", "km"]) {
           username = "";
           return route.fulfill({ status: 204 });
         }
-        if (path === "/api/manage/sites" && hold) await pending;
+        if (hold && ["/api/manage/sites", "/api/staff/sites"].includes(path))
+          await pending;
+        if (path === "/api/staff/sites")
+          return route.fulfill({
+            json: { items: [], page: 0, size: 10, hasNext: false },
+          });
+        if (path === "/api/staff/sites/totals")
+          return route.fulfill({
+            json: {
+              verifiedSetup: 0,
+              liveMonthly: 0,
+              liveSites: 0,
+              pendingSites: 0,
+            },
+          });
         return route.fulfill({ json: [] });
       });
       await page.goto("/dashboard");
@@ -84,7 +98,7 @@ for (const locale of ["en", "km"]) {
       await expect(page.locator(".top .btn")).toHaveCSS("transform", "none");
       await expect(page.locator(".signin")).toBeVisible();
       release();
-      await expect(page.locator(".signin button")).toBeEnabled();
+      await expect(page.locator(".signin button[type=submit]")).toBeEnabled();
       await expect(page.locator(".workspace-title")).toHaveCount(0);
       for (const width of [320, 375]) {
         await page.setViewportSize({ width, height: 800 });

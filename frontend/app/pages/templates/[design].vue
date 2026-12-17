@@ -16,6 +16,7 @@ useHead({ title: title(offer.design) + " · PhsarWeb" });
       </div>
       <div>
         <span class="eyebrow">{{ category(offer.design) }}</span>
+        <PremiumLabel :design="offer.design" />
         <h1>{{ title(offer.design) }}</h1>
         <h3>${{ offer.setup }} · {{ t("ថ្លៃរៀបចំ", "Setup") }}</h3>
         <p>

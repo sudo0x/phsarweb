@@ -21,12 +21,13 @@ final class Inventory {
                 p -> {
                   Integer count = quantities.remove(p.id());
                   if (count == null) return p;
-                  if (direction < 0 && !p.available()) throw conflict();
+                  if (direction < 0 && !p.orderable()) throw conflict();
                   if (p.stock() == null) return p;
                   int stock = p.stock() + direction * count;
                   if (stock < 0 || stock > 1000000) throw conflict();
                   return new Catalog.Product(
-                      p.id(), p.name(), p.category(), p.price(), p.image(), p.available(), stock);
+                      p.id(), p.name(), p.category(), p.price(), p.image(), p.available(), stock,
+                      p.hidden(), p.featured());
                 })
             .toList();
     if (direction < 0 && !quantities.isEmpty()) throw conflict();

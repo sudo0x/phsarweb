@@ -16,34 +16,47 @@ export function useMarket() {
     })[family(d)];
   const title = (d: Design) => designs[d].name;
   const features = (d: Design) =>
-    designs[d].features.editor === "managed"
-      ? t("ធៀបអញ្ជើញ · ទីតាំង · យើងជួយកែជូន", "Invitation · Map · Managed for you")
-      : {
-          cafe: t(
-            "ម៉ឺនុយឌីជីថល · កែតម្លៃដោយខ្លួនឯង",
-            "Digital menu · Edit prices yourself",
-          ),
-          restaurant: t(
-            "ម៉ឺនុយ · កន្ត្រក · គ្រប់គ្រងការបញ្ជាទិញ",
-            "Menu · Cart · Manage orders",
-          ),
-          fashion: t(
-            "កាតាឡុក · កន្ត្រក · គ្រប់គ្រងស្តុក",
-            "Catalog · Cart · Inventory",
-          ),
-          wedding: t(
-            "ធៀបអញ្ជើញ · កម្មវិធី · កែដោយខ្លួនឯង",
-            "Invitation · Schedule · Edit it yourself",
-          ),
-          company: t(
-            "អំពីយើង · សេវាកម្ម · ទំនាក់ទំនង",
-            "Company profile · Services · Contact",
-          ),
-          portfolio: t(
-            "ស្នាដៃ · ព័ត៌មានលម្អិត · ទំនាក់ទំនង",
-            "Project gallery · Captions · Contact",
-          ),
-        }[family(d)];
+    d === "LAKE"
+      ? t(
+          "កម្រងរូបភាព · បរិក្ខារ · សាកសួរបន្ទប់",
+          "Guesthouse gallery · Amenities · Stay inquiries",
+        )
+      : d === "CRUMB"
+        ? t(
+            "នំពិសេស · កន្ត្រក · គ្រប់គ្រងការបញ្ជាទិញ",
+            "Bakery specials · Cart · Manage orders",
+          )
+        : designs[d].features.editor === "managed"
+          ? t(
+              "ធៀបអញ្ជើញ · ទីតាំង · យើងជួយកែជូន",
+              "Invitation · Map · Managed for you",
+            )
+          : {
+              cafe: t(
+                "ម៉ឺនុយឌីជីថល · កែតម្លៃដោយខ្លួនឯង",
+                "Digital menu · Edit prices yourself",
+              ),
+              restaurant: t(
+                "ម៉ឺនុយ · កន្ត្រក · គ្រប់គ្រងការបញ្ជាទិញ",
+                "Menu · Cart · Manage orders",
+              ),
+              fashion: t(
+                "កាតាឡុក · កន្ត្រក · គ្រប់គ្រងស្តុក",
+                "Catalog · Cart · Inventory",
+              ),
+              wedding: t(
+                "ធៀបអញ្ជើញ · កម្មវិធី · កែដោយខ្លួនឯង",
+                "Invitation · Schedule · Edit it yourself",
+              ),
+              company: t(
+                "អំពីយើង · សេវាកម្ម · ទំនាក់ទំនង",
+                "Company profile · Services · Contact",
+              ),
+              portfolio: t(
+                "ស្នាដៃ · ព័ត៌មានលម្អិត · ទំនាក់ទំនង",
+                "Project gallery · Captions · Contact",
+              ),
+            }[family(d)];
   return { t, locale, category, title, features };
 }
 export function useCatalog() {

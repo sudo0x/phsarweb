@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { designKeys, family } from "~/designs";
-import type { RecordView, Listing, Activity, Inquiry, Design } from "~/types";
-const props = defineProps<{ sites: RecordView[]; refreshing: boolean }>();
-const emit = defineEmits<{ refresh: [] }>();
-const { title, category } = useMarket();
+import type {
+  DirectoryEntry,
+  SiteTotals,
+  RecordView,
+  Listing,
+  Activity,
+  Inquiry,
+  Design,
+} from "~/types";
+const { t, title, category } = useMarket();
 const { run, busy, error } = useTask();
 const tabs = [
   ["Overview", "i-lucide-layout-dashboard"],
@@ -17,65 +23,79 @@ const tabs = [
   ["Activity", "i-lucide-history"],
 ] as const;
 type Tab = (typeof tabs)[number][0];
-const page = ref<Tab>("Overview"),
-  query = ref(""),
-  filter = ref(""),
-  opened = ref("");
+const page = ref<Tab>("Overview");
+const opened = ref("");
+const selected = shallowRef<RecordView>();
+const totals = ref<SiteTotals>();
+const detailError = ref("");
+const opening = ref(false);
+let revision = 0;
+async function openSite(slug: string) {
+  const current = ++revision;
+  if (slug !== opened.value) selected.value = undefined;
+  opened.value = slug;
+  detailError.value = "";
+  opening.value = !!slug;
+  if (!slug) return;
+  try {
+    const detail = await $fetch<RecordView>(
+      "/api/manage/sites/" + slug + "/detail",
+    );
+    if (revision === current) selected.value = detail;
+  } catch {
+    if (revision === current)
+      detailError.value = t(
+        "មិនអាចផ្ទុកគេហទំព័របានទេ។",
+        "Could not load this website. Please refresh.",
+      );
+  } finally {
+    if (revision === current) opening.value = false;
+  }
+}
+const search = reactive({ page: 0, query: "", status: "" });
+const { result, loading, failure, reload, toolbar, changePage } =
+  usePagedList<DirectoryEntry>(
+    "/api/staff/sites",
+    () => ({
+      scope:
+        page.value === "Overview"
+          ? "ATTENTION"
+          : page.value === "Subscriptions"
+            ? "SUBSCRIPTIONS"
+            : "ALL",
+      designs: search.query.trim()
+        ? designKeys
+            .filter((d) =>
+              title(d)
+                .toLowerCase()
+                .includes(search.query.trim().toLowerCase()),
+            )
+            .join(",") || undefined
+        : undefined,
+    }),
+    search,
+  );
 const listings = ref<Listing[]>([]),
   events = ref<Activity[]>([]),
   inbox = ref<Inquiry[]>([]);
-const selected = computed(() => props.sites.find((s) => s.id === opened.value));
-const live = computed(() => props.sites.filter((s) => s.status === "LIVE"));
-const paid = computed(() => props.sites.filter((s) => s.paymentRef));
 const today = () =>
   new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Phnom_Penh" }).format(
     new Date(),
   );
-const overdue = (s: RecordView) => !!s.renewal && s.renewal <= today();
-const metrics = computed(
-  () =>
+const overdue = (s: DirectoryEntry) => !!s.renewal && s.renewal <= today();
+const metrics = computed(() => {
+  const all = totals.value;
+  return [
+    ["Verified setup fees", all ? "$" + all.verifiedSetup : "…", "Payments"],
     [
-      [
-        "Verified setup fees",
-        "$" + paid.value.reduce((sum, s) => sum + s.setup, 0),
-        "Payments",
-      ],
-      [
-        "Monthly fees · live sites",
-        "$" + live.value.reduce((sum, s) => sum + s.monthly, 0),
-        "Subscriptions",
-      ],
-      ["Live websites", live.value.length, "Websites"],
-      [
-        "Awaiting payment",
-        props.sites.filter((s) => s.status === "PENDING").length,
-        "Payments",
-      ],
-    ] as const,
-);
-const rows = computed(() =>
-  props.sites.filter((s) => {
-    if (
-      page.value === "Overview" &&
-      !["PENDING", "DRAFT", "APPROVED"].includes(s.status) &&
-      !overdue(s)
-    )
-      return false;
-    if (page.value === "Subscriptions" && !s.renewal) return false;
-    if (filter.value && s.status !== filter.value) return false;
-    return [
-      s.site.slug,
-      s.contact,
-      s.site.content.name,
-      s.paymentRef,
-      s.domain,
-      title(s.site.design),
-    ]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.value.trim().toLowerCase());
-  }),
-);
+      "Monthly fees · live sites",
+      all ? "$" + all.liveMonthly : "…",
+      "Subscriptions",
+    ],
+    ["Live websites", all?.liveSites ?? "…", "Websites"],
+    ["Awaiting payment", all?.pendingSites ?? "…", "Payments"],
+  ] as const;
+});
 const saved = ref("");
 const unlisted = ref<Design[]>([]);
 function remember(offers: Listing[]) {
@@ -83,11 +103,13 @@ function remember(offers: Listing[]) {
 }
 function load() {
   return run(async () => {
-    const [offers, history, messages] = await Promise.all([
+    const [offers, history, messages, summary] = await Promise.all([
       $fetch<Listing[]>("/api/staff/templates"),
       $fetch<Activity[]>("/api/staff/activity"),
       $fetch<Inquiry[]>("/api/staff/inquiries"),
+      $fetch<SiteTotals>("/api/staff/sites/totals"),
     ]);
+    totals.value = summary;
     listings.value = offers;
     remember(offers);
     events.value = history;
@@ -97,15 +119,15 @@ function load() {
 onMounted(load);
 function navigate(tab: Tab) {
   page.value = tab;
-  opened.value = "";
-  query.value = "";
-  filter.value = "";
+  void openSite("");
+  Object.assign(search, { page: 0, query: "", status: "" });
   saved.value = "";
-  refresh();
+  void nextTick(refresh);
 }
 function refresh() {
   void load();
-  emit("refresh");
+  if (opened.value) void openSite(opened.value);
+  if (!["Inbox", "Activity", "Templates"].includes(page.value)) void reload();
 }
 const designs = designKeys;
 const missing = computed(() =>
@@ -177,7 +199,7 @@ const format = (date: string) =>
     <div class="min-w-0">
       <div class="workspace-title">
         <h2>{{ page }}</h2>
-        <RefreshButton :busy="busy || refreshing" @click="refresh" />
+        <RefreshButton :busy="busy || loading || opening" @click="refresh" />
       </div>
       <p v-if="error" class="error">{{ error }}</p>
       <div v-if="page === 'Overview'" class="metrics">
@@ -274,18 +296,24 @@ const format = (date: string) =>
           </button>
         </div></template
       >
-      <template v-else-if="selected">
-        <button class="my-4" @click="opened = ''">← All results</button>
-        <SiteManager
-          :record="selected"
-          :key="selected.id + selected.version"
-          @refresh="emit('refresh')"
-        />
-        <StaffSettings
-          :key="'settings' + selected.id + selected.version"
-          :record="selected"
-          @refresh="emit('refresh')"
-        />
+      <template v-else-if="opened">
+        <button class="my-4" @click="openSite('')">
+          ← {{ t("លទ្ធផលទាំងអស់", "All results") }}
+        </button>
+        <p v-if="opening" role="status">{{ t("កំពុងផ្ទុក…", "Loading…") }}</p>
+        <p v-if="detailError" class="error" role="alert">{{ detailError }}</p>
+        <template v-if="selected">
+          <SiteManager
+            :record="selected"
+            :key="selected.id + selected.version"
+            @refresh="refresh"
+          />
+          <StaffSettings
+            :key="'settings' + selected.id + selected.version"
+            :record="selected"
+            @refresh="refresh"
+          />
+        </template>
       </template>
       <template v-else>
         <h3 v-if="page === 'Overview'">Needs attention</h3>
@@ -295,15 +323,23 @@ const format = (date: string) =>
         <p v-if="page === 'Subscriptions'">
           Dates due today or earlier are highlighted. Renewals are manual.
         </p>
-        <div class="toolbar">
+        <div ref="toolbar" class="toolbar scroll-mt-24">
           <input
-            v-model="query"
+            v-model="search.query"
             type="search"
-            placeholder="Search name, contact, domain or payment"
-            aria-label="Search sites"
+            :placeholder="
+              t(
+                'ស្វែងរកឈ្មោះ ទំនាក់ទំនង ឬដែន',
+                'Search name, contact, domain or payment',
+              )
+            "
+            :aria-label="t('ស្វែងរកគេហទំព័រ', 'Search sites')"
           />
-          <select v-model="filter" aria-label="Filter by status">
-            <option value="">All statuses</option>
+          <select
+            v-model="search.status"
+            :aria-label="t('ត្រងតាមស្ថានភាព', 'Filter by status')"
+          >
+            <option value="">{{ t("គ្រប់ស្ថានភាព", "All statuses") }}</option>
             <option
               v-for="status in [
                 'PENDING',
@@ -318,50 +354,66 @@ const format = (date: string) =>
             </option>
           </select>
         </div>
-        <div class="panel directory">
-          <button
-            class="entry"
-            v-for="s in rows"
-            :key="s.id"
-            @click="opened = s.id"
-          >
-            <span
-              ><b>{{ s.site.content.name }}</b
-              ><small
-                >/{{ s.site.slug }} · {{ title(s.site.design) }}</small
-              ></span
+        <p v-if="loading" role="status">{{ t("កំពុងផ្ទុក…", "Loading…") }}</p>
+        <p v-else-if="failure" class="error" role="alert">{{ failure }}</p>
+        <template v-else-if="result">
+          <div class="panel directory">
+            <button
+              class="entry"
+              v-for="s in result.items"
+              :key="s.id"
+              @click="openSite(s.slug)"
             >
-            <span v-if="page === 'Payments'"
-              >${{ s.setup }} · {{ s.paymentRef || "Unverified" }}</span
-            >
-            <span v-else-if="page === 'Domains'">{{
-              s.domain || "Assign domain"
-            }}</span>
-            <span
-              v-else-if="
-                page === 'Subscriptions' || (overdue(s) && page === 'Overview')
-              "
-              :class="{ error: overdue(s) }"
-              >{{ s.renewal }} · ${{ s.monthly }}/mo</span
-            >
-            <span v-else>{{ s.contact }}</span>
-            <span :class="['badge', s.status]">{{ s.status }}</span><UIcon
-              name="i-lucide-chevron-right"
-            />
-          </button>
-          <div class="empty" v-if="!rows.length">
-            <UIcon name="i-lucide-inbox" />
-            <h3>
-              {{
-                page === "Overview" && !query && !filter
-                  ? "All caught up"
-                  : "No matching sites"
-              }}
-            </h3>
-            <p>Requests, draft reviews and renewals appear here.</p>
+              <span
+                ><b>{{ s.name }}</b
+                ><small>/{{ s.slug }} · {{ title(s.design) }}</small></span
+              >
+              <span v-if="page === 'Payments'"
+                >${{ s.setup }} · {{ s.paymentRef || "Unverified" }}</span
+              >
+              <span v-else-if="page === 'Domains'">{{
+                s.domain || "Assign domain"
+              }}</span>
+              <span
+                v-else-if="
+                  page === 'Subscriptions' ||
+                  (overdue(s) && page === 'Overview')
+                "
+                :class="{ error: overdue(s) }"
+                >{{ s.renewal }} · ${{ s.monthly }}/mo</span
+              >
+              <span v-else>{{ s.contact }}</span>
+              <span :class="['badge', s.status]">{{ s.status }}</span><UIcon
+                name="i-lucide-chevron-right"
+              />
+            </button>
+            <div class="empty" v-if="!result.items.length">
+              <UIcon name="i-lucide-inbox" />
+              <h3>
+                {{
+                  page === "Overview" && !search.query && !search.status
+                    ? t("បានពិនិត្យទាំងអស់", "All caught up")
+                    : t("គ្មានគេហទំព័រដែលត្រូវគ្នា", "No matching sites")
+                }}
+              </h3>
+              <p>
+                {{
+                  t(
+                    "សាកល្បងប្តូរពាក្យស្វែងរក ឬតម្រង។",
+                    "Try changing the search or status filter.",
+                  )
+                }}
+              </p>
+            </div>
           </div>
-        </div></template
-      >
+          <PageControls
+            :page="result.page"
+            :has-next="result.hasNext"
+            :busy="loading"
+            @change="changePage"
+          />
+        </template>
+      </template>
     </div>
   </div>
 </template>
