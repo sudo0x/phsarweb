@@ -6,7 +6,13 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-P1-19 is local on `codex/builder-v3`. The dashboard card is in `9ecaefa`, the validated appearance fields are in `2eee005` and the editor and shared storefront are in `d4838ad`. Use this branch for the next release. Both private pilot images remain at `2c47a48`, local main at `64eff18` and GitHub main at `83bed3b`. No deployment or push was performed for P1-19.
+Both private pilot images now run P1-19 at `9061205` from `codex/builder-v3`. The previous image pair `2c47a48` is retained. Local main remains `64eff18` and GitHub main remained `83bed3b`. No push occurred. This release note is a separate local documentation change.
+
+The restricted backup passed checksum verification and a full restore to a disposable PostgreSQL 16 database. Record counts and image byte totals matched. The site and ownership digests matched before and after deployment. Flyway remained at V6. Both running image tags and labels matched the release. The database, API and UI were healthy and the gateway was running on the configured private interface. All four restart policies were verified.
+
+The marketplace, dashboard and catalog returned 200 with 17 offers. Four read-only Chromium checks passed at 1440px in English and 375px in Khmer. They covered signed-out access and a synthetic browser session with a café fixture for the site card, desktop panel controls, zoom, side-by-side layout, mobile drawer, themed filters and full-width sections. No pilot login, live save or order was submitted.
+
+The dashboard card is in `9ecaefa`, the validated appearance fields are in `2eee005` and the editor and shared storefront are in `d4838ad`.
 
 The new fields are optional in V6 site JSON. No saved content was rewritten. New footers start with the site name. For a legacy heading such as “Footer”, select the section and use **Content → Use website name**. A live save still publishes immediately. Check downgrade behavior with the new fields before using older images.
 
