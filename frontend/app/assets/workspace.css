@@ -52,8 +52,10 @@
 .signin .btn {
   min-height: 48px;
 }
-#username-help {
+#username-help:lang(en) {
   text-wrap: balance;
+}
+#username-help {
   margin-top: 7px;
   font-size: 13px;
   color: var(--muted);
