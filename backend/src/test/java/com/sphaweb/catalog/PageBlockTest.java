@@ -14,6 +14,22 @@ class PageBlockTest {
   }
 
   @Test
+  void styleIsBoundedAndColumnsOnlyApplyToGrids() {
+    var style = new PageBlock.Appearance(null, null, null, null, "#abcdef", true, 2);
+    var banner = new PageBlock(UUID.randomUUID(), HERO, null, null, null, false, style);
+    assertThrows(ResponseStatusException.class, () ->
+        PageBlock.validate(Catalog.CAFE, List.of(banner, block(MENU))));
+    var menu = new PageBlock(UUID.randomUUID(), MENU, null, null, null, false, style);
+    PageBlock.validate(Catalog.CAFE, List.of(block(HERO), menu));
+    try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+      var invalid = new PageBlock.Appearance(null, null, null, null, "red;background:url(x)", true, 4);
+      var bad = new PageBlock(menu.id(), MENU, null, null, null, false, invalid);
+      assertEquals(2, factory.getValidator().validate(bad).size());
+      assertTrue(factory.getValidator().validate(menu).isEmpty());
+    }
+  }
+
+  @Test
   void coreModulesAreUniqueAndDesignScoped() {
     var hero = block(HERO);
     var menu = block(MENU);
