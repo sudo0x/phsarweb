@@ -20,6 +20,12 @@ for (const locale of ["km", "en"]) {
         body: "internal detail",
       });
     });
+    await page.setViewportSize({ width: 320, height: 800 });
+    let catalogRequests = 0;
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname === "/api/public/catalog")
+        catalogRequests++;
+    });
     await page.goto("/dashboard");
     const user = page.getByLabel(en ? "Username" : "ឈ្មោះចូលគណនី");
     const password = page.getByLabel(en ? "Password" : "ពាក្យសម្ងាត់", {
@@ -33,9 +39,24 @@ for (const locale of ["km", "en"]) {
     await expect(user).toHaveAccessibleDescription(/lotus-cafe/);
     await expect(password).toHaveAttribute("autocomplete", "current-password");
     await expect(password).toHaveAttribute("type", "password");
-    for (const width of [1440, 320]) {
+    const showcase = page.locator(".signin-showcase");
+    await expect(showcase).toHaveCount(0);
+    expect(catalogRequests).toBe(0);
+    for (const width of [1440, 1000, 999, 320]) {
       await page.setViewportSize({ width, height: 800 });
       await page.evaluate(() => document.fonts.ready.then(() => true));
+      if (width >= 1000) {
+        await expect(showcase).toContainText(
+          en ? "Manage your website" : "គ្រប់គ្រងគេហទំព័ររបស់អ្នក",
+        );
+        await expect(showcase.locator(".desktop .mini")).toBeVisible();
+        await expect(showcase.locator(".phone .mini")).toBeVisible();
+        const left = await showcase.boundingBox();
+        const right = await user.boundingBox();
+        expect(left!.x + left!.width).toBeLessThan(right!.x);
+      } else {
+        await expect(showcase).toHaveCount(0);
+      }
       await expect(submit).toBeInViewport();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -90,4 +111,19 @@ test("a failed session check can be retried without reloading", async ({
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "ព្យាយាមម្ដងទៀត" }).click();
   await expect(page.locator("[name=username]")).toBeEditable();
+});
+
+test("desktop sign-in remains available without catalog previews", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.route("**/api/public/catalog", (route) =>
+    route.fulfill({ status: 404 }),
+  );
+  const response = page.waitForResponse("**/api/public/catalog");
+  await page.goto("/dashboard");
+  await response;
+  await expect(page.locator(".signin-showcase .mini")).toHaveCount(0);
+  await expect(page.locator("[name=username]")).toBeEditable();
+  await expect(page.locator("form button[type=submit]")).toBeEnabled();
 });

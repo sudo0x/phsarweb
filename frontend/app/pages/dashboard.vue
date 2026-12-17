@@ -31,7 +31,17 @@ function loadDashboard() {
     await refresh();
   });
 }
-onMounted(loadDashboard);
+const wide = ref(false);
+onMounted(() => {
+  loadDashboard();
+  const media = window.matchMedia("(min-width: 1000px)");
+  const syncWidth = () => {
+    wide.value = media.matches;
+  };
+  syncWidth();
+  media.addEventListener("change", syncWidth);
+  onBeforeUnmount(() => media.removeEventListener("change", syncWidth));
+});
 
 function login(event: SubmitEvent) {
   const fields = new FormData(event.currentTarget as HTMLFormElement);
@@ -59,6 +69,7 @@ function login(event: SubmitEvent) {
 <template>
   <main class="workspace" :class="{ 'signin-page': !session.username }">
     <div :class="session.username ? 'wrap py-8' : 'signin-container'">
+      <SigninShowcase v-if="ready && !session.username && wide" />
       <p v-if="ready && error" class="error">{{ error }}</p>
       <div v-if="!ready" class="panel signin" role="status">
         <template v-if="error">

@@ -13,6 +13,25 @@
   max-width: 448px;
   margin: auto;
 }
+@media (min-width: 1000px) {
+  .signin-page {
+    display: grid;
+    align-items: center;
+    padding: 40px 4vw;
+    background:
+      radial-gradient(ellipse at 26% 55%, #e1d9ff, transparent 62%), #f7f8fc;
+  }
+  .signin-container {
+    width: 100%;
+  }
+  .signin-container:has(.signin-showcase) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(42vw, 448px);
+    gap: clamp(36px, 6vw, 88px);
+    align-items: center;
+    max-width: 1100px;
+  }
+}
 .workspace .signin {
   margin: 0;
   padding: clamp(18px, 5vw, 36px);
