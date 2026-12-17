@@ -1,6 +1,7 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
+test.use({ hasTouch: true });
 const baseURL = process.env.SPHA_BASE_URL!;
 async function write(
   api: APIRequestContext,
@@ -99,10 +100,86 @@ test("café owner composes the page in both viewports and publishes the reviewed
     };
     await order(["HERO", "MENU"]);
     await expect(canvas.locator(".banner h1")).toHaveText("Garden coffee");
+    const title = canvas.locator(".banner h1");
+    const input = canvas.locator(".inline-text");
+    await title.click();
+    await expect(input).toBeFocused();
+    await input.press("Home");
+    await input.press("ArrowRight");
+    await page.keyboard.insertText("!");
+    await expect(title).toHaveText("G!arden coffee");
+    await canvas.getByText("Cancel", { exact: true }).click();
+    await expect(title).toHaveText("Garden coffee");
+    await title.click();
+    await input.press("Control+a");
+    const ime = await context.newCDPSession(page);
+    await ime.send("Input.imeSetComposition", {
+      text: "កាហ្វេ",
+      selectionStart: 5,
+      selectionEnd: 5,
+    });
+    await ime.send("Input.insertText", { text: "កាហ្វេ" });
+    await ime.detach();
+    await input.press("Control+a");
+    await input.press("Control+c");
+    await input.press("End");
+    await page.keyboard.insertText(" ");
+    await input.press("Control+v");
+    await input.press("Enter");
+    await expect(title).toHaveText("កាហ្វេ កាហ្វេ");
+    await expect(title).toBeFocused();
+    await page.getByText("Undo").click();
+    await expect(title).toHaveText("Garden coffee");
+    await page.getByText("Redo").click();
+    await expect(title).toHaveText("កាហ្វេ កាហ្វេ");
+    await panel.getByText("Style", { exact: true }).click();
+    await panel.getByLabel("Typeface").selectOption("SERIF");
+    await panel.getByLabel("Text color").fill("#ffddaa");
+    await panel.getByText("Layout", { exact: true }).click();
+    await panel.getByLabel("Alignment").selectOption("CENTER");
+    await expect(title).toHaveCSS("text-align", "center");
+    await expect(title).toHaveCSS("color", "rgb(255, 221, 170)");
+    for (const [device, width] of [
+      ["Tablet", 768],
+      ["Mobile", 390],
+      ["Desktop", 1280],
+    ] as const) {
+      await page.locator(".devices").getByText(device).click();
+      await expect
+        .poll(() =>
+          title.evaluate((el) => el.ownerDocument.defaultView!.innerWidth),
+        )
+        .toBe(width);
+    }
     await canvas.locator("[data-kind=MENU] .pick").click();
     await panel.getByText("Add item").click();
     await panel.getByLabel("Item name").fill("Iced vanilla");
     await expect(canvas.locator("#catalog")).toContainText("Iced vanilla");
+    await panel.getByText("Add item").click();
+    await panel.getByLabel("Item name").last().fill("Mocha");
+    const products = canvas.locator('[data-field="product"]');
+    await products.last().click();
+    await input.fill("Mocha latte");
+    await input.press("Enter");
+    const grip = canvas.locator(".context-tools .section-grip");
+    await grip.dragTo(products.first());
+    await expect(products.first()).toHaveText("Mocha latte");
+    await grip.press("ArrowDown");
+    await expect(products.first()).toHaveText("Iced vanilla");
+    await canvas.getByLabel("Move earlier").click();
+    await expect(products.first()).toHaveText("Mocha latte");
+    await canvas.locator(".context-tools").getByText("Layout").click();
+    await panel.getByLabel("Desktop columns").selectOption("2");
+    await expect
+      .poll(() =>
+        canvas
+          .locator(".cards")
+          .evaluate(
+            (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+          ),
+      )
+      .toBe(2);
+    await canvas.getByLabel("Close", { exact: true }).click();
     await canvas
       .locator("[data-kind=HERO] .section-grip")
       .dragTo(canvas.locator("[data-kind=MENU] .section-grip"));
@@ -159,13 +236,26 @@ test("café owner composes the page in both viewports and publishes the reviewed
       type: "touchEnd",
       touchPoints: [],
     });
-    await touch.detach();
+
     await order(["HERO", "MENU", "GALLERY", "ABOUT", "ABOUT"]);
     await outline.getByLabel("Move down Hero banner").click();
     await order(["MENU", "HERO", "GALLERY", "ABOUT", "ABOUT"]);
     await outline.getByLabel("Move up Gallery").click();
     await order(["MENU", "GALLERY", "HERO", "ABOUT", "ABOUT"]);
     await outline.getByText("Done").click();
+    await touch.detach();
+    // Reopen the recovered mobile draft with Playwright's normal touch context.
+    await page.reload();
+    await open.click();
+    await expect(products.first()).toHaveText("Mocha latte");
+    await products.first().tap();
+    await expect(input).toBeFocused();
+    await input.fill("Mobile mocha");
+    await canvas.locator(".context-tools .accept").tap();
+    await expect(products.first()).toHaveText("Mobile mocha");
+    await canvas.locator(".context-tools").getByText("Style").click();
+    await expect(panel.getByLabel("Typeface")).toBeVisible();
+    await panel.getByText("Done").click();
     await expect
       .poll(() =>
         page
@@ -179,11 +269,14 @@ test("café owner composes the page in both viewports and publishes the reviewed
       "data-kind",
       "MENU",
     );
+    await expect(products.first()).toHaveText("Mobile mocha");
     await page.getByText("Save draft").click();
     await expect(page.getByText("Website saved")).toBeVisible();
+    await expect(open).toBeFocused();
     await page.reload();
     await open.click();
     await expect(canvas.locator(".ABOUT")).toContainText("Grown in Cambodia");
+    await expect(products.first()).toHaveText("Mobile mocha");
     await context.addCookies([{ name: "locale", value: "km", url: baseURL }]);
     await page.setViewportSize({ width: 320, height: 760 });
     await page.reload();
@@ -230,6 +323,15 @@ test("café owner composes the page in both viewports and publishes the reviewed
     ).toBeTruthy();
     await page.goto("/sites/" + slug);
     await expect(page.locator(".store")).toContainText("Iced vanilla");
+    await expect(page.locator(".banner h1")).toHaveText("កាហ្វេ កាហ្វេ");
+    await expect(page.locator(".banner h1")).toHaveCSS("text-align", "center");
+    await expect(page.locator(".banner h1")).toHaveCSS(
+      "color",
+      "rgb(255, 221, 170)",
+    );
+    await expect(page.locator('[data-field="product"]').first()).toHaveText(
+      "Mobile mocha",
+    );
     await expect(page.locator(".store")).not.toContainText("Staff notes");
     expect(
       await page
@@ -253,7 +355,9 @@ test("café owner composes the page in both viewports and publishes the reviewed
       );
       await expect(heading).toHaveCSS(
         "font-size",
-        await page.locator("#catalog h2").evaluate((el) => getComputedStyle(el).fontSize),
+        await page
+          .locator("#catalog h2")
+          .evaluate((el) => getComputedStyle(el).fontSize),
       );
     }
   } finally {

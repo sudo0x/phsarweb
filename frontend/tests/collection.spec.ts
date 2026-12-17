@@ -127,8 +127,18 @@ for (const design of collection) {
         await page.setViewportSize({ width: 390, height: 844 });
         await submit(page.request, "/api/login", { username: slug, password });
         await page.goto("/dashboard");
+        let firstEdit = true;
         const openEditor = async () => {
           await page.locator(".open-studio").click();
+          if (firstEdit) {
+            firstEdit = false;
+            const frame = page.frameLocator(".studio iframe");
+            const heading = frame.locator('h1[data-field="name"]');
+            await heading.click();
+            await frame.locator(".inline-text").fill("Studio " + design);
+            await frame.locator(".inline-text").press("Enter");
+            await expect(heading).toHaveText("Studio " + design);
+          }
           await page
             .locator("nav.studio-mobile")
             .getByText("Edit · Hero banner")
@@ -314,9 +324,14 @@ for (const design of collection) {
           }
         }
         await page.goto("/sites/" + slug);
+        await expect(page.locator('h1[data-field="name"]')).toHaveText(
+          "Studio " + design,
+        );
         if (extra) {
           await expect(page.locator(extra)).toContainText("Owner detail");
-          await expect(page.locator(".stage")).not.toContainText("Owner detail");
+          await expect(page.locator(".stage")).not.toContainText(
+            "Owner detail",
+          );
         }
         if (design === "LAKE") {
           await page.getByLabel("Arrival").fill("2099-04-01");

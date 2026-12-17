@@ -71,6 +71,11 @@ test("staff, buyer, owner and a shop customer", async ({ page, context }) => {
   await expect(page.locator("[name=username]")).toBeVisible();
   await login(page, id, password);
   await page.locator(".open-studio").click();
+  const shopFrame = page.frameLocator(".studio iframe");
+  await shopFrame.locator('h1[data-field="name"]').click();
+  await shopFrame.locator(".inline-text").fill("Temporary");
+  await shopFrame.locator(".inline-text").press("Escape");
+  await expect(shopFrame.locator("h1")).toHaveText("Pilot " + id);
   const upload = page.waitForResponse(
     (r) => r.url().endsWith("/images") && r.request().method() === "POST",
   );
