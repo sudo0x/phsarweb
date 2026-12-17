@@ -102,6 +102,18 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await expect(canvas.locator(".banner h1")).toHaveText("Garden coffee");
     const title = canvas.locator(".banner h1");
     const input = canvas.locator(".inline-text");
+    const store = canvas.locator(".store");
+    await panel.getByText("Theme", { exact: true }).click();
+    for (const name of ["Forest", "Clay", "Indigo"]) {
+      await panel.getByText(name, { exact: true }).click();
+      await expect(store).toHaveAttribute("data-theme", name.toUpperCase());
+    }
+    await panel.getByText("Original template").click();
+    await expect(store).not.toHaveAttribute("data-theme");
+    await page.getByText("Undo").click();
+    await expect(store).toHaveAttribute("data-theme", "INDIGO");
+    await expect(title).toHaveCSS("color", "rgb(57, 54, 133)");
+    await expect(title).toHaveCSS("font-family", /Plus Jakarta/);
     await title.click();
     await expect(input).toBeFocused();
     await input.press("Home");
@@ -137,7 +149,26 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await panel.getByLabel("Text color").fill("#ffddaa");
     await panel.getByText("Layout", { exact: true }).click();
     await panel.getByLabel("Alignment").selectOption("CENTER");
+    await expect(title).toHaveCSS("font-family", /Georgia/);
+    const device = (name: string) =>
+      panel.locator(".choices").getByText(name, { exact: true }).click();
+    await device("Mobile");
+    await panel.getByLabel("Screen text size").selectOption("SMALL");
+    await expect(title).toHaveCSS("font-size", "24px");
+    await panel.getByText("Reset this screen").click();
+    await expect(title).not.toHaveCSS("font-size", "24px");
+    await panel.getByLabel("Screen text size").selectOption("SMALL");
+    await device("Tablet");
+    await panel.getByLabel("Screen alignment").selectOption("RIGHT");
+    await panel.getByLabel("Screen spacing").selectOption("COMPACT");
+    await expect(canvas.locator(".banner")).toHaveCSS("padding-top", "12px");
+    await expect(title).toHaveCSS("text-align", "right");
+    await device("Desktop");
     await expect(title).toHaveCSS("text-align", "center");
+    await expect(canvas.locator(".banner")).not.toHaveCSS(
+      "padding-top",
+      "12px",
+    );
     await expect(title).toHaveCSS("color", "rgb(255, 221, 170)");
     for (const [device, width] of [
       ["Tablet", 768],
@@ -180,11 +211,27 @@ test("café owner composes the page in both viewports and publishes the reviewed
       )
       .toBe(2);
     await canvas.getByLabel("Close", { exact: true }).click();
+    await device("Tablet");
+    await panel.getByLabel("Screen columns").selectOption("1");
+    await expect
+      .poll(() =>
+        canvas
+          .locator(".cards")
+          .evaluate(
+            (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+          ),
+      )
+      .toBe(1);
+    await device("Desktop");
     await canvas
       .locator("[data-kind=HERO] .section-grip")
       .dragTo(canvas.locator("[data-kind=MENU] .section-grip"));
     await order(["MENU", "HERO"]);
     await outline.locator(".primary").click();
+    await expect(outline.locator(".library .miniature")).toHaveCount(6);
+    expect(
+      await outline.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
     await outline.locator(".library").getByText("About us").click();
     await panel.getByLabel("Heading").fill("Our farm");
     await panel.getByLabel("Section text").fill("Grown in Cambodia");
@@ -196,6 +243,19 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await outline.locator(".library").getByText("Gallery").click();
     await panel.getByText("Add photo").click();
     await expect(canvas.locator(".photos img")).toHaveCount(2);
+    await panel.getByText("Layout", { exact: true }).click();
+    await device("Mobile");
+    await panel.getByLabel("Screen columns").selectOption("2");
+    await expect
+      .poll(() =>
+        canvas
+          .locator(".photos")
+          .evaluate(
+            (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
+          ),
+      )
+      .toBe(2);
+    await device("Desktop");
     await outline
       .locator("[data-kind=GALLERY] .section-grip")
       .dragTo(rows.nth(2));
@@ -288,8 +348,24 @@ test("café owner composes the page in both viewports and publishes the reviewed
         )
         .toBeTruthy();
     }
+    await page.locator("nav.studio-mobile").getByText("បន្ថែមផ្នែក").tap();
+    await expect(outline.locator(".library .miniature")).toHaveCount(6);
+    expect(
+      await outline.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBeTruthy();
     const owned = await (await page.request.get(site + "/detail")).json();
     expect(owned.site.content.layout).toHaveLength(5);
+    expect(owned.site.content.theme).toBe("INDIGO");
+    const invalid = await write(
+      page.request,
+      site,
+      {
+        content: { ...owned.site.content, theme: "UNKNOWN" },
+        version: owned.version,
+      },
+      "PUT",
+    );
+    expect(invalid.status()).toBe(400);
     expect((await other.get(site + "/detail")).ok()).toBeFalsy();
     expect(
       (
@@ -304,6 +380,7 @@ test("café owner composes the page in both viewports and publishes the reviewed
     const review = "/api/public/preview/" + id;
     const state = await (await other.get(review)).json();
     expect(state.site.content.layout).toHaveLength(4);
+    expect(state.site.content.theme).toBe("INDIGO");
     expect(JSON.stringify(state)).not.toContain("Staff notes");
     expect(
       (
@@ -335,6 +412,19 @@ test("café owner composes the page in both viewports and publishes the reviewed
         .locator(".store [data-block]")
         .evaluateAll((els) => els.map((el) => el.getAttribute("data-kind"))),
     ).toEqual(["MENU", "GALLERY", "HERO", "ABOUT"]);
+    await expect(page.locator(".store")).toHaveAttribute(
+      "data-theme",
+      "INDIGO",
+    );
+    for (const width of [620, 621, 900, 901]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.locator(".banner h1")).toHaveCSS(
+        "text-align",
+        width > 620 && width <= 900 ? "right" : "center",
+      );
+      if (width === 620)
+        await expect(page.locator(".banner h1")).toHaveCSS("font-size", "24px");
+    }
     for (const width of [390, 1470]) {
       await page.setViewportSize({ width, height: 900 });
       const menu = page.locator("#catalog .cards");

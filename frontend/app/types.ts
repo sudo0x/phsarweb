@@ -2,6 +2,8 @@ import type { Design } from "./designs";
 import type * as Contracts from "@phsarweb/types";
 export type { Design } from "./designs";
 export type {
+  SiteTheme,
+  Breakpoint,
   Appearance,
   PageBlock,
   BlockKind,

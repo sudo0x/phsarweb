@@ -11,6 +11,14 @@ export const library: BlockKind[] = [
 ];
 export function usePageBlocks() {
   const { t } = useMarket();
+  const screens = computed(
+    () =>
+      [
+        { key: "desktop", width: 1280, label: t("កុំព្យូទ័រ", "Desktop") },
+        { key: "tablet", width: 768, label: t("ថេប្លេត", "Tablet") },
+        { key: "mobile", width: 390, label: t("ទូរសព្ទ", "Mobile") },
+      ] as const,
+  );
   function label(kind: BlockKind) {
     return {
       HERO: t("ផ្ទាំងមុខ", "Hero banner"),
@@ -36,5 +44,5 @@ export function usePageBlocks() {
       ...(kind === "FOOTER" ? { title: site.content.name } : {}),
     }));
   }
-  return { label, blocks };
+  return { label, blocks, screens };
 }

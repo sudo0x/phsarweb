@@ -80,3 +80,118 @@
   outline: 3px dashed #008666;
   outline-offset: 2px;
 }
+
+/* Presets keep artwork and high-contrast premium banners intact. */
+.store[data-theme]
+  [data-block]
+  > .plain
+  > :is(.banner, .extra, #catalog, .stories) {
+  background-color: var(--theme-paper);
+  color: #262431;
+  --brand: var(--theme-accent);
+  --accent: var(--theme-accent);
+}
+.store[data-theme] [data-block] > .plain > :is(.banner, .REVIEW, .MAP) {
+  background-color: var(--theme-tint);
+}
+.store[data-theme] [data-block] > .plain > .design-footer {
+  background-color: var(--theme-accent);
+  color: white;
+}
+.store[data-theme] :is(.banner, .extra, .stories, #catalog) :is(h1, h2, h3) {
+  color: var(--theme-accent);
+}
+.store[data-theme] :is(.cards article, .story-grid img, .photos img) {
+  border-radius: var(--theme-radius);
+}
+.store[data-theme] [data-face="SERIF"] :is(.stories, #catalog) h2 {
+  font-family: Georgia, "Kantumruy Pro Variable", serif;
+}
+.store[data-theme] [data-face="SANS"] :is(.stories, #catalog) h2 {
+  font-family:
+    "Plus Jakarta Sans Variable", "Kantumruy Pro Variable", sans-serif;
+}
+
+@media (620px < width <= 900px) {
+  .store [data-tablet-align="LEFT"] [data-field] {
+    text-align: left !important;
+  }
+  .store [data-tablet-align="CENTER"] [data-field] {
+    text-align: center !important;
+  }
+  .store [data-tablet-align="RIGHT"] [data-field] {
+    text-align: right !important;
+  }
+  .store [data-tablet-size="SMALL"] :is(h1, h2, h3, p, b)[data-field] {
+    font-size: 15px !important;
+  }
+  .store [data-tablet-size="SMALL"] :is(h1, h2)[data-field] {
+    font-size: clamp(24px, 3.2vw, 50px) !important;
+  }
+  .store [data-tablet-size="LARGE"] :is(h1, h2, h3, p, b)[data-field] {
+    font-size: 21px !important;
+  }
+  .store [data-tablet-size="LARGE"] :is(h1, h2)[data-field] {
+    font-size: clamp(44px, 8vw, 116px) !important;
+  }
+  .store
+    [data-tablet-spacing="COMPACT"]
+    > .plain
+    > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+    padding-block: 12px !important;
+  }
+  .store
+    [data-tablet-spacing="RELAXED"]
+    > .plain
+    > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+    padding-block: clamp(48px, 7vw, 108px) !important;
+  }
+  .store [data-tablet-columns="1"] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .store [data-tablet-columns="2"] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (width <= 620px) {
+  .store [data-mobile-align="LEFT"] [data-field] {
+    text-align: left !important;
+  }
+  .store [data-mobile-align="CENTER"] [data-field] {
+    text-align: center !important;
+  }
+  .store [data-mobile-align="RIGHT"] [data-field] {
+    text-align: right !important;
+  }
+  .store [data-mobile-size="SMALL"] :is(h1, h2, h3, p, b)[data-field] {
+    font-size: 15px !important;
+  }
+  .store [data-mobile-size="SMALL"] :is(h1, h2)[data-field] {
+    font-size: clamp(24px, 3.2vw, 50px) !important;
+  }
+  .store [data-mobile-size="LARGE"] :is(h1, h2, h3, p, b)[data-field] {
+    font-size: 21px !important;
+  }
+  .store [data-mobile-size="LARGE"] :is(h1, h2)[data-field] {
+    font-size: clamp(44px, 8vw, 116px) !important;
+  }
+  .store
+    [data-mobile-spacing="COMPACT"]
+    > .plain
+    > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+    padding-block: 12px !important;
+  }
+  .store
+    [data-mobile-spacing="RELAXED"]
+    > .plain
+    > :is(.banner, .stage, .extra, .stories, #catalog, .design-footer) {
+    padding-block: clamp(48px, 7vw, 108px) !important;
+  }
+  .store [data-mobile-columns="1"] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .store [data-mobile-columns="2"] :is(.cards, .story-grid, .photos) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

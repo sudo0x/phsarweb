@@ -26,11 +26,17 @@ export type BlockKind =
   | "CONTACT"
   | "MAP"
   | "FOOTER";
-export interface Appearance {
-  face?: "SERIF" | "SANS" | null;
+export type SiteTheme = "FOREST" | "CLAY" | "INDIGO";
+export interface Breakpoint {
   alignment?: "LEFT" | "CENTER" | "RIGHT" | null;
   spacing?: "COMPACT" | "RELAXED" | null;
   size?: "SMALL" | "LARGE" | null;
+  columns?: 1 | 2 | null;
+}
+export interface Appearance extends Omit<Breakpoint, "columns"> {
+  tablet?: Breakpoint | null;
+  mobile?: Breakpoint | null;
+  face?: "SERIF" | "SANS" | null;
   ink?: string | null;
   border?: boolean | null;
   columns?: 1 | 2 | 3 | null;
@@ -45,6 +51,7 @@ export interface PageBlock {
   hidden?: boolean | null;
 }
 export interface Content {
+  theme?: SiteTheme | null;
   layout?: PageBlock[] | null;
   name: string;
   description: string;

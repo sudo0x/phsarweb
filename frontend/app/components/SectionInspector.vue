@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import type { Appearance, PageBlock } from "~/types";
-const props = defineProps<{ block: PageBlock; tab: "style" | "layout" }>();
-const emit = defineEmits<{ change: [value: Appearance | null] }>();
+const props = defineProps<{
+  block: PageBlock;
+  width: number;
+  tab: "style" | "layout";
+}>();
+const emit = defineEmits<{
+  change: [value: Appearance | null];
+  preview: [width: number];
+}>();
 const { t } = useMarket();
 const appearance = computed(() => props.block.appearance ?? {});
 function patch(change: Partial<Appearance>) {
@@ -23,7 +30,7 @@ defineSlots<{ default(): unknown }>();
             })
           "
         >
-          <option value="">{{ t("តាមគំរូ", "Template default") }}</option>
+          <option value="">{{ t("តាមរូបរាងគេហទំព័រ", "Site default") }}</option>
           <option value="SANS">{{ t("ទំនើប", "Sans serif") }}</option>
           <option value="SERIF">{{ t("បុរាណ", "Serif") }}</option>
         </select></label
@@ -51,6 +58,14 @@ defineSlots<{ default(): unknown }>();
           :value="appearance.ink || '#202030'"
           @change="patch({ ink: ($event.target as HTMLInputElement).value })"
       /></label>
+      <button
+        v-if="appearance.ink"
+        type="button"
+        class="btn secondary small"
+        @click="patch({ ink: null })"
+      >
+        {{ t("ប្រើពណ៌ដើម", "Use default text color") }}
+      </button>
       <label
         ><input
           type="checkbox"
@@ -62,6 +77,14 @@ defineSlots<{ default(): unknown }>();
     </template>
     <template v-else>
       <slot />
+      <DeviceSettings
+        :key="block.id"
+        :block="block"
+        :width="width"
+        @patch="patch"
+        @preview="emit('preview', $event)"
+      />
+      <b>{{ t("លំនាំដើមគ្រប់អេក្រង់", "All screen defaults") }}</b>
       <label
         >{{ t("ការតម្រឹមអក្សរ", "Alignment") }}
         <select

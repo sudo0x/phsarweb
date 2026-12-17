@@ -12,20 +12,21 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; save: []; loading: [delta: number] }>();
 const { t } = useMarket();
-const { blocks, label } = usePageBlocks();
+const { blocks, label, screens } = usePageBlocks();
 const dialog = ref<HTMLDialogElement>();
 const canvas = ref<{ clear: () => void; reveal: (id: string) => void }>();
 const properties = ref<HTMLElement>();
 const form = ref<HTMLFormElement>();
 const preview = ref(false);
 const width = ref(window.innerWidth >= 940 ? 1280 : 390);
-const tab = ref<InspectorTab>("content");
+const tab = ref<InspectorTab | "theme">("content");
 const tabs = computed(
   () =>
     [
       { key: "content", label: t("មាតិកា", "Content") },
       { key: "style", label: t("រចនាប័ទ្ម", "Style") },
       { key: "layout", label: t("ប្លង់", "Layout") },
+      { key: "theme", label: t("រូបរាង", "Theme") },
     ] as const,
 );
 function focusElement(info: Selection, mode: InspectorTab, open: boolean) {
@@ -181,14 +182,13 @@ function save() {
         <b class="site-name">{{ site.content.name }}</b>
         <div class="history"><slot name="history" /></div>
         <div class="devices">
-          <button :aria-pressed="width === 1280" @click="width = 1280">
-            {{ t("កុំព្យូទ័រ", "Desktop") }}
-          </button>
-          <button :aria-pressed="width === 768" @click="width = 768">
-            {{ t("ថេប្លេត", "Tablet") }}
-          </button>
-          <button :aria-pressed="width === 390" @click="width = 390">
-            {{ t("ទូរសព្ទ", "Mobile") }}
+          <button
+            v-for="screen in screens"
+            :key="screen.key"
+            :aria-pressed="width === screen.width"
+            @click="width = screen.width"
+          >
+            {{ screen.label }}
           </button>
         </div>
         <button
@@ -238,16 +238,12 @@ function save() {
           >
             + {{ t("បន្ថែមផ្នែក", "Add section") }}
           </button>
-          <div v-if="adding && !managed" class="library">
-            <button
-              v-for="kind in library"
-              :key="kind"
-              :disabled="locked || list.length >= 24"
-              @click="add(kind)"
-            >
-              + {{ label(kind) }}
-            </button>
-          </div>
+          <SectionLibrary
+            v-if="adding && !managed"
+            :disabled="locked || list.length >= 24"
+            :cover="site.content.cover"
+            @add="add"
+          />
           <div data-blocks>
             <div
               v-for="(b, i) in list"
@@ -313,7 +309,13 @@ function save() {
         >
           <div class="inspector-head">
             <div class="line">
-              <h3>{{ label(current.kind) }}</h3>
+              <h3>
+                {{
+                  tab === "theme"
+                    ? t("រូបរាងគេហទំព័រ", "Site theme")
+                    : label(current.kind)
+                }}
+              </h3>
               <button class="studio-mobile" @click="drawer = ''">
                 {{ t("រួចរាល់", "Done") }}
               </button>
@@ -329,8 +331,20 @@ function save() {
               </button>
             </div>
           </div>
-          <fieldset v-if="tab !== 'content' && !managed" :disabled="locked">
-            <SectionInspector :tab="tab" :block="current" @change="design">
+          <fieldset v-if="tab === 'theme' && !managed" :disabled="locked">
+            <ThemeChooser v-model="site.content.theme" />
+          </fieldset>
+          <fieldset
+            v-else-if="(tab === 'style' || tab === 'layout') && !managed"
+            :disabled="locked"
+          >
+            <SectionInspector
+              :tab="tab"
+              :block="current"
+              :width="width"
+              @change="design"
+              @preview="width = $event"
+            >
               <div class="actions">
                 <button :disabled="!index" @click="move(index, index - 1)">
                   ↑ {{ t("ឡើង", "Move up") }}
@@ -592,7 +606,10 @@ function save() {
 }
 .inspector-tabs button {
   flex: 1;
-  padding-inline: 4px;
+  padding-inline: 2px;
+  font-size: 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .inspector-tabs button[aria-pressed="true"] {
   color: #5034cc;
@@ -670,13 +687,6 @@ function save() {
 .drop-here {
   outline: 2px dashed #148580;
 }
-.library {
-  display: grid;
-  gap: 5px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.library button,
 .actions button {
   background: #f6f6fb;
   text-align: left;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { siteThemes, themeStyle } from "~/utils/siteThemes";
 import { useCart } from "@phsarweb/commerce";
 import type { Manifest } from "@phsarweb/template-core";
 import { designs, family, premium, ordersEnabled } from "~/designs";
@@ -51,6 +52,7 @@ const c = computed(() => ({
   products: props.site.content.products.filter((p) => !p.hidden),
   sections: (props.site.content.sections || []).filter((s) => !s.hidden),
 }));
+const theme = computed(() => c.value.theme && siteThemes[c.value.theme]);
 const manifest = computed<Manifest>(() => designs[props.site.design]);
 const ending = computed(
   () => manifest.value.ending && defineAsyncComponent(manifest.value.ending),
@@ -113,7 +115,8 @@ function order() {
     class="store"
     data-blocks
     :class="site.design"
-    :style="{ '--brand': c.color }"
+    :data-theme="c.theme || undefined"
+    :style="{ '--brand': c.color, ...themeStyle(c.theme) }"
   >
     <div
       v-for="(block, i) in layout"
@@ -122,7 +125,15 @@ function order() {
       :data-kind="block.kind"
       :style="blockStyle(block)"
       :data-align="block.appearance?.alignment"
-      :data-face="block.appearance?.face"
+      :data-face="block.appearance?.face ?? theme?.face"
+      :data-tablet-align="block.appearance?.tablet?.alignment"
+      :data-tablet-spacing="block.appearance?.tablet?.spacing"
+      :data-tablet-size="block.appearance?.tablet?.size"
+      :data-tablet-columns="block.appearance?.tablet?.columns"
+      :data-mobile-align="block.appearance?.mobile?.alignment"
+      :data-mobile-spacing="block.appearance?.mobile?.spacing"
+      :data-mobile-size="block.appearance?.mobile?.size"
+      :data-mobile-columns="block.appearance?.mobile?.columns"
       :data-ink="block.appearance?.ink || undefined"
       :data-size="block.appearance?.size"
       :data-spacing="block.appearance?.spacing"

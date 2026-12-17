@@ -156,6 +156,16 @@ for (const design of collection) {
             .click();
         };
         await openEditor();
+        const properties = page.locator(".properties");
+        await properties.getByText("Theme", { exact: true }).click();
+        await properties.getByText("Forest", { exact: true }).click();
+        await expect(
+          page.frameLocator(".studio iframe").locator(".store"),
+        ).toHaveAttribute("data-theme", "FOREST");
+        expect(
+          await properties.evaluate((el) => el.scrollWidth <= el.clientWidth),
+        ).toBeTruthy();
+        await properties.getByText("Content", { exact: true }).click();
         const extra =
           design === "CRUMB" ? "#baker" : design === "LAKE" ? "#amenities" : "";
         await page
@@ -324,6 +334,10 @@ for (const design of collection) {
           }
         }
         await page.goto("/sites/" + slug);
+        await expect(page.locator(".store")).toHaveAttribute(
+          "data-theme",
+          "FOREST",
+        );
         await expect(page.locator('h1[data-field="name"]')).toHaveText(
           "Studio " + design,
         );
