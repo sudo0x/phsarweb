@@ -67,3 +67,11 @@ usePageBlocks derives the existing layout from template capabilities when conten
 Classic storefront galleries use the menu’s centered width, responsive heading size and section padding. Adjacent menu and gallery sections share one vertical gap in preview and public rendering. Keep the desktop and phone geometry checks in builder.spec.ts when changing these styles. Premium templates retain their own spacing.
 
 useBuilder keeps 50 undo snapshots in memory and saves content in sessionStorage scoped by signed-in username and site ID. Restoration requires matching design and site version. Never store session tokens, order records or staff settings there. Treat tab storage as private device data. It is readable by scripts on the same origin. A successful save clears the tab copy. Sign-out clears all builder copies in that tab. Quota or storage errors surface in the editor. Reload clears undo history.
+
+## Builder V3 themes and screen controls
+
+ThemeChooser sets the site-wide preset. The theme tokens in siteThemes.ts apply to shared surfaces, headings, corners and editable type. Keep original hero artwork, individual overrides and the saved brand color intact. A specific section face or ink wins over theme styling. Owners can clear a custom ink without clearing the rest of the design.
+
+DeviceSettings and the preview toolbar share the screen definitions in usePageBlocks. Storefront binds fixed data attributes and section-design.css applies screen-specific rules after the shared rules. Mobile applies through 620px, tablet above 620px through 900px, and desktop above 900px. The two narrower screens inherit independently. Tablet grids allow up to two columns. Phone gallery grids allow two while product and story cards retain their readable phone layout.
+
+SectionLibrary uses the six existing optional block kinds. Its thumbnails are illustrations. The editor and storefront use the same content renderer for the actual preview. Changing the theme or screen settings uses the existing undo, tab recovery and explicit save flow.

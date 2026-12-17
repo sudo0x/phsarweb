@@ -6,6 +6,14 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
+Builder V3 Phase 2 (P1-13) is local on `codex/builder-v3`. Backend commit `293debf` and frontend commit `d1ef8e0` extend the V6 content JSON without a schema migration. Local main remains `64eff18`, GitHub main is `83bed3b` and both private pilot images remain `14e80e9`. No push or deployment.
+
+The final isolated run passed 25 Java tests with disposable PostgreSQL 16, five frontend package checks including palette contrast, Nuxt type checking, the production build and 46 Chromium tests with no skips. The café test checks theme changes, undo, resets, tablet and mobile overrides, the Khmer library at 320px, and the approved storefront at the breakpoint boundaries. All 14 premium owner journeys select and publish a theme. The first browser run waited for a toolbar already dismissed by switching preview width. Closing it before changing widths fixed the test. These are synthetic checks. Physical phones, mobile Safari, merchant feedback, arbitrary custom color combinations and rollback with Phase 2 content remain unverified.
+
+Next on the builder roadmap is P1-14. Preserve site-wide themes and section overrides when adding page routing and approval.
+
+### Builder V3 Phase 1
+
 Builder V3 Phase 1 is local on `codex/builder-v3`, branched from the deployed 17-design gallery commit `14e80e9`. Both pilot image tags still point to that release. GitHub main is `83bed3b` and local main is `64eff18`. Local main lacks the premium collection. Keep V6 and the gallery branch ancestry. No deployment or push for V3.
 
 Local commits `90798be`, `1b0bfb7` and `3fcede0` cover validation, workspace and browser tests. Isolated PostgreSQL 16 ran 23 Java tests. Four frontend checks, strict Nuxt type checking, the production build and 46 isolated Chromium tests passed with no skips. The 14 premium owner journeys verify an inline heading edit after synthetic publication. Classic Shop covers Escape cancellation, upload and ordering. Amour stays staff-managed. Classic Café covers Khmer IME and paste, the three preview widths, desktop drag, keyboard movement, phone gestures, recovery, save, cross-owner denial and approved storefront order and styling. Desktop and phone screenshots were reviewed.

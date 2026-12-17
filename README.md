@@ -42,7 +42,13 @@ Drag the dotted handle on the page or in the outline to move a whole section, in
 
 Select **Products / Menu** to add up to 100 items, or **Showcase** to edit up to 32 schedule, service or portfolio cards. **Arrange cards** shortens the list for reordering within that section. Duplicate, remove, hide or highlight cards. Hiding a product prevents new orders and acceptance of pending orders for that item. Amour stays staff-managed with its fixed invitation layout.
 
-Tap the site name, an item name or other editable text to type directly on the page. **Done** accepts the edit. **Cancel** or Escape restores the previous text. Enter finishes a single line. Use Ctrl or Command with Enter for longer text. Select a photo or finish editing a card to move it using the floating handle or arrows. Cards stay within their own section. Use **Content** for prices, uploads and other details. **Style** and **Layout** apply to the section. **Reset section design** restores its template styling.
+Tap the site name, an item name or other editable text to type directly on the page. **Done** accepts the edit. **Cancel** or Escape restores the previous text. Enter finishes a single line. Use Ctrl or Command with Enter for longer text. Select a photo or finish editing a card to move it using the floating handle or arrows. Cards stay within their own section. Use **Content** for prices, uploads and other details. **Style** and **Layout** apply to the section. **Reset section design** clears the section's custom settings across all screens.
+
+Choose **Theme** to preview Forest, Clay or Indigo across the site. **Original template** removes the theme and keeps your individual section edits. The presets pair colors and typefaces while premium banners retain their own brand colors. Check the contrast of any custom text colors after changing themes.
+
+In **Layout**, choose Tablet or Mobile to change only that screen's alignment, text size, spacing or supported columns. A dot marks a screen with custom settings. Choose **Inherit** to clear one setting or **Reset this screen** to restore shared settings. Desktop shows the shared defaults.
+
+Use **Add section** to browse six illustrated choices. A new gallery starts with the cover photo. Replace it or add more photos in **Content**.
 
 Switch between **Mobile**, **Tablet** and **Desktop** while editing. **Preview** hides the editing controls and enables simulated storefront interactions. Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
 

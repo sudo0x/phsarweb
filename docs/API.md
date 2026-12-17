@@ -58,3 +58,21 @@ Each block can carry a nullable `appearance` object. Omitted or null options inh
 The existing edit payload accepts optional `content.layout`, an ordered array of at most 24 blocks. Each block has a unique UUID `id` within the page and an uppercase `kind`. Include exactly one visible HERO and one visible MENU for catalog designs or STORIES for showcase designs. These use existing site data and accept no custom title, text or photos. WEDDING requires an absent or null layout. The same null default preserves the original order for older sites.
 
 ABOUT, GALLERY, REVIEW, CONTACT, MAP and FOOTER accept a required title of up to 90 characters, optional text up to 800 and an optional hidden flag. Only GALLERY accepts a nonempty photos array, with up to eight URLs following existing photo rules. Contact, map and footer read shared site fields. No custom scripts, HTML or embed URLs are accepted as executable content. A content save replaces the entire document. Clients must preserve layout when editing an existing customized site.
+
+### Themes and responsive settings
+
+The versioned content write accepts optional `theme` values `FOREST`, `CLAY` or `INDIGO`. Missing or null selects the original template. Amour rejects custom themes and layouts. The original brand color stays in the content.
+
+Each section's `appearance` can also include `tablet` and `mobile` objects. Each accepts the same alignment, spacing and size enums as its parent. Tablet columns can be 1 or 2 on MENU, STORIES or GALLERY. Only GALLERY supports mobile columns of 1 or 2. Null fields inherit the shared setting. Send the complete document, including the theme and both sets of overrides, when editing.
+
+For example, a gallery can use three columns on desktop, two on tablet and one on mobile.
+
+```json
+{
+  "appearance": {
+    "columns": 3,
+    "tablet": { "columns": 2 },
+    "mobile": { "columns": 1, "spacing": "COMPACT" }
+  }
+}
+```

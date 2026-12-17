@@ -25,6 +25,8 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 - [x] P1-12 Builder V3 Phase 1. Direct plain-text editing, contextual card and section movement, a section inspector, responsive previews and grouped undo. Isolated café checks cover Khmer composition, paste, mobile recovery, cross-owner denial and saved styling on the approved storefront. See HANDOFF.md for coverage and limits. Physical device review remains open under P0-09.
 
+- [x] P1-13 Responsive design and themes. Three reversible site presets, six illustrated section choices and independent tablet and mobile overrides. Section choices take priority over the theme. Phone product and story cards retain full width. The isolated café and premium journeys verified publication, and the preset contrast checks passed. See HANDOFF.md for test limits.
+
 ## P0 · Before public sales
 
 | ID | Remaining work | Completion evidence |
@@ -52,7 +54,6 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 | P1-07 | Staff and customer experience | Review staff localization, translated API errors, accessibility, inquiry responses, change requests and customer order or renewal notifications. Define distinct staff roles and an audit trail for billing and listing changes. |
 | P1-08 | Test and release automation | Make disposable PostgreSQL and full browser checks reproducible in approved CI. Include mobile visual comparisons, upgrade and rollback exercises, load checks and queue recovery. The existing workflow only runs a subset. |
 | P1-09 | Reporting | Measure demo visits, purchase conversion, launch lead time, support effort, payments and renewals. Current site views include repeat loads. |
-| P1-13 | Responsive design and themes | Extend section presets with breakpoint controls, global themes and a visual section library. Decide how template defaults and accessibility limits interact. |
 | P1-14 | Multiple pages | Define routes, navigation and approval for a complete website while preserving existing URLs. |
 | P1-15 | Cloud drafts | Design private server-side drafts and conflict handling independent of published content. |
 | P1-16 | Version history | Define retention, comparison and approval-aware restoration. |

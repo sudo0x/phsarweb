@@ -110,6 +110,10 @@ Use an isolated browser profile with its own clipboard. Exercise caret placement
 
 Run builder.spec.ts alongside the collection and pilot suites. Use an isolated café to exercise the desktop canvas, section library, outline and mobile touch drawer. Confirm a reload recovers an unsaved layout, an explicit save survives reload, a different owner cannot read or replace it, and approval followed by staff publication shows the chosen order without hidden sections. Check narrow Khmer navigation, then run the existing order and template scenarios. No Flyway change is needed. Before a release, test the prior reader against layouts in isolation. An older full-content writer can drop layout data. Keep the latest database backup and compatible images.
 
+### Theme and responsive checks
+
+Run the isolated builder and collection suites. Check the three palettes, return to the original, undo and change the selected section. Confirm overrides persist after approval and publication. Check 620, 621, 900 and 901 CSS pixels on the storefront. Exercise the Khmer section library at 320px and the phone theme drawer on the premium designs. Before rollout, test custom color contrast, keyboards and touch on physical phones. Rehearse downgrade with synthetic non-null theme and screen settings because older clients can discard those fields.
+
 ### V6 catalog rollout
 
 Recheck the migration number against all pending changes before integration. Verify the two listing prices with the owner. Rehearse the upgrade from V5 on a disposable database and check 17 listings, including CRUMB and LAKE, with matching API and UI revisions. Verify the buyer preview and owner editor before accepting purchases.
