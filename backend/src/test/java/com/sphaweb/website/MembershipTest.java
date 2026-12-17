@@ -39,12 +39,13 @@ class MembershipTest {
     var hero = new PageBlock(UUID.randomUUID(), PageBlock.Kind.HERO, null, null, null, null);
     var layout = List.of(menu, gallery, hero);
     var content = new Catalog.Content(
-        "Demo", "", "", "", "", "#123456", "/images/coffee.jpg", null, List.of(), List.of(), layout);
+        "Demo", "", "", "", "", "#123456", "/images/coffee.jpg", null, List.of(), List.of(), layout, Catalog.Theme.FOREST);
     controller.edit("first", owner, new SiteDtos.Edit(1L, content));
     sites.flush();
     var site = sites.findBySlug("first").orElseThrow();
     site.replaceProducts(Catalog.LOTUS.offer().sample().products());
     sites.flush();
+    assertEquals(Catalog.Theme.FOREST, controller.preview(site.id()).site().content().theme());
     assertEquals(layout, controller.preview(site.id()).site().content().layout());
     assertArrayEquals(photo.body(), images.read(image, site.id(), null).body());
     assertThrows(ResponseStatusException.class, () ->

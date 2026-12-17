@@ -77,6 +77,7 @@ public class Site {
             content.logo(),
             products,
             content.sections(),
-            content.layout());
+            content.layout(),
+            content.theme());
   }
 }

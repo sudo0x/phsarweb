@@ -85,6 +85,8 @@ public enum Catalog {
     }
   }
 
+  public enum Theme { FOREST, CLAY, INDIGO }
+
   public record Content(
       @NotBlank @Size(max = 90) String name,
       @NotNull @Size(max = 500) String description,
@@ -99,7 +101,14 @@ public enum Catalog {
       @Pattern(regexp = "/api/public/images/[a-f0-9-]{36}") String logo,
       @NotNull @Size(max = 100) List<@NotNull @Valid Product> products,
       @Size(max = 32) List<@NotNull @Valid Section> sections,
-      @Size(max = 24) List<@NotNull @Valid PageBlock> layout) {
+      @Size(max = 24) List<@NotNull @Valid PageBlock> layout,
+      Theme theme) {
+    public Content(String name, String description, String location, String hours,
+        String telegram, String color, String cover, String logo, List<Product> products,
+        List<Section> sections, List<PageBlock> layout) {
+      this(name, description, location, hours, telegram, color, cover, logo, products, sections, layout, null);
+    }
+
     public Content(String name, String description, String location, String hours,
         String telegram, String color, String cover, String logo, List<Product> products,
         List<Section> sections) {
@@ -111,7 +120,7 @@ public enum Catalog {
           name, description, location, hours, telegram, color, cover, logo,
           products.stream().filter(p -> !Boolean.TRUE.equals(p.hidden())).toList(),
           sections.stream().filter(s -> !Boolean.TRUE.equals(s.hidden())).toList(),
-          layout == null ? null : layout.stream().filter(b -> !Boolean.TRUE.equals(b.hidden())).toList());
+          layout == null ? null : layout.stream().filter(b -> !Boolean.TRUE.equals(b.hidden())).toList(), theme);
     }
 
     public Content {
@@ -189,6 +198,8 @@ public enum Catalog {
   }
 
   public void validate(Content content) {
+    if (this == WEDDING && content.theme() != null)
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
     PageBlock.validate(this, content.layout());
     var products = content.products();
     if (((this == WEDDING || hasSections()) && !products.isEmpty())

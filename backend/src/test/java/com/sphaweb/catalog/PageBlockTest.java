@@ -30,6 +30,30 @@ class PageBlockTest {
   }
 
   @Test
+  void deviceColumnsRespectGridAndScreenLimits() {
+    var two = new PageBlock.Breakpoint(null, null, null, 2);
+    var style = new PageBlock.Appearance(null, null, null, null, null, null, 3, two, two);
+    var gallery = new PageBlock(UUID.randomUUID(), GALLERY, "Photos", null, null, false, style);
+    var menu = new PageBlock(UUID.randomUUID(), MENU, null, null, null, false, style);
+    PageBlock.validate(Catalog.CAFE, List.of(block(HERO), block(MENU), gallery));
+    assertThrows(ResponseStatusException.class,
+        () -> PageBlock.validate(Catalog.CAFE, List.of(block(HERO), menu)));
+    var three = new PageBlock.Breakpoint(null, null, null, 3);
+    var invalid = new PageBlock.Appearance(null, null, null, null, null, null, null, three, null);
+    try (var factory = jakarta.validation.Validation.buildDefaultValidatorFactory()) {
+      assertEquals(1, factory.getValidator().validate(invalid).size());
+    }
+  }
+
+  @Test
+  void managedWeddingCannotOverrideTheme() {
+    var sample = Catalog.WEDDING.offer().sample();
+    var changed = new Catalog.Content("Test", "", "", "", "", sample.color(), sample.cover(), null,
+        List.of(), List.of(), null, Catalog.Theme.CLAY);
+    assertThrows(ResponseStatusException.class, () -> Catalog.WEDDING.validate(changed));
+  }
+
+  @Test
   void coreModulesAreUniqueAndDesignScoped() {
     var hero = block(HERO);
     var menu = block(MENU);
