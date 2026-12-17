@@ -7,7 +7,7 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 ## Verified in this checkout
 
 - [x] P2-02 Compact pricing and premium identification. A searchable native picker shows one active offer and links to its detail page. Checked against 17 offers and a separate 500-offer component fixture.
-- [x] P2-01 Crumb bakery ordering and Lake guesthouse services. See the V6 checks in the handoff. Owner decision pending on $59 setup and $5 monthly for each.
+- [x] P2-01 Crumb bakery ordering and Lake guesthouse services. Deployed with P2-02 in the V6 private pilot release `e4ef8f7`. See the handoff for checks. Owner decision pending on $59 setup and $5 monthly for each.
 - [x] P1-10 section builder. Template-specific cards, ordering, visibility, highlights, device previews, undo and tab recovery. See the handoff for isolated verification. Cross-device draft storage and physical-device merchant feedback remain open.
 
 - [x] Khmer-first marketplace, English switch, search, budget and category filters, package comparison, personalized demos, FAQs and inquiry form.

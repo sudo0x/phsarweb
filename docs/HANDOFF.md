@@ -6,6 +6,14 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
+On 17 December the private pilot API and UI moved to `e4ef8f7` on codex/premium-release, based on local main `960ed9d` with Builder V2. GitHub main stayed at `83bed3b`. No push or merge occurred. The compatible fallback is `cbaa986`. Keep V6 installed. Older images including `18bdf33` cannot read the new IDs.
+
+The release combined Crumb, Lake, premium search and badges and compact pricing with movable builder sections. The shared footer remains independently movable. Both new offers use $59 setup and $5 monthly from month two. Isolated checks passed 22 Java tests on PostgreSQL 16, four frontend checks, Nuxt type checking and build, and 46 Chromium tests. The synthetic upgrade and fallback read 15, 17 and 17 listings respectively.
+
+Both pre-release archives passed checksum and archive checks. Product content and version changed during the first build. The second backup captured those changes and site row digests matched across V6. Both deployed tags, Flyway V6, 17 active offers, 390 and 1280 pixel marketplace, pricing, premium badges, Crumb and Lake demos and signed-out dashboard passed. Only read-only checks ran against the pilot. Orders, owner changes and publication were tested in isolation. No physical device or external notification test.
+
+### Earlier visual builder release
+
 On 17 December both private pilot images moved to `18bdf33` (P1-11). The previous image pair is `901fbbb`. GitHub main remained at `83bed3b`. No push occurred. The handoff update is a separate local documentation change.
 
 The pre-release archive passed checksum and archive checks. Site row digests matched before and after deployment. V5 and original account membership checks passed. The API, web app and database were healthy. The homepage, 15 catalog entries and signed-out dashboard passed. Chromium exercised the deployed editor with mocked café data at 390 and 1280 pixels, including menu selection and adding a section. No pilot edits or orders were submitted. Older readers and writers may lose custom layouts, so check compatibility before rollback.
