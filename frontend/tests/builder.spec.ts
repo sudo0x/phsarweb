@@ -163,6 +163,8 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await order(["HERO", "MENU", "GALLERY", "ABOUT", "ABOUT"]);
     await outline.getByLabel("Move down Hero banner").click();
     await order(["MENU", "HERO", "GALLERY", "ABOUT", "ABOUT"]);
+    await outline.getByLabel("Move up Gallery").click();
+    await order(["MENU", "GALLERY", "HERO", "ABOUT", "ABOUT"]);
     await outline.getByText("Done").click();
     await expect
       .poll(() =>
@@ -233,7 +235,27 @@ test("café owner composes the page in both viewports and publishes the reviewed
       await page
         .locator(".store [data-block]")
         .evaluateAll((els) => els.map((el) => el.getAttribute("data-kind"))),
-    ).toEqual(["MENU", "HERO", "GALLERY", "ABOUT"]);
+    ).toEqual(["MENU", "GALLERY", "HERO", "ABOUT"]);
+    for (const width of [390, 1470]) {
+      await page.setViewportSize({ width, height: 900 });
+      const menu = page.locator("#catalog .cards");
+      const gallery = page.locator(".GALLERY .photos");
+      const heading = page.locator(".GALLERY h2");
+      const cards = (await menu.boundingBox())!;
+      const photos = (await gallery.boundingBox())!;
+      const title = (await heading.boundingBox())!;
+      expect(photos.x).toBeCloseTo(cards.x, 0);
+      expect(photos.width).toBeCloseTo(cards.width, 0);
+      expect(title.x).toBeCloseTo(cards.x, 0);
+      expect(title.y - cards.y - cards.height).toBeCloseTo(
+        width === 390 ? 32 : 48,
+        0,
+      );
+      await expect(heading).toHaveCSS(
+        "font-size",
+        await page.locator("#catalog h2").evaluate((el) => getComputedStyle(el).fontSize),
+      );
+    }
   } finally {
     await staff.dispose();
     await other.dispose();

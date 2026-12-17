@@ -301,6 +301,7 @@ function order() {
         </template>
         <PageContent
           v-else
+          :class="{ 'wrap section': block.kind === 'GALLERY' && !isPremium }"
           :block="{ ...block, photos: block.photos?.map(photo) }"
           :c="display"
         />
@@ -329,6 +330,11 @@ article .details {
 }
 .store .wrap {
   max-width: 94%;
+}
+/* Adjacent classic sections share one vertical gutter in preview and on the site. */
+.plain[data-kind="MENU"]:has(#catalog) + [data-kind="GALLERY"] .wrap,
+.plain[data-kind="GALLERY"] + [data-kind="MENU"] #catalog:not(.premium-list) {
+  padding-top: 0;
 }
 .plain {
   display: contents;

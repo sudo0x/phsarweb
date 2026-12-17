@@ -40,11 +40,15 @@ const { t } = useMarket();
 </template>
 <style scoped>
 .extra {
-  padding: clamp(32px, 6vw, 88px) 6%;
   color: #242329;
+}
+.extra:not(.wrap) {
+  padding: clamp(32px, 6vw, 88px) 6%;
 }
 .extra h2 {
   color: var(--brand);
+}
+.extra:not(.wrap) h2 {
   font-size: clamp(26px, 3.2vw, 52px);
   line-height: 1.3;
 }
