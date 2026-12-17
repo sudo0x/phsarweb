@@ -1,12 +1,12 @@
 # PhsarWeb team and AI handoff
 
-**Reviewed 16 December 2026** · Start here when taking over a task.
+**Reviewed 17 December 2026** · Start here when taking over a task.
 
 PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. The immediate goal is to help a merchant launch and maintain a website on a phone. The private pilot still needs commercial and operational validation before public sales.
 
 ## Check the revision
 
-The verified application baseline is `36de7cb` with API refactor `3df4993` and PostgreSQL regression tests `9a19431`. The handoff commit adds documentation. At the start of this review, GitHub main and the running pilot were at `905087f`. A checkout at that revision lacks the new API packages, V4 queue, frontend workspace and this guide. Deployment and GitHub publication are separate actions.
+On 17 December the local base, GitHub main and both private pilot image tags matched `83bed3b` (V4 baseline). The P1-01 changes described below are local and tested in isolation only. No publication or deployment was requested.
 
 Check from the repository root on an authorized checkout. The last command requires the owner's configured pilot access.
 
@@ -29,7 +29,7 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 ## First tasks to consider
 
 - **Operations and business** — Start with P0 in the roadmap. Arrange a controlled merchant trial, confirm the commercial offer, and assign owners for payments, support, recovery and service monitoring.
-- **Backend and product** — P1-01 is the recommended next feature. Design a separate customer identity and memberships before changing slug-based login. Decide how existing owners prove ownership, how managed sites behave and how a rollback preserves access. Preserve site IDs and public URLs. Never infer shared ownership from matching contact text.
+- **Backend and product** — P1-01 now supports direct owner memberships. Editable purchases register an account and business. Customers who control two original logins can link one site to the other account. Staff-managed Amour remains separate. Do not infer ownership from contacts. Before wider use address P0-06, especially request limits, recovery, access review and removal. No invitations or self-service unlinking yet.
 - **Frontend** — P1-02 can proceed independently. StaffDesk and OrderList still use full lists. Plan a scoped detail read for SiteManager, server-side search across pages, whole-catalog totals and translated loading and empty states.
 - **Template team** — Follow the [template guide](FRONTEND.md#adding-a-template). Reuse shared commerce and editor contracts. Check backward compatibility before updating a design used by existing merchants.
 
@@ -37,12 +37,14 @@ Compare the local commit, GitHub main and the two running image tags. If they di
 
 | Check | Observed result | Scope |
 | --- | --- | --- |
-| Java and PostgreSQL | 15 passed | Includes opt-in PostgreSQL tests on a disposable database with Flyway |
+| Java and PostgreSQL | 18 passed | Includes V5, direct membership, private image and isolation tests on disposable PostgreSQL |
 | Frontend package checks | 4 passed | Registry, isolated carts, request helper and locale switching |
 | Production UI | Type checking and build passed | One Nuxt runtime, 15 template packages and six shared packages |
-| Browser suite | 36 passed | Isolated API, UI, Caddy and disposable PostgreSQL with synthetic writes enabled |
-| Visual review | 15 designs and marketplace at 1280px and 375px | Matching page heights, with some pixel differences. Header checks also cover 320px. |
-| Recovery exercise | Pre-V4 backup restored in isolation | Sample checks on restored data. A scheduled off-host backup system remains open. |
+| Browser suite | 36 passed | Synthetic writes including linked Lotus edits and order acceptance, with 375px and 1280px dashboard layout checks |
+| Earlier V4 visual review | 15 designs and marketplace at 1280px and 375px | Matching page heights, with some pixel differences. Header checks also cover 320px. |
+| Earlier recovery exercise | Pre-V4 backup restored in isolation | Sample checks on restored data. A scheduled off-host backup system remains open. |
+
+The V5 rehearsal compared synthetic site rows and password hashes across the migration. A separate disposable run started the `83bed3b` API, upgraded to V5, linked a second site, returned to the old API and registered another site. On V5 again, the original memberships and the new login worked. The old API shows each original site separately. Keep V5 installed on rollback. See [the runbook](RUN.md#v5-upgrade-and-rollback).
 
 These checks did not involve real money, external Telegram delivery, production traffic or independent merchant feedback. A default test run skips database or write scenarios when their opt-in settings are missing. Report skips separately.
 

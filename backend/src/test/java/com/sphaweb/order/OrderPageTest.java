@@ -19,8 +19,8 @@ class OrderPageTest {
       var site = UUID.randomUUID();
       db.update(
           """
-          insert into site(id,slug,design,contact,status,content,setup,monthly,created,version)
-          values(?,?,'SHOP','test','LIVE','{}',59,5,now(),0)
+          insert into site(id,slug,design,contact,status,content,setup,monthly,created,version,secret)
+          values(?,?,'SHOP','test','LIVE','{}',59,5,now(),0,'fixture')
           """,
           site,
           slug);

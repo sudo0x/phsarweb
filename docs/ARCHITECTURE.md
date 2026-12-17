@@ -36,18 +36,25 @@ Caddy routes browser requests. Nuxt renders the marketplace, previews, dashboard
 | Identifier | Purpose and current limits |
 | --- | --- |
 | Design ID | Selects a renderer and capabilities. Many sites can use the same ID. Package versions do not pin individual sites. |
-| Site slug | Unique public path and current editable-site login. A slug change would affect both. Amour has no owner login. |
+| Site slug | Unique public path and original editable-site username. Slugs remain immutable. Amour has no owner login. |
+| Customer account | Stable UUID and unique login. A session identifies the customer by login. |
+| Business | Each editable purchase starts one business with a founder and one site. Each site can belong to only one business. |
+| Owner membership | Grants management of a business to an account. Linking never copies the founder’s other memberships. |
 | Site UUID | Joins records and currently identifies private reviews. Treat review links and IDs as confidential. |
 | Site and order versions | Detect stale writes. Reload before editing again after a conflict. |
-| Staff identity | One staff login in the pilot. Customer registration, business memberships and separate staff roles are pending. |
+| Staff identity | One staff login in the pilot. Separate staff roles are pending. |
 
-The application enforces site boundaries. PostgreSQL row-level policies are pending. A shared template update affects all sites using it. A merchant content edit affects their site only. Preserve these distinctions when adding multi-site accounts or template upgrades.
+The application enforces site boundaries. PostgreSQL row-level policies are pending. A shared template update affects all sites using it. A merchant content edit affects their site only. The owner_site view joins the authenticated account through memberships to sites. Lists, private uploads, statistics, orders and edits use this same boundary. Staff retain separate access.
+
+V5 registers editable purchases in an insert trigger so the original API can still create sites during rollback. The same function backfills existing rows without changing site IDs, slugs, content, prices or credentials. Contact text and review links confer no membership. Each linked business currently has exactly one site. Revisit the link consent wording before allowing additional sites within a single business.
 
 | Table | Responsibility |
 | --- | --- |
+| `customer_account`, `business` | Login credentials and original business founder |
+| `business_site`, `owner_membership` | Site assignment and authorized business owners |
 | `listing` | Active designs and current setup and monthly prices |
 | `site` | Slug, design, lifecycle, price snapshot, contact, renewal, requested domain and JSON content |
-| `site_event` | Site edit, settings and lifecycle history |
+| `site_event` | Site edit, owner linking, settings and lifecycle history |
 | `site_image` | Uploaded image bytes linked to one site |
 | `site_views` | Per-site daily counts using Cambodia time |
 | `shop_order` | Merchant orders with item prices, quantities, state and notification status |

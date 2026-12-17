@@ -37,7 +37,7 @@ class SiteQueries {
       return sites.findAll(Sort.by("created", "id").descending()).stream()
           .map(SiteMapper::management)
           .toList();
-    return sites.findBySlug(user.getName()).stream().map(SiteMapper::management).toList();
+    return sites.managedBy(user.getName()).stream().map(SiteMapper::management).toList();
   }
 
   List<SiteHistory.Activity> activity() {

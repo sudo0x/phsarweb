@@ -21,7 +21,8 @@ class OrderTest {
     var sites = mock(Sites.class);
     assertThrows(
         ResponseStatusException.class, () -> SiteAccess.owned(sites, "other", () -> "mine"));
-    verifyNoInteractions(sites);
+    verify(sites).manages("mine", "other");
+    verifyNoMoreInteractions(sites);
   }
 
   @Test

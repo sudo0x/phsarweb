@@ -66,6 +66,12 @@ Flyway V2 adds the listing, inquiry, site_image and site_views tables plus the r
 
 The dashboard distinguishes manual renewal dates and requested domain records from billing and DNS. View counts track public site data loads in Cambodia time and do not identify visitors. Staff pricing and administrative controls are in English.
 
+### V5 upgrade and rollback
+
+Before release, rehearse with synthetic V4 rows including two editable sites with the same contact and a managed wedding. Compare all site rows before and after migration. Check that each editable site with a secret has exactly one original login and matching hash, and Amour has none. Include customer_account, business, business_site and owner_membership in backup and restore checks. Keep hashes private.
+
+Keep V5 in place for an image rollback. V4 uses the preserved site secret and can only show each original site. Customers must sign in separately while on V4. The insert trigger registers purchases during rollback. Returning to V5 restores linked access. Test the exact rollback pair in isolation before release. Any future password reset must keep rollback credentials synchronized or retire V4 compatibility first.
+
 ## API map
 
 Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server uses NUXT_API_BASE for SSR. The browser uses same-origin cookies. GET /api/session supplies the token for the X-CSRF-TOKEN header. Login uses form fields username and password. Refresh the token after authentication changes.
@@ -85,8 +91,9 @@ Caddy sends /api requests to Spring and other traffic to Nuxt. The Nuxt server u
 | /api/staff/sites | Paged summaries with optional query and status |
 | /api/staff/sites/totals | Setup, monthly and site totals across all pages |
 | /api/manage/{slug}/orders/page | Paged orders with optional status |
+| /api/manage/memberships | POST to link another editable website |
 | /api/manage/sites | Authenticated listing, PUT to /{slug} to edit |
 | /api/manage/{slug}/orders | Site orders and POST actions by order ID |
 | /api/staff/{slug} | Manual verification, publication, suspension and restoration |
 
-Springdoc is disabled by default. Site and order data persist in PostgreSQL. The current owner model links login to slug, with access checks in Spring. There is no database row-level isolation yet.
+Springdoc is disabled by default. Site and order data persist in PostgreSQL. Spring resolves owner permissions through V5 business memberships. There is no database row-level isolation yet.

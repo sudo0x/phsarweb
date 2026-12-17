@@ -35,3 +35,11 @@ Handled validation and conflict responses use Spring ProblemDetail with a stable
 V4 adds notification_queue. Configured notifications are queued inside the originating transaction. A worker claims a committed row with a one-minute lease, releases the database connection and calls Telegram. On success it records delivery and removes the job together. On failure it retries after 30 and 60 seconds. After the third failed delivery the worker logs the failure and removes the job. The merchant can manually retry an unsent order. No bot or destination means no queued alert.
 
 Delivery can repeat if the process exits after Telegram accepts a message and before the database records success. A pending order has at most one queue row. To monitor backlog, count queue rows and check the oldest available_at. Review warning logs for delivery failures. Avoid logging private review links, bot tokens, customer contacts or message content.
+
+## Customer accounts
+
+An editable purchase registers an account under the site slug. Existing form login and session responses are unchanged. GET /api/manage/sites returns all sites accessible through direct owner memberships, newest first. Staff still see all sites.
+
+POST /api/manage/memberships requires CSRF and a signed-in customer. Send expectedLogin (the displayed account), slug and password (the other site's original login). Only the principal receives access. The expected login guards against account switches between tabs. Successful requests return 200 with an empty body. Repeats are idempotent. The first grant records OWNER_LINKED in site history. Invalid proof, a mismatched session, staff and managed sites receive 404 after input validation. No password, hash or membership entity is returned.
+
+This flow is for one person who controls both accounts. Do not ask independent merchants to share credentials. Invitations, revocation and recovery require separate verified workflows before broader rollout.

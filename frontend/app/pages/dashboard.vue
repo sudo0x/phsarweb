@@ -78,6 +78,7 @@ function login() {
           <h2>{{ t("គេហទំព័ររបស់ខ្ញុំ", "My websites") }}</h2>
           <RefreshButton :busy="busy" @click="run(refresh)" />
         </div>
+        <LinkWebsite @linked="run(refresh)" />
         <p v-if="!busy && !sites.length">
           {{ t("មិនមានសំណើទេ", "No requests yet.") }}
         </p>

@@ -1,6 +1,6 @@
 # PhsarWeb delivery status and backlog
 
-**Reviewed 16 December 2026** · [Team handoff](docs/HANDOFF.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUN.md)
+**Reviewed 17 December 2026** · [Team handoff](docs/HANDOFF.md) · [Architecture](docs/ARCHITECTURE.md) · [Runbook](docs/RUN.md)
 
 This is the shared backlog for humans and AI assistants. Checked items describe verified work in this checkout. Use the [revision check](docs/HANDOFF.md#check-the-revision) to confirm what is running. Priorities are recommendations. No commercial terms or launch dates are implied.
 
@@ -12,6 +12,7 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 - [x] Staff dashboard with listings, customers, payments, manual renewal dates, requested domains, inbox and activity. Owners can preview and edit supported designs. Amour is staff-managed.
 - [x] Logo, cover and product uploads, menu categories, ordered sections, optional stock, merchant order states and basic view counts.
 - [x] Feature-based Spring Boot API, handwritten mappers, transaction tests, typed errors, paged API queries and V4 notification queue. Dashboard pagination is still open.
+- [x] P1-01 customer accounts and multi-site ownership. V5 preserves original logins and adds explicit one-way linking. Isolated PostgreSQL and browser checks covered the migration, rollback, private photos, edits and order handling with an unrelated merchant excluded.
 - [x] Three independent merchants used one Lotus design in an isolated test. Screens, prices, order histories and inventory stayed separate.
 - [x] One pre-V4 PostgreSQL backup restored to a disposable PostgreSQL 16 instance. Verified checksum, schema version, key table counts and aggregate image bytes. Ongoing recovery operations remain open.
 
@@ -34,7 +35,7 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 | ID | Remaining work | Next deliverable |
 | --- | --- | --- |
-| P1-01 | Customer accounts and multi-site ownership | Design account, business and membership records. Decide registration, invitation and recovery flows. Backfill existing slug logins, preserve public URLs and test one owner with multiple sites plus an unrelated owner. |
+| P1-01 | Account follow-up before wider use | Keep linking limited to sites controlled by the same customer. Decide verified recovery and membership revocation with P0-06. Separate-user invitations remain deferred until consent, expiry and removal are defined. |
 | P1-02 | Finish dashboard paging | Connect staff summaries and totals, filters and merchant order pages. Provide a scoped single-site detail read for editing. Preserve global metrics and search across pages before retiring array endpoints. |
 | P1-03 | Billing and renewals | Define plans, invoices, payment history, due reminders, grace periods and restoration. Keep historical prices and distinguish expected fees from collected payments. |
 | P1-04 | Domain provisioning | Choose platform subdomain conventions and custom-domain support. Verify ownership, uniqueness, routing, DNS, TLS renewal and removal on transfer. Requested domains currently store text only. |

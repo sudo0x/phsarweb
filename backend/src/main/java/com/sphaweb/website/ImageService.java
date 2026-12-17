@@ -30,8 +30,7 @@ class ImageService {
 
   Photo read(UUID id, UUID review, Principal user) {
     var site = sites.findById(images.owner(id)).orElseThrow(SiteAccess::missing);
-    boolean editor =
-        user != null && (site.slug.equals(user.getName()) || "staff".equals(user.getName()));
+    boolean editor = SiteAccess.manages(sites, site.slug, user);
     boolean preview =
         site.id.equals(review)
             && (site.status == Site.Status.DRAFT || site.status == Site.Status.APPROVED);
