@@ -10,6 +10,7 @@ import type { Site } from "~/types";
 const props = defineProps<{
   site: Site;
   width: number;
+  zoom: number;
   locked: boolean;
   editing: boolean;
   selected: string;
@@ -26,7 +27,9 @@ const viewport = ref<HTMLElement>();
 const space = ref(0);
 const width = computed(() => props.width);
 const scale = computed(() =>
-  Math.min(1, (space.value || width.value) / width.value),
+  props.zoom
+    ? props.zoom / 100
+    : Math.min(1, (space.value || width.value) / width.value),
 );
 let resize: ResizeObserver;
 onMounted(() => {
@@ -225,17 +228,19 @@ onBeforeUnmount(() => {
 <template>
   <div class="preview-frame">
     <div ref="viewport" class="device">
-      <iframe
-        ref="frame"
-        srcdoc="<!doctype html><html><head></head><body></body></html>"
-        :title="t('មើលជាមុន', 'Website preview')"
-        :style="{
-          width: width + 'px',
-          height: 100 / scale + '%',
-          transform: 'translateX(-50%) scale(' + scale + ')',
-        }"
-        @load="connect"
-      />
+      <div class="screen" :style="{ width: width * scale + 'px' }">
+        <iframe
+          ref="frame"
+          srcdoc="<!doctype html><html><head></head><body></body></html>"
+          :title="t('មើលជាមុន', 'Website preview')"
+          :style="{
+            width: width + 'px',
+            height: 100 / scale + '%',
+            transform: 'translateX(-50%) scale(' + scale + ')',
+          }"
+          @load="connect"
+        />
+      </div>
     </div>
     <Teleport v-if="target" :to="target">
       <Storefront
@@ -294,9 +299,17 @@ onBeforeUnmount(() => {
   border-radius: 0;
 }
 .device {
+  height: 100%;
+  overflow: auto hidden;
+}
+.screen {
   position: relative;
   height: 100%;
-  overflow: hidden;
+  max-width: none;
+  margin-inline: auto;
+  overflow: clip;
+  background: white;
+  box-shadow: 0 3px 28px #27204921;
 }
 iframe {
   position: absolute;
@@ -305,7 +318,6 @@ iframe {
   transform-origin: top center;
   max-width: none;
   background: white;
-  box-shadow: 0 3px 28px #27204921;
   border: 0;
 }
 </style>

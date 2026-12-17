@@ -2,6 +2,7 @@
 import { siteThemes, themeStyle } from "~/utils/siteThemes";
 import type { SiteTheme } from "~/types";
 
+defineProps<{ premium: boolean }>();
 const theme = defineModel<SiteTheme | null>();
 const { t } = useMarket();
 const names = computed(() => ({
@@ -42,7 +43,7 @@ const names = computed(() => ({
       <span>{{ names[key] }}</span>
       <span aria-hidden="true" v-if="theme === key">✓</span>
     </button>
-    <p>
+    <p v-if="premium">
       {{
         t(
           "ផ្ទាំងមុខពិសេសរក្សាពណ៌ម៉ាកដើម។",

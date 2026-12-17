@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { InspectorTab, Selection } from "~/utils/canvas";
 import type { Appearance, Site, BlockKind, PageBlock } from "~/types";
-import { editor } from "~/designs";
+import { editor, premium } from "~/designs";
 import { library } from "~/composables/usePageBlocks";
 const props = defineProps<{
   site: Site;
@@ -18,6 +18,16 @@ const canvas = ref<{ clear: () => void; reveal: (id: string) => void }>();
 const properties = ref<HTMLElement>();
 const form = ref<HTMLFormElement>();
 const preview = ref(false);
+const outlineHidden = ref(false);
+const inspectorHidden = ref(false);
+const zoom = ref(0);
+const desktop = ref(window.innerWidth >= 940);
+const media = window.matchMedia("(min-width: 940px)");
+function resize() {
+  desktop.value = media.matches;
+}
+onMounted(() => media.addEventListener("change", resize));
+onBeforeUnmount(() => media.removeEventListener("change", resize));
 const width = ref(window.innerWidth >= 940 ? 1280 : 390);
 const tab = ref<InspectorTab | "theme">("content");
 const tabs = computed(
@@ -30,6 +40,7 @@ const tabs = computed(
     ] as const,
 );
 function focusElement(info: Selection, mode: InspectorTab, open: boolean) {
+  if (open) inspectorHidden.value = false;
   selected.value = info.id;
   tab.value = mode;
   adding.value = false;
@@ -81,6 +92,7 @@ function select(id: string, reveal = true) {
     ?.querySelector("[data-current]")
     ?.removeAttribute("data-current");
   selected.value = id;
+  inspectorHidden.value = false;
   drawer.value = "edit";
   adding.value = false;
   if (reveal) canvas.value?.reveal(id);
@@ -106,7 +118,7 @@ function add(kind: BlockKind, source?: PageBlock) {
     return;
   const block: PageBlock = {
     kind,
-    title: label(kind),
+    title: kind === "FOOTER" ? props.site.content.name : label(kind),
     text: "",
     ...source,
     id: builderId(),
@@ -132,6 +144,7 @@ function remove() {
   select(next[0]!.id);
 }
 function showLibrary() {
+  outlineHidden.value = false;
   drawer.value = "outline";
   adding.value = true;
   nextTick(() =>
@@ -208,16 +221,52 @@ function save() {
         </button>
       </header>
       <div class="feedback">
-        <slot name="status" /><span
-          role="alert"
-          v-if="error || warning"
-          class="error"
-          >{{ error || warning }}</span
-        ><span role="status" class="sr-only">{{ notice }}</span>
+        <div v-if="desktop && !preview" class="view-controls">
+          <button
+            :aria-expanded="!outlineHidden"
+            aria-controls="studio-outline"
+            @click="outlineHidden = !outlineHidden"
+          >
+            <UIcon name="i-lucide-panel-left" />{{ t("ផ្នែក", "Sections") }}
+          </button>
+          <select
+            v-model.number="zoom"
+            :aria-label="t('កម្រិតពង្រីក', 'Canvas zoom')"
+          >
+            <option :value="0">{{ t("សមនឹងអេក្រង់", "Fit") }}</option>
+            <option v-for="n in [50, 75, 100, 125]" :key="n" :value="n">
+              {{ n }}%
+            </option>
+          </select>
+        </div>
+        <div class="save-state">
+          <slot name="status" /><span
+            role="alert"
+            v-if="error || warning"
+            class="error"
+            >{{ error || warning }}</span
+          ><span role="status" class="sr-only">{{ notice }}</span>
+        </div>
+        <button
+          v-if="desktop && !preview"
+          :aria-expanded="!inspectorHidden"
+          aria-controls="studio-inspector"
+          @click="inspectorHidden = !inspectorHidden"
+        >
+          <UIcon name="i-lucide-panel-right" />{{ t("ការកំណត់", "Inspector") }}
+        </button>
       </div>
-      <div class="desk-grid" :class="{ preview }">
+      <div
+        class="desk-grid"
+        :class="{
+          preview,
+          'hide-outline': desktop && outlineHidden,
+          'hide-inspector': desktop && inspectorHidden,
+        }"
+      >
         <aside
-          v-show="!preview"
+          id="studio-outline"
+          v-show="!preview && (!desktop || !outlineHidden)"
           data-outline
           class="page-outline"
           :class="{ opened: drawer === 'outline' }"
@@ -266,7 +315,10 @@ function save() {
                 :aria-pressed="current.id === b.id"
                 @click="select(b.id)"
               >
-                {{ b.title || label(b.kind)
+                {{
+                  b.kind === "FOOTER"
+                    ? label(b.kind)
+                    : b.title || label(b.kind)
                 }}<small v-if="b.hidden"> · {{ t("លាក់", "Hidden") }}</small>
               </button>
               <button
@@ -291,6 +343,7 @@ function save() {
         </aside>
         <BuilderPreview
           ref="canvas"
+          :zoom="desktop && !preview ? zoom : 0"
           :site="site"
           :selected="current.id"
           :editing="!preview && !managed"
@@ -302,7 +355,8 @@ function save() {
           @add="showLibrary"
         />
         <aside
-          v-show="!preview"
+          id="studio-inspector"
+          v-show="!preview && (!desktop || !inspectorHidden)"
           ref="properties"
           class="properties"
           :class="{ opened: drawer === 'edit' }"
@@ -332,13 +386,17 @@ function save() {
             </div>
           </div>
           <fieldset v-if="tab === 'theme' && !managed" :disabled="locked">
-            <ThemeChooser v-model="site.content.theme" />
+            <ThemeChooser
+              :premium="premium(site.design)"
+              v-model="site.content.theme"
+            />
           </fieldset>
           <fieldset
             v-else-if="(tab === 'style' || tab === 'layout') && !managed"
             :disabled="locked"
           >
             <SectionInspector
+              :classic="!premium(site.design)"
               :tab="tab"
               :block="current"
               :width="width"
@@ -367,6 +425,36 @@ function save() {
             <fieldset :disabled="busy">
               <div v-show="current.kind === 'HERO'" data-fields="HERO">
                 <slot name="hero" />
+                <label
+                  v-if="
+                    current.kind === 'HERO' &&
+                    !managed &&
+                    !premium(site.design) &&
+                    site.content.telegram
+                  "
+                >
+                  {{ t("អត្ថបទប៊ូតុង Telegram", "Telegram button label") }}
+                  <input
+                    maxlength="40"
+                    placeholder="Telegram"
+                    :value="current.appearance?.buttonLabel ?? ''"
+                    @input="
+                      design({
+                        ...current.appearance,
+                        buttonLabel:
+                          ($event.target as HTMLInputElement).value || null,
+                      })
+                    "
+                    @change="
+                      design({
+                        ...current.appearance,
+                        buttonLabel:
+                          ($event.target as HTMLInputElement).value.trim() ||
+                          null,
+                      })
+                    "
+                  />
+                </label>
               </div>
               <div v-show="current.kind === 'MENU'" data-fields="MENU">
                 <slot name="menu" />
@@ -410,6 +498,18 @@ function save() {
                       })
                     "
                 /></label>
+                <button
+                  v-if="
+                    current.kind === 'FOOTER' &&
+                    current.title !== site.content.name &&
+                    site.content.name.trim()
+                  "
+                  type="button"
+                  class="btn secondary small"
+                  @click="patch({ title: site.content.name })"
+                >
+                  {{ t("ប្រើឈ្មោះគេហទំព័រ", "Use website name") }}
+                </button>
                 <label
                   >{{ t("អត្ថបទ", "Section text")
                   }}<textarea
@@ -651,8 +751,59 @@ function save() {
   min-height: 0;
   background: #eeeef5;
 }
-.desk-grid.preview {
-  grid-template-columns: 1fr;
+@media (min-width: 940px) {
+  .desk-grid.hide-outline {
+    grid-template-columns: minmax(0, 1fr) clamp(330px, 25vw, 420px);
+  }
+  .desk-grid.hide-inspector {
+    grid-template-columns: clamp(235px, 19vw, 300px) minmax(0, 1fr);
+  }
+  .feedback {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .feedback > button {
+    justify-self: end;
+  }
+  .save-state {
+    grid-column: 2;
+    max-width: 44vw;
+    text-align: center;
+  }
+  .view-controls,
+  .feedback button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .feedback button {
+    min-height: 32px;
+    padding: 4px 8px;
+  }
+  .feedback button[aria-expanded="true"] {
+    color: var(--accent);
+    background: #ece9ff;
+  }
+  .feedback select {
+    width: auto;
+    margin: 0;
+    padding-block: 3px;
+    min-height: 32px;
+    font-weight: 650;
+  }
+  .page-outline .primary {
+    background: #f2efff;
+    color: #5034cc;
+    border: 1px solid #ded7ff;
+  }
+  .row.active {
+    box-shadow: inset 3px 0 var(--accent);
+  }
+}
+.desk-grid.preview,
+.desk-grid.hide-outline.hide-inspector {
+  grid-template-columns: minmax(0, 1fr);
 }
 .studio aside {
   background: #fff;

@@ -124,6 +124,8 @@ function order() {
       :data-block="block.id"
       :data-kind="block.kind"
       :style="blockStyle(block)"
+      :data-variant="block.appearance?.variant"
+      :data-ratio="block.appearance?.imageRatio"
       :data-align="block.appearance?.alignment"
       :data-face="block.appearance?.face ?? theme?.face"
       :data-tablet-align="block.appearance?.tablet?.alignment"
@@ -200,6 +202,7 @@ function order() {
                 {{ t("នំពិសេស", "Baker’s picks") }}
               </button>
               <button
+                :aria-pressed="!filter && !(picks && hasPicks)"
                 :class="{ active: !filter && !(picks && hasPicks) }"
                 @click="
                   picks = false;
@@ -209,6 +212,7 @@ function order() {
                 {{ t("ទាំងអស់", "All") }}</button><button
                 v-for="cat in new Set(c.products.map((p) => p.category))"
                 :key="cat"
+                :aria-pressed="filter === cat"
                 :class="{ active: filter === cat }"
                 @click="
                   picks = false;
@@ -230,6 +234,9 @@ function order() {
               :data-entry="c.products.indexOf(p)"
               :class="{ featured: p.featured }"
             >
+              <span v-if="p.featured && !isPremium" class="featured-label">{{
+                t("ពិសេស", "Featured")
+              }}</span>
               <img
                 class="w-full h-60 object-cover"
                 data-field="image"
@@ -327,11 +334,14 @@ function order() {
           "
           class="design-footer"
         >
-          <b data-field="title">{{ block.title || c.name }}</b><span
-            data-field="text"
-            v-if="block.text"
-            >{{ block.text }}</span
-          ><span data-field="hours" v-if="c.hours">{{ c.hours }}</span>
+          <div class="footer-brand">
+            <b data-field="title">{{ block.title || c.name }}</b><span
+              data-field="text"
+              v-if="block.text"
+              >{{ block.text }}</span
+            >
+          </div>
+          <span data-field="hours" v-if="c.hours">{{ c.hours }}</span>
           <a
             data-field="location"
             v-if="c.location"
@@ -360,6 +370,7 @@ function order() {
         <PageContent
           v-else
           :class="{ 'wrap section': block.kind === 'GALLERY' && !isPremium }"
+          :editing="editing"
           :block="{ ...block, photos: block.photos?.map(photo) }"
           :c="display"
         />
@@ -383,8 +394,46 @@ function order() {
   overflow-wrap: anywhere;
   --accent: var(--brand);
 }
-article .details {
-  min-height: 110px;
+.footer-brand {
+  display: contents;
+}
+#catalog:not(.premium-list) article {
+  position: relative;
+}
+.store #catalog:not(.premium-list) article.featured {
+  outline: none;
+}
+.featured-label {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: var(--theme-accent, #302922);
+  background: var(--theme-paper, white);
+  font-size: 12px;
+  font-weight: 750;
+  box-shadow: 0 2px 8px #0001;
+  pointer-events: none;
+}
+#catalog:not(.premium-list) .details {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 16px 20px;
+}
+#catalog:not(.premium-list) .details h3 {
+  flex: 1 1 50%;
+  min-width: 0;
+  line-height: 1.4;
+}
+#catalog:not(.premium-list) [data-field="price"] {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#catalog:not(.premium-list) .details :is(button, div) {
+  flex-basis: 100%;
 }
 .store .wrap {
   max-width: 94%;

@@ -98,7 +98,10 @@
   background-color: var(--theme-accent);
   color: white;
 }
-.store[data-theme] :is(.banner, .extra, .stories, #catalog) :is(h1, h2, h3) {
+.store[data-theme]
+  [data-block]:not([data-variant="OVERLAY"])
+  :is(.banner, .extra, .stories, #catalog)
+  :is(h1, h2, h3) {
   color: var(--theme-accent);
 }
 .store[data-theme] :is(.cards article, .story-grid img, .photos img) {
@@ -194,4 +197,178 @@
   .store [data-mobile-columns="2"] :is(.cards, .story-grid, .photos) {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
+}
+
+/* Paint the whole section. Align its contents to the classic 1180px grid. */
+.store:is(.CAFE, .SHOP) {
+  --gutter: max(4.5%, calc((100% - 1180px) / 2));
+}
+.store:is(.CAFE, .SHOP)
+  [data-block]
+  > .plain
+  > :is(#catalog, .extra, .design-footer) {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--gutter);
+}
+.store:is(.CAFE, .SHOP) .banner > div {
+  padding-block: clamp(32px, 5vw, 90px);
+  padding-inline: max(9%, calc(100% - 590px)) 9%;
+}
+.store:is(.CAFE, .SHOP) .banner > img {
+  align-self: stretch;
+  min-height: 100%;
+  height: clamp(360px, 38vw, 660px);
+}
+.store:is(.CAFE, .SHOP) .banner h1 {
+  font-size: clamp(38px, 5vw, 78px);
+  line-height: 1.18;
+  margin-bottom: 16px;
+}
+.store:is(.CAFE, .SHOP) .banner p {
+  font-size: clamp(17px, 1.45vw, 21px);
+}
+.store [data-variant="IMAGE_FIRST"] .banner > img {
+  order: -1;
+}
+.store [data-variant="IMAGE_FIRST"] .banner > div {
+  padding-inline: 9% max(9%, calc(100% - 590px));
+}
+@media (max-width: 700px) {
+  .store:is(.CAFE, .SHOP) .banner > div {
+    padding-inline: var(--gutter);
+  }
+  .store:is(.CAFE, .SHOP) .banner > img {
+    height: clamp(200px, 64vw, 360px);
+  }
+}
+.store:is(.CAFE, .SHOP) [data-variant="OVERLAY"] .banner {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 1fr;
+  min-height: clamp(400px, 45vw, 720px);
+  color: white;
+  background: #161516;
+}
+.store [data-variant="OVERLAY"] .banner > img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  opacity: 0.38;
+  z-index: -1;
+}
+.store:is(.CAFE, .SHOP) [data-variant="OVERLAY"] .banner > div {
+  padding-inline: var(--gutter);
+}
+.store:is(.CAFE, .SHOP) [data-variant="OVERLAY"] .banner h1 {
+  color: white;
+}
+.store[data-theme] #catalog .filters button {
+  color: var(--theme-accent);
+  border-color: color-mix(in srgb, var(--theme-accent) 24%, transparent);
+  background: transparent;
+}
+.store[data-theme] #catalog .filters :is(button:hover, button.active) {
+  color: white;
+  background: var(--theme-accent);
+  border-color: var(--theme-accent);
+}
+.store[data-theme] :is(#catalog, .banner) .btn:hover {
+  background: color-mix(in srgb, var(--theme-accent) 85%, black);
+}
+.store[data-theme] #catalog:not(.premium-list) article {
+  border-color: color-mix(in srgb, var(--theme-accent) 15%, transparent);
+}
+.store [data-ratio="SQUARE"] {
+  --ratio: 1;
+}
+.store [data-ratio="PORTRAIT"] {
+  --ratio: 4/5;
+}
+.store [data-ratio="LANDSCAPE"] {
+  --ratio: 3/2;
+}
+.store [data-variant="SIDE_CARD"] #catalog .cards article {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  align-items: center;
+}
+.store [data-variant="SIDE_CARD"] #catalog .cards .details {
+  padding: 14px;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
+}
+.store [data-variant="SIDE_CARD"] #catalog .featured-label {
+  top: 6px;
+  left: 6px;
+  font-size: 11px;
+  padding: 3px 7px;
+}
+.store
+  :is([data-variant="SIDE_CARD"], [data-ratio])
+  #catalog
+  .cards
+  article
+  > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ratio, 4/5);
+  object-fit: cover;
+}
+.store [data-variant="MASONRY"] .photos {
+  display: block;
+  column-count: var(--section-columns, 3);
+  column-gap: 12px;
+}
+.store [data-variant="MASONRY"] .photos img {
+  height: auto;
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
+@media (620px < width <= 900px) {
+  .store [data-variant="MASONRY"] .photos {
+    column-count: min(2, var(--section-columns, 2));
+  }
+  .store [data-variant="MASONRY"][data-tablet-columns="1"] .photos {
+    column-count: 1;
+  }
+  .store [data-variant="MASONRY"][data-tablet-columns="2"] .photos {
+    column-count: 2;
+  }
+}
+@media (max-width: 620px) {
+  .store [data-variant="MASONRY"] .photos {
+    column-count: 1;
+  }
+  .store [data-variant="MASONRY"][data-mobile-columns="2"] .photos {
+    column-count: 2;
+  }
+}
+.store [data-variant="CAROUSEL"] .photos {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  gap: 12px;
+  overscroll-behavior-x: contain;
+}
+.store [data-variant="CAROUSEL"] .photos img {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.store [data-variant="COLUMNS"] .design-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  align-items: start;
+  gap: 24px;
+  padding-block: 50px;
+}
+.store [data-variant="COLUMNS"] .design-footer .footer-brand {
+  display: grid;
+  gap: 10px;
+  white-space: pre-line;
+}
+.store [data-variant="COLUMNS"] .design-footer > :is(span, a) {
+  padding-top: 10px;
+  border-top: 1px solid #ffffff55;
 }

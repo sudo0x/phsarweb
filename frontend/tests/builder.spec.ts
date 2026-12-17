@@ -83,6 +83,11 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await context.addCookies([{ name: "locale", value: "en", url: baseURL }]);
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.goto("/dashboard");
+    const dashboard = page.locator(".owner-site");
+    await expect(dashboard.locator(".site-status")).toHaveText("Draft");
+    await expect(dashboard.locator(".site-cover")).toBeVisible();
+    await expect(dashboard.locator(".metrics")).toContainText("Page views");
+    await expect(dashboard.getByText("View website")).toHaveCount(0);
     const open = page.locator(".open-studio");
     await open.click();
     const canvas = page.frameLocator(".studio iframe");
@@ -103,6 +108,23 @@ test("café owner composes the page in both viewports and publishes the reviewed
     const title = canvas.locator(".banner h1");
     const input = canvas.locator(".inline-text");
     const store = canvas.locator(".store");
+    const controls = page.locator(".feedback");
+    await controls.getByText("Sections", { exact: true }).click();
+    await controls.getByText("Inspector").click();
+    await expect(panel).toBeHidden();
+    await expect(outline).toBeHidden();
+    await controls.getByLabel("Canvas zoom").selectOption("75");
+    await expect
+      .poll(
+        async () => (await page.locator(".studio iframe").boundingBox())?.width,
+      )
+      .toBe(960);
+    await controls.getByLabel("Canvas zoom").selectOption("0");
+    await controls.getByText("Inspector").click();
+    await controls.getByText("Sections", { exact: true }).click();
+    await panel.locator('input[pattern*="A-Za-z"]').fill("garden_cafe");
+    await panel.getByLabel("Telegram button label").fill("Message us");
+    await expect(canvas.locator(".banner .btn")).toContainText("Message us");
     await panel.getByText("Theme", { exact: true }).click();
     for (const name of ["Forest", "Clay", "Indigo"]) {
       await panel.getByText(name, { exact: true }).click();
@@ -148,6 +170,13 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await panel.getByLabel("Typeface").selectOption("SERIF");
     await panel.getByLabel("Text color").fill("#ffddaa");
     await panel.getByText("Layout", { exact: true }).click();
+    await panel.getByLabel("Section layout").selectOption("IMAGE_FIRST");
+    await expect(canvas.locator(".banner > img")).toHaveCSS("order", "-1");
+    await panel.getByLabel("Section layout").selectOption("OVERLAY");
+    await expect(canvas.locator(".banner > img")).toHaveCSS(
+      "position",
+      "absolute",
+    );
     await panel.getByLabel("Alignment").selectOption("CENTER");
     await expect(title).toHaveCSS("font-family", /Georgia/);
     const device = (name: string) =>
@@ -200,6 +229,12 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await canvas.getByLabel("Move earlier").click();
     await expect(products.first()).toHaveText("Mocha latte");
     await canvas.locator(".context-tools").getByText("Layout").click();
+    await panel.getByLabel("Section layout").selectOption("SIDE_CARD");
+    await panel.getByLabel("Image ratio").selectOption("SQUARE");
+    await expect(canvas.locator(".cards article").first()).toHaveCSS(
+      "display",
+      "grid",
+    );
     await panel.getByLabel("Desktop columns").selectOption("2");
     await expect
       .poll(() =>
@@ -244,6 +279,9 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await panel.getByText("Add photo").click();
     await expect(canvas.locator(".photos img")).toHaveCount(2);
     await panel.getByText("Layout", { exact: true }).click();
+    await panel.getByLabel("Section layout").selectOption("MASONRY");
+    await expect(canvas.locator(".photos")).toHaveCSS("column-count", "3");
+    await panel.getByLabel("Section layout").selectOption("");
     await device("Mobile");
     await panel.getByLabel("Screen columns").selectOption("2");
     await expect
@@ -256,6 +294,7 @@ test("café owner composes the page in both viewports and publishes the reviewed
       )
       .toBe(2);
     await device("Desktop");
+    await panel.getByLabel("Section layout").selectOption("CAROUSEL");
     await outline
       .locator("[data-kind=GALLERY] .section-grip")
       .dragTo(rows.nth(2));
@@ -267,8 +306,24 @@ test("café owner composes the page in both viewports and publishes the reviewed
     for (const kind of ["Contact", "Map", "Review", "Footer"]) {
       await outline.locator(".primary").click();
       await outline.locator(".library").getByText(kind).click();
+      if (kind === "Footer") {
+        await expect(panel.getByLabel("Heading")).toHaveValue("កាហ្វេ កាហ្វេ");
+        await panel.getByText("Layout", { exact: true }).click();
+        await panel.getByLabel("Section layout").selectOption("COLUMNS");
+        await expect(canvas.locator(".design-footer")).toHaveCSS(
+          "display",
+          "grid",
+        );
+        await panel.getByText("Content", { exact: true }).click();
+      }
       await panel.getByLabel("Heading").fill("Extra " + kind);
       await expect(canvas.locator(".chosen")).toContainText("Extra " + kind);
+      if (kind === "Footer") {
+        await panel.getByText("Use website name").click();
+        await expect(canvas.locator(".design-footer b")).toHaveText(
+          "កាហ្វេ កាហ្វេ",
+        );
+      }
       await panel.locator(".actions").getByText("Remove").click();
       await order(["MENU", "HERO", "GALLERY", "ABOUT", "ABOUT"]);
     }
@@ -337,6 +392,10 @@ test("café owner composes the page in both viewports and publishes the reviewed
     await context.addCookies([{ name: "locale", value: "km", url: baseURL }]);
     await page.setViewportSize({ width: 320, height: 760 });
     await page.reload();
+    await expect(dashboard.locator(".site-status")).toHaveText("គំរូ");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
     await open.click();
     await expect(page.locator("nav.studio-mobile")).toContainText("បន្ថែមផ្នែក");
     for (const selector of [".studio", ".tools", "nav.studio-mobile"]) {
@@ -395,7 +454,32 @@ test("café owner composes the page in both viewports and publishes the reviewed
         })
       ).ok(),
     ).toBeTruthy();
-    await page.goto("/sites/" + slug);
+    await page.goto("/dashboard");
+    await expect(dashboard.locator(".site-status")).toHaveText("កំពុងដំណើរការ");
+    await dashboard.locator('a[href="/sites/' + slug + '"]').click();
+    await expect(page.locator(".banner .btn")).toContainText("Message us");
+    await expect(page.locator(".banner > img")).toHaveCSS(
+      "position",
+      "absolute",
+    );
+    await expect(page.locator(".cards article").first()).toHaveCSS(
+      "display",
+      "grid",
+    );
+    await expect(page.locator(".cards article > img").first()).toHaveCSS(
+      "aspect-ratio",
+      "1 / 1",
+    );
+    await expect(page.locator("#catalog .filters .active")).toHaveCSS(
+      "background-color",
+      "rgb(57, 54, 133)",
+    );
+    await page.locator(".slide-controls button").last().click();
+    await expect(page.locator(".slide-controls")).toContainText("2 / 2");
+    await page.locator("#catalog .filters button").last().click();
+    await expect(page.locator(".slide-controls")).toContainText("2 / 2");
+    await page.locator(".slide-controls button").first().click();
+    await expect(page.locator(".slide-controls")).toContainText("1 / 2");
     await expect(page.locator(".store")).toContainText("Iced vanilla");
     await expect(page.locator(".banner h1")).toHaveText("កាហ្វេ កាហ្វេ");
     await expect(page.locator(".banner h1")).toHaveCSS("text-align", "center");
@@ -430,6 +514,11 @@ test("café owner composes the page in both viewports and publishes the reviewed
       const menu = page.locator("#catalog .cards");
       const gallery = page.locator(".GALLERY .photos");
       const heading = page.locator(".GALLERY h2");
+      for (const section of ["#catalog", ".extra.GALLERY"]) {
+        const bounds = (await page.locator(section).boundingBox())!;
+        expect(bounds.x).toBe(0);
+        expect(bounds.width).toBe(width);
+      }
       const cards = (await menu.boundingBox())!;
       const photos = (await gallery.boundingBox())!;
       const title = (await heading.boundingBox())!;

@@ -2,6 +2,7 @@
 import type { Appearance, PageBlock } from "~/types";
 const props = defineProps<{
   block: PageBlock;
+  classic: boolean;
   width: number;
   tab: "style" | "layout";
 }>();
@@ -77,6 +78,62 @@ defineSlots<{ default(): unknown }>();
     </template>
     <template v-else>
       <slot />
+      <label
+        v-if="
+          (classic && block.kind === 'HERO') ||
+          ['MENU', 'GALLERY', 'FOOTER'].includes(block.kind)
+        "
+      >
+        {{ t("ប្លង់ផ្នែក", "Section layout") }}
+        <select
+          :value="appearance.variant || ''"
+          @change="
+            patch({
+              variant: (($event.target as HTMLSelectElement).value ||
+                null) as Appearance['variant'],
+            })
+          "
+        >
+          <option value="">{{ t("តាមគំរូ", "Template default") }}</option>
+          <template v-if="block.kind === 'HERO'">
+            <option value="IMAGE_FIRST">
+              {{ t("រូបភាពនៅមុខ", "Image first") }}
+            </option>
+            <option value="OVERLAY">
+              {{ t("អត្ថបទលើរូបភាព", "Text over photo") }}
+            </option>
+          </template>
+          <option v-if="block.kind === 'MENU'" value="SIDE_CARD">
+            {{ t("រូបភាពនៅចំហៀង", "Side-by-side cards") }}
+          </option>
+          <template v-if="block.kind === 'GALLERY'">
+            <option value="MASONRY">
+              {{ t("រូបភាពកម្ពស់ខុសគ្នា", "Masonry") }}
+            </option>
+            <option value="CAROUSEL">{{ t("រុញរូបភាព", "Carousel") }}</option>
+          </template>
+          <option v-if="block.kind === 'FOOTER'" value="COLUMNS">
+            {{ t("បែងចែកជាជួរ", "Columns") }}
+          </option>
+        </select>
+      </label>
+      <label v-if="block.kind === 'MENU'">
+        {{ t("សមាមាត្ររូបភាព", "Image ratio") }}
+        <select
+          :value="appearance.imageRatio || ''"
+          @change="
+            patch({
+              imageRatio: (($event.target as HTMLSelectElement).value ||
+                null) as Appearance['imageRatio'],
+            })
+          "
+        >
+          <option value="">{{ t("តាមគំរូ", "Template default") }}</option>
+          <option value="LANDSCAPE">{{ t("ផ្ដេក", "Landscape") }} · 3:2</option>
+          <option value="SQUARE">{{ t("ការ៉េ", "Square") }} · 1:1</option>
+          <option value="PORTRAIT">{{ t("បញ្ឈរ", "Portrait") }} · 4:5</option>
+        </select>
+      </label>
       <DeviceSettings
         :key="block.id"
         :block="block"
@@ -118,7 +175,11 @@ defineSlots<{ default(): unknown }>();
           <option value="RELAXED">{{ t("ទូលាយ", "Relaxed") }}</option>
         </select></label
       >
-      <label v-if="['MENU', 'STORIES', 'GALLERY'].includes(block.kind)"
+      <label
+        v-if="
+          appearance.variant !== 'CAROUSEL' &&
+          ['MENU', 'STORIES', 'GALLERY'].includes(block.kind)
+        "
         >{{ t("ចំនួនជួរឈរ", "Desktop columns") }}
         <select
           :value="appearance.columns ?? ''"

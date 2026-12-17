@@ -16,7 +16,8 @@ const settings = computed(
 );
 const grid = computed(
   () =>
-    props.block.kind === "GALLERY" ||
+    (props.block.kind === "GALLERY" &&
+      props.block.appearance?.variant !== "CAROUSEL") ||
     (device.value === "tablet" &&
       ["MENU", "STORIES"].includes(props.block.kind)),
 );

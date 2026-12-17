@@ -29,7 +29,13 @@ defineProps<{ c: Content }>();
         >{{ c.location }} ↗</a
       >
       <div v-if="c.telegram" class="mt-5">
-        <a :href="'https://t.me/' + c.telegram" class="btn">Telegram ↗</a>
+        <a :href="'https://t.me/' + c.telegram" class="btn"
+          >{{
+            c.layout?.find((b) => b.kind === "HERO")?.appearance?.buttonLabel ||
+            "Telegram"
+          }}
+          ↗</a
+        >
       </div>
     </div>
     <img data-field="cover" :src="c.cover" :alt="c.name" />
