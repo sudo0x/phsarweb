@@ -114,6 +114,10 @@ Run builder.spec.ts alongside the collection and pilot suites. Use an isolated c
 
 Run the isolated builder and collection suites. Check the three palettes, return to the original, undo and change the selected section. Confirm overrides persist after approval and publication. Check 620, 621, 900 and 901 CSS pixels on the storefront. Exercise the Khmer section library at 320px and the phone theme drawer on the premium designs. Before rollout, test custom color contrast, keyboards and touch on physical phones. Rehearse downgrade with synthetic non-null theme and screen settings because older clients can discard those fields.
 
+### Owner cards and section layouts
+
+In the isolated café scenario check that a draft has no public link, that the approved live card opens its own site and that Khmer fits at 320px. Check both side panels, 75% zoom, image-first and overlay banners, the Telegram caption, side-by-side cards, photo ratio, gallery variants, footer title and columns. Check the live carousel controls and edge-to-edge backgrounds at 390px and 1470px. Run the linked-site, staff paging and order scenarios too. Before rollback verify older readers and writers with a synthetic document containing the new appearance fields.
+
 ### V6 catalog rollout
 
 Recheck the migration number against all pending changes before integration. Verify the two listing prices with the owner. Rehearse the upgrade from V5 on a disposable database and check 17 listings, including CRUMB and LAKE, with matching API and UI revisions. Verify the buyer preview and owner editor before accepting purchases.

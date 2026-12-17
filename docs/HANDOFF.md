@@ -6,6 +6,14 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
+P1-19 is local on `codex/builder-v3`. The dashboard card is in `9ecaefa`, the validated appearance fields are in `2eee005` and the editor and shared storefront are in `d4838ad`. Use this branch for the next release. Both private pilot images remain at `2c47a48`, local main at `64eff18` and GitHub main at `83bed3b`. No deployment or push was performed for P1-19.
+
+The new fields are optional in V6 site JSON. No saved content was rewritten. New footers start with the site name. For a legacy heading such as “Footer”, select the section and use **Content → Use website name**. A live save still publishes immediately. Check downgrade behavior with the new fields before using older images.
+
+QA used the private project's isolated stack, offline cached build dependencies, temporary PostgreSQL 16 and synthetic accounts. The production UI build included the frozen pnpm install, five package checks and strict Nuxt type checking. The Java suite passed 26 tests. All 46 Chromium scenarios passed with no skips, including site linking, order handling, owner isolation, layout persistence and gallery navigation after a menu filter change. Changed source and test files matched the isolated build inputs. A separate visual fixture used dashboard navigation so the browser could intercept the synthetic site request. Reviewed the dashboard and café in English at 1440px and Khmer at 375px, plus the desktop editor. Physical phones, mobile Safari and rollback with these fields remain untested.
+
+### Builder V3 Phase 2 pilot
+
 Both private pilot images now run `2c47a48` from `codex/builder-v3`, including P1-12 and P1-13. The previous pair is `14e80e9`. Backend commit `293debf` and frontend commit `d1ef8e0` extend the V6 content JSON without a schema migration. Local main remains `64eff18` and GitHub main remains `83bed3b`. No push occurred. This release note is a separate local documentation commit.
 
 The pre-release backup passed checksum and archive checks. The site row digest matched after release, V6 remained in place and all services were up. The gateway returned 200 for the marketplace, dashboard and catalog. Chromium confirmed 17 pricing options and signed-out access in English at 1280px and Khmer at 390px. With a synthetic browser session and café fixture, the deployed UI passed inline editing, Forest theme selection, mobile alignment and six section previews. No pilot writes or real account saves were exercised. Check downgrade compatibility before using the older image pair with customized V3 sites.

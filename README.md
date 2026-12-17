@@ -48,9 +48,11 @@ Choose **Theme** to preview Forest, Clay or Indigo across the site. **Original t
 
 In **Layout**, choose Tablet or Mobile to change only that screen's alignment, text size, spacing or supported columns. A dot marks a screen with custom settings. Choose **Inherit** to clear one setting or **Reset this screen** to restore shared settings. Desktop shows the shared defaults.
 
-Use **Add section** to browse six illustrated choices. A new gallery starts with the cover photo. Replace it or add more photos in **Content**.
+Pick a section and open **Layout** to choose a design. Classic café and shop owners can put the image first or place text over the photo. When a Telegram username is set, customize the button label in **Content**. Menus support side-by-side cards and three photo ratios. Gallery options include grid, masonry and a swipeable carousel. Choose **Columns** to split the footer into groups.
 
-Switch between **Mobile**, **Tablet** and **Desktop** while editing. **Preview** hides the editing controls and enables simulated storefront interactions. Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
+Use **Add section** to browse six illustrated choices. A new gallery starts with the cover photo. Replace it or add more photos in **Content**. New footers start with the website name. To replace an existing “Footer” heading, select **Footer**, open **Content** and choose **Use website name**.
+
+Switch between **Mobile**, **Tablet** and **Desktop** while editing. On a computer, toggle **Sections** or **Inspector** to make more room. **Fit** and 50–125% zoom change only your editor view. **Preview** hides the editing controls and enables simulated storefront interactions. Undo and redo cover the current editor session. An autosaved copy can survive a reload in the same browser tab. Signing out clears these copies. A server version change prevents restoring an older copy. Save explicitly before changing devices, closing the tab or processing orders. **Save draft** updates the buyer review and resets any approval. **Save live changes** updates a live website immediately.
 
 For Crumb and Lake, the first line of Description appears on the cover. Crumb uses the remaining lines for the bakery story. Highlight visible products to populate Baker’s picks. The basket shows line totals and respects available stock.
 
@@ -60,7 +62,7 @@ Both use Khmer sample content and existing [demo photos](docs/IMAGES.md). Replac
 
 ## Dashboard guide
 
-Use the account pill to return to the dashboard and Sign out beside it to end the session. On phones the pill shows only the user icon. Use the refresh icon next to the page heading to reload the current view. Owners land on My websites.
+Use the account pill to return to the dashboard and Sign out beside it to end the session. On phones the pill shows only the user icon. Use the refresh icon next to the page heading to reload the current view. Owners land on My websites. Each site card groups its cover, status, plan, renewal date, contact, actions and statistics. View website appears only for a live site. Use Link another website beside the heading to open the ownership form.
 
 Staff can search and filter websites across pages of ten. Overview lists pending requests, drafts, approvals and renewals due by today in Cambodia. Its totals always cover the entire directory. Use Websites to search all sites. Open a result to edit it and choose All results to return to the same page.
 

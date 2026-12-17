@@ -27,6 +27,8 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 - [x] P1-13 Responsive design and themes. Three reversible site presets, six illustrated section choices and independent tablet and mobile overrides. Section choices take priority over the theme. Phone product and story cards retain full width. The isolated café and premium journeys verified publication, and the preset contrast checks passed. See HANDOFF.md for test limits.
 
+- [x] P1-19 Owner dashboard and storefront improvements. Each site has its own summary, actions and metrics. Desktop panel toggles and zoom preserve the selected device. The café journey checks hero layouts, menu cards, image ratios, gallery navigation, footer controls and edge-to-edge themed sections. See HANDOFF.md for release status.
+
 ## P0 · Before public sales
 
 | ID | Remaining work | Completion evidence |

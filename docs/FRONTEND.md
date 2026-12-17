@@ -46,7 +46,7 @@ A second Vue application can consume a workspace template by importing its manif
 
 ## Linking websites
 
-The owner dashboard renders LinkWebsite above the site editors. It reads the account from the session store, uses mutate for proof of ownership and clears the other password after submission. Refresh the authorized list after linking. Each editor continues to use its own site ID, version and slug. The shared-design test exercises linking after checking three independent storefronts.
+The owner dashboard places the LinkWebsite disclosure beside the heading. SiteOverview shows saved metadata, status, actions and per-site statistics. Refresh reloads view counts even if the content version is unchanged. Unavailable counts show a dash. The editor keeps unsaved tab changes separate from the card. It reads the account from the session store, uses mutate for proof of ownership and clears the other password after submission. Refresh the authorized list after linking. Each editor continues to use its own site ID, version and slug. The shared-design test exercises linking after checking three independent storefronts.
 
 ## Dashboard paging
 
@@ -75,3 +75,11 @@ ThemeChooser sets the site-wide preset. The theme tokens in siteThemes.ts apply 
 DeviceSettings and the preview toolbar share the screen definitions in usePageBlocks. Storefront binds fixed data attributes and section-design.css applies screen-specific rules after the shared rules. Mobile applies through 620px, tablet above 620px through 900px, and desktop above 900px. The two narrower screens inherit independently. Tablet grids allow up to two columns. Phone gallery grids allow two while product and story cards retain their readable phone layout.
 
 SectionLibrary uses the six existing optional block kinds. Its thumbnails are illustrations. The editor and storefront use the same content renderer for the actual preview. Changing the theme or screen settings uses the existing undo, tab recovery and explicit save flow.
+
+## Section layouts and canvas controls
+
+On desktop, VisualBuilder can hide either side panel. Selecting an inspector action reopens the inspector. BuilderPreview scales the iframe inside a scrollable viewport so a fixed zoom preserves the device’s CSS width. Preview and mobile drawers always use Fit. These preferences stay in the open editor and never enter site content.
+
+SectionInspector exposes layout variants for supported sections. The classic banner reads its Telegram label from the hero appearance. Storefront binds the selected variant and menu ratio to the same renderer in the iframe, preview, review and public site. PageContent renders the gallery as a grid, multicolumn masonry or a horizontal scroll-snap carousel with manual controls. Carousel navigation is available in preview and on the storefront. New footers use the site name as a starting title. Existing headings change only on an explicit edit.
+
+Classic menu, gallery and footer backgrounds run edge to edge. Their horizontal padding aligns content to the shared 1180px maximum. The classic menu uses a featured badge, and the preset palette controls active category buttons. Premium templates retain their own banner artwork.
