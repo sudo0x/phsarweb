@@ -6,6 +6,7 @@ This is the shared backlog for humans and AI assistants. Checked items describe 
 
 ## Verified in this checkout
 
+- [x] P1-20 Khmer and English dashboard sign-in for owners and staff. Browser checks cover keyboard access, password visibility, loading and safe retry messages. See HANDOFF.md for isolated verification and release status.
 - [x] P2-02 Compact pricing and premium identification. A searchable native picker shows one active offer and links to its detail page. Checked against 17 offers and a separate 500-offer component fixture.
 - [x] P2-01 Crumb bakery ordering and Lake guesthouse services. Deployed with P2-02 in the V6 private pilot release `e4ef8f7`. See the handoff for checks. Owner decision pending on $59 setup and $5 monthly for each.
 - [x] P1-10 section builder. Template-specific cards, ordering, visibility, highlights, device previews, undo and tab recovery. See the handoff for isolated verification. Cross-device draft storage and physical-device merchant feedback remain open.

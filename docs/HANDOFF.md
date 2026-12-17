@@ -6,6 +6,10 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
+P1-20 sign-in is local on `codex/builder-v3` in `10c57ea` and `1f2cb51`, followed by documentation. GitHub main remains `83bed3b`. The API and UI still run `9061205`. Publication and deployment remain separate pending decisions.
+
+The isolated server run used disposable PostgreSQL and synthetic accounts. Five frontend checks, type checking and production build passed. All 49 repository Chromium tests passed, including staff and owner sign-in. Login failure tests intercepted responses and simulated autofill without input events. Visual review covered Khmer and English at 320px and 1440px. After adjusting Khmer help wrapping, 11 focused browser tests and both visual checks passed again. No Maven rerun, physical device, third-party password manager or independent Khmer review. No external notifications or real payments.
+
 Both private pilot images now run P1-19 at `9061205` from `codex/builder-v3`. The previous image pair `2c47a48` is retained. Local main remains `64eff18` and GitHub main remained `83bed3b`. No push occurred. This release note is a separate local documentation change.
 
 The restricted backup passed checksum verification and a full restore to a disposable PostgreSQL 16 database. Record counts and image byte totals matched. The site and ownership digests matched before and after deployment. Flyway remained at V6. Both running image tags and labels matched the release. The database, API and UI were healthy and the gateway was running on the configured private interface. All four restart policies were verified.

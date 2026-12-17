@@ -44,6 +44,10 @@ The API looks up a shop by slug and stores each order with the corresponding sit
 
 A second Vue application can consume a workspace template by importing its manifest, loading its component and supplying TemplateProps. Include its workspace dependencies, fonts, shared application styles and referenced public images. Standalone export and separate customer builds are outside the current deployment model. Keep the shared runtime until the marketplace, dashboard or storefront requires an independent release cycle.
 
+## Dashboard sign-in
+
+The signed-out dashboard reads the named username and current-password fields at submission so browser autofill works without input events. Trim only the username. Keep the reveal control separate from Submit and mask the password on submission. Use the session store for login and show translated, account-neutral errors. A later site refresh failure belongs to the signed-in dashboard.
+
 ## Linking websites
 
 The owner dashboard places the LinkWebsite disclosure beside the heading. SiteOverview shows saved metadata, status, actions and per-site statistics. Refresh reloads view counts even if the content version is unchanged. Unavailable counts show a dash. The editor keeps unsaved tab changes separate from the card. It reads the account from the session store, uses mutate for proof of ownership and clears the other password after submission. Refresh the authorized list after linking. Each editor continues to use its own site ID, version and slug. The shared-design test exercises linking after checking three independent storefronts.

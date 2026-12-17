@@ -62,6 +62,8 @@ Both use Khmer sample content and existing [demo photos](docs/IMAGES.md). Replac
 
 ## Dashboard guide
 
+On the dashboard, sign in with your original website slug (for example, `lotus-cafe`) and the password you chose when requesting the website. Staff use their assigned username. The eye button shows or hides the password.
+
 Use the account pill to return to the dashboard and Sign out beside it to end the session. On phones the pill shows only the user icon. Use the refresh icon next to the page heading to reload the current view. Owners land on My websites. Each site card groups its cover, status, plan, renewal date, contact, actions and statistics. View website appears only for a live site. Use Link another website beside the heading to open the ownership form.
 
 Staff can search and filter websites across pages of ten. Overview lists pending requests, drafts, approvals and renewals due by today in Cambodia. Its totals always cover the entire directory. Use Websites to search all sites. Open a result to edit it and choose All results to return to the same page.
