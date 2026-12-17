@@ -6,7 +6,9 @@ PhsarWeb is a Khmer-first hosted website marketplace for Cambodian businesses. T
 
 ## Check the revision
 
-Builder V3 Phase 2 (P1-13) is local on `codex/builder-v3`. Backend commit `293debf` and frontend commit `d1ef8e0` extend the V6 content JSON without a schema migration. Local main remains `64eff18`, GitHub main is `83bed3b` and both private pilot images remain `14e80e9`. No push or deployment.
+Both private pilot images now run `2c47a48` from `codex/builder-v3`, including P1-12 and P1-13. The previous pair is `14e80e9`. Backend commit `293debf` and frontend commit `d1ef8e0` extend the V6 content JSON without a schema migration. Local main remains `64eff18` and GitHub main remains `83bed3b`. No push occurred. This release note is a separate local documentation commit.
+
+The pre-release backup passed checksum and archive checks. The site row digest matched after release, V6 remained in place and all services were up. The gateway returned 200 for the marketplace, dashboard and catalog. Chromium confirmed 17 pricing options and signed-out access in English at 1280px and Khmer at 390px. With a synthetic browser session and café fixture, the deployed UI passed inline editing, Forest theme selection, mobile alignment and six section previews. No pilot writes or real account saves were exercised. Check downgrade compatibility before using the older image pair with customized V3 sites.
 
 The final isolated run passed 25 Java tests with disposable PostgreSQL 16, five frontend package checks including palette contrast, Nuxt type checking, the production build and 46 Chromium tests with no skips. The café test checks theme changes, undo, resets, tablet and mobile overrides, the Khmer library at 320px, and the approved storefront at the breakpoint boundaries. All 14 premium owner journeys select and publish a theme. The first browser run waited for a toolbar already dismissed by switching preview width. Closing it before changing widths fixed the test. These are synthetic checks. Physical phones, mobile Safari, merchant feedback, arbitrary custom color combinations and rollback with Phase 2 content remain unverified.
 
