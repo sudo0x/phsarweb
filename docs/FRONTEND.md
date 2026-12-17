@@ -46,6 +46,8 @@ A second Vue application can consume a workspace template by importing its manif
 
 ## Dashboard sign-in
 
+At 1000 CSS pixels and above, the signed-out dashboard pairs the form with SigninShowcase. It uses MiniSite with public café and invitation samples, falling back to available offers. The previews are decorative and inert. Opening the dashboard below 1000px skips the showcase and its catalog request. Keep session loading and sign-in independent of catalog availability.
+
 The signed-out dashboard reads the named username and current-password fields at submission so browser autofill works without input events. Trim only the username. Keep the reveal control separate from Submit and mask the password on submission. Use the session store for login and show translated, account-neutral errors. A later site refresh failure belongs to the signed-in dashboard.
 
 ## Linking websites
